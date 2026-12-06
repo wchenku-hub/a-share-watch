@@ -642,6 +642,43 @@
       /* ---------- 量子观察 ---------- */
       .quantum { border-color: #3d2f4a; }
 
+      /* ---------- 图表层（分时 / 日K） ---------- */
+      .wrow, .idx { cursor: pointer; }
+      .wrow .nm::after, .idx .name::after { content: " ›"; color: var(--accent); font-weight: 800; }
+      .chart-overlay {
+        position: fixed; inset: 0; z-index: 80;
+        background: rgba(4, 6, 9, 0.72);
+        display: flex; align-items: stretch; justify-content: center;
+      }
+      .chart-overlay[hidden] { display: none; }
+      .chart-sheet {
+        background: var(--panel); border: 1px solid var(--line);
+        width: 100%; max-width: 860px;
+        display: flex; flex-direction: column;
+        padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+        height: 100%;
+      }
+      @media (min-width: 700px) {
+        .chart-sheet { margin: 18px 0; height: auto; max-height: calc(100% - 36px); border-radius: 14px; }
+        .chart-wrap { flex: none; height: 56vh; }
+      }
+      .chart-head { display: flex; align-items: flex-start; gap: 10px; }
+      .chart-head-main { flex: 1; min-width: 0; }
+      .chart-title { font-size: 18px; font-weight: 800; }
+      .chart-sub { font-size: 12.5px; color: var(--ink-2); font-family: var(--mono); margin-top: 2px; font-variant-numeric: tabular-nums; }
+      .chart-close { flex: none; }
+      .chart-tabs { display: flex; gap: 8px; margin-top: 10px; }
+      .chart-tab {
+        flex: 1; background: var(--panel-2); color: var(--ink-2);
+        border: 1px solid var(--line); border-radius: 9px;
+        font-size: 14px; font-weight: 700; min-height: 2.6rem;
+      }
+      .chart-tab.active { color: var(--accent); border-color: var(--accent); background: rgba(232, 177, 58, 0.10); }
+      .chart-status { font-size: 11.5px; color: var(--ink-3); font-family: var(--mono); margin-top: 8px; line-height: 1.5; }
+      .chart-wrap { flex: 1; min-height: 300px; margin-top: 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      #chartCanvas { display: block; width: 100%; height: 100%; }
+      .chart-note { font-size: 11px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+
       /* ---------- desktop ---------- */
       @media (min-width: 900px) {
         .wrap { padding: 18px 18px 32px; gap: 16px; }
@@ -827,7 +864,7 @@
 
           <!-- 自选观察 -->
           <section class="panel" aria-label="自选观察">
-            <h2>自选观察 <span class="note">昇腾主线相关 · 价格每 2.5 秒刷新 · 每行带竞价 / 开盘10分钟 / 弱转强标签</span></h2>
+            <h2>自选观察 <span class="note">昇腾主线相关 · 价格每 2.5 秒刷新 · 每行带竞价 / 开盘10分钟 / 弱转强标签 · 点任意一行看分时 / 日 K 图</span></h2>
             <div class="whead" aria-hidden="true">
               <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
             </div>
@@ -882,7 +919,7 @@
       </div>
       <!-- 量子观察（只观察，不进性价比评分） -->
       <section class="panel quantum" aria-label="量子观察">
-        <h2>量子观察 <span class="tag">新主线候选</span> <span class="note">只观察不进性价比评分 · 价格每 2.5 秒刷新 · 分离看「盘面」页</span></h2>
+        <h2>量子观察 <span class="tag">新主线候选</span> <span class="note">只观察不进性价比评分 · 价格每 2.5 秒刷新 · 分离看「盘面」页 · 点任意一行看分时 / 日 K 图</span></h2>
         <div class="whead" aria-hidden="true">
           <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
         </div>
@@ -949,6 +986,26 @@
       </div>
     </main>
 
+    <!-- 图表层：分时 / 日K（全屏浮层，打开时不中断后台行情与信号判定） -->
+    <div class="chart-overlay" id="chartOverlay" hidden role="dialog" aria-modal="true" aria-label="个股图表">
+      <div class="chart-sheet">
+        <div class="chart-head">
+          <div class="chart-head-main">
+            <div class="chart-title" id="chartTitle">—</div>
+            <div class="chart-sub" id="chartSub">等待行情…</div>
+          </div>
+          <button class="btn chart-close" id="chartCloseBtn" type="button" aria-label="关闭图表">✕ 关闭</button>
+        </div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" type="button" data-chart-tab="minute" aria-pressed="true">分时</button>
+          <button class="chart-tab" type="button" data-chart-tab="day" aria-pressed="false">日 K · 近 60 日</button>
+        </div>
+        <div class="chart-status" id="chartStatus">图表连接中…</div>
+        <div class="chart-wrap"><canvas id="chartCanvas"></canvas></div>
+        <div class="chart-note">数据：腾讯 ifzq 公开接口（分时 minute / 日 K fqkline）· 红涨绿跌 · 接口失败时明确标注未连通、不画假图 · 图表仅作盯盘观察，不构成投资建议</div>
+      </div>
+    </div>
+
     <nav class="bottom-nav" aria-label="功能导航">
       <div class="bottom-nav-inner">
         <button class="nav-btn active" type="button" data-page-target="decision" aria-label="决策"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">¥</span><span class="nav-label">决策</span><span class="nav-sub">结论·信号·复盘</span></button>
@@ -959,7 +1016,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn），每 2.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 20 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn），每 2.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 20 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中约 30 秒刷新、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -2889,6 +2946,427 @@
         function stopTimer() {
           if (timer) { clearInterval(timer); timer = null; }
         }
+
+        /* ---------- 图表层：分时 / 日K（Canvas 手绘，腾讯 ifzq 接口，不引外部图表库） ---------- */
+        var chart = { open: false, it: null, tab: "minute", seq: 0, timer: null,
+                      min: null, minState: "idle", minAt: null, minDate: "",
+                      k: null, kState: "idle" };
+        var kline60 = {};   // sym -> [{d,o,c,h,l,v}] 近60日日K缓存
+        var C_GRID = "#232a38", C_INK = "#e8ecf3", C_INK2 = "#9aa5b5", C_INK3 = "#5f6b7d",
+            C_UP = "#ff4d57", C_DOWN = "#12b981", C_AMBER = "#f5a623", C_BLUE = "#6ea8d8";
+        var CHART_FONT = "11px ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+
+        function findItem(sym) {
+          var found = null;
+          ALL.forEach(function (it) { if (it.sym === sym) found = it; });
+          return found;
+        }
+        function openChart(sym) {
+          var it = findItem(sym);
+          if (!it) return;
+          chart.it = it; chart.open = true; chart.tab = "minute";
+          chart.min = null; chart.minState = "loading"; chart.minAt = null; chart.minDate = "";
+          chart.k = kline60[sym] || null; chart.kState = chart.k ? "ok" : "idle";
+          var ov = document.getElementById("chartOverlay");
+          if (ov) ov.hidden = false;
+          document.body.style.overflow = "hidden";
+          updateChartHead();
+          updateChartStatus();
+          updateChartTabs();
+          drawChart();
+          fetchMinute();
+          if (!chart.k) fetchK60();
+          if (chart.timer) clearInterval(chart.timer);
+          chart.timer = setInterval(function () {
+            if (chart.open && isTrading()) fetchMinute(); // 分时盘中约 30 秒自动刷新；后台行情/信号主循环不受影响
+          }, 30000);
+        }
+        function closeChart() {
+          chart.open = false;
+          var ov = document.getElementById("chartOverlay");
+          if (ov) ov.hidden = true;
+          document.body.style.overflow = "";
+          if (chart.timer) { clearInterval(chart.timer); chart.timer = null; }
+        }
+        function updateChartHead() {
+          var t = document.getElementById("chartTitle");
+          var s = document.getElementById("chartSub");
+          if (!chart.it) return;
+          if (t) t.textContent = chart.it.name + " " + chart.it.code;
+          var q = quotes[chart.it.sym];
+          if (s) {
+            s.textContent = (q && isFinite(q.price))
+              ? ("现价 " + fmtPrice(q.price) + " · " + fmtPct(q.pct) + " · 成交额 " + fmtAmt(q.amtWan))
+              : "等待行情…";
+          }
+        }
+        function updateChartTabs() {
+          document.querySelectorAll(".chart-tab").forEach(function (b) {
+            var on = b.getAttribute("data-chart-tab") === chart.tab;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+        }
+        function updateChartStatus() {
+          var st = document.getElementById("chartStatus");
+          if (!st || !chart.it) return;
+          var isXJ = chart.it.sym === XUANJI.sym;
+          if (chart.tab === "minute") {
+            if (chart.minState === "ok") st.textContent = "分时 · " + (chart.minDate || "最近交易日") + " · 腾讯分时接口" + (chart.minAt ? " · 更新 " + fmtClock(chart.minAt) : "") + (isTrading() ? " · 盘中约 30 秒自动刷新" : " · 非交易时段显示最近交易日") + (isXJ ? " · 已标 6.99 压力 / 5.83 失效" : "");
+            else if (chart.minState === "fail") st.textContent = "分时接口未连通（腾讯 minute 接口无响应），不画假图 · 关闭后重新点开可重试";
+            else st.textContent = "分时数据连接中…";
+          } else {
+            if (chart.kState === "ok") st.textContent = "日 K · 近 60 个交易日 · 红涨绿跌 · 含 MA5 / MA10 / MA20 与成交量 · 腾讯日 K 接口" + (isXJ ? " · 已标 6.99 压力 / 5.83 失效" : "");
+            else if (chart.kState === "fail") st.textContent = "日 K 接口未连通（腾讯 fqkline 接口无响应），不画假图 · 关闭后重新点开可重试";
+            else st.textContent = "日 K 数据连接中…";
+          }
+        }
+        /* ----- 分时：web.ifzq.gtimg.cn/appstock/app/minute/query（_var 脚本标签，与日K同模式） ----- */
+        function fetchMinute() {
+          if (!chart.it) return;
+          var sym = chart.it.sym;
+          var varName = "__min_" + sym + "_" + (++chart.seq);
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () { finish(null); }, 8000);
+          function finish(resp) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            if (!chart.open || !chart.it || chart.it.sym !== sym) return;
+            var node = resp && resp.data && resp.data[sym];
+            var dayNode = node && node.data;
+            var arr = dayNode && dayNode.data;
+            if (!arr || !arr.length) { chart.minState = "fail"; chart.min = null; updateChartStatus(); drawChart(); return; }
+            var pts = [];
+            arr.forEach(function (line) {
+              var f = String(line).split(" ");
+              if (f.length < 2 || f[0].length < 4) return;
+              var hh = parseInt(f[0].slice(0, 2), 10), mm = parseInt(f[0].slice(2, 4), 10);
+              var price = parseFloat(f[1]);
+              if (!isFinite(hh) || !isFinite(mm) || !isFinite(price) || price <= 0) return;
+              var vol = f.length > 2 ? parseFloat(f[2]) : NaN;   // 累计成交量（手）
+              var amt = f.length > 3 ? parseFloat(f[3]) : NaN;   // 累计成交额（元）
+              var avg = (isFinite(vol) && vol > 0 && isFinite(amt)) ? amt / (vol * 100) : NaN;
+              pts.push({ mins: hh * 60 + mm, price: price, avg: avg });
+            });
+            if (!pts.length) { chart.minState = "fail"; chart.min = null; updateChartStatus(); drawChart(); return; }
+            var pMin = Infinity, pMax = -Infinity;
+            pts.forEach(function (p) { if (p.price < pMin) pMin = p.price; if (p.price > pMax) pMax = p.price; });
+            // 均价线合理性校验：字段口径不符导致均价大幅偏离价格带时弃用均价线，不画假线
+            var hasAvg = pts.some(function (p) { return isFinite(p.avg); });
+            var avgOk = hasAvg && pts.every(function (p) { return !isFinite(p.avg) || (p.avg > pMin * 0.85 && p.avg < pMax * 1.18); });
+            var prevClose = NaN;
+            var q = quotes[sym];
+            if (q && isFinite(q.prevClose) && q.prevClose > 0) prevClose = q.prevClose;
+            if (!isFinite(prevClose) && node.qt && node.qt[sym]) prevClose = parseFloat(node.qt[sym][4]);
+            if (!isFinite(prevClose) || prevClose <= 0) prevClose = pts[0].price;
+            chart.min = { pts: pts, prevClose: prevClose, avgOk: avgOk };
+            var dstr = dayNode.date ? String(dayNode.date) : "";
+            chart.minDate = dstr.length === 8 ? (dstr.slice(0, 4) + "-" + dstr.slice(4, 6) + "-" + dstr.slice(6, 8)) : "";
+            chart.minState = "ok"; chart.minAt = new Date();
+            updateChartHead(); updateChartStatus(); drawChart();
+          }
+          script.onload = function () {
+            var resp = null;
+            try { resp = window[varName]; } catch (e) {}
+            finish(resp);
+          };
+          script.onerror = function () { finish(null); };
+          script.src = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=" + sym + "&_var=" + varName + "&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        /* ----- 日K：fqkline 近60日 ----- */
+        function fetchK60() {
+          if (!chart.it) return;
+          var sym = chart.it.sym;
+          var isIdx = INDICES.indexOf(chart.it) !== -1;
+          chart.kState = "loading"; updateChartStatus();
+          var varName = "__k60_" + sym + "_" + (++chart.seq);
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () { finish(null); }, 8000);
+          function finish(resp) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            var node = resp && resp.data && resp.data[sym];
+            var arr = node && (node.qfqday || node.day);
+            var rows = null;
+            if (arr && arr.length >= 5) {
+              rows = arr.map(function (r) {
+                return { d: r[0], o: parseFloat(r[1]), c: parseFloat(r[2]), h: parseFloat(r[3]), l: parseFloat(r[4]), v: parseFloat(r[5]) };
+              }).filter(function (r) { return r.d && isFinite(r.c) && r.c > 0 && isFinite(r.h) && isFinite(r.l) && isFinite(r.o); });
+              if (!rows || rows.length < 5) rows = null;
+            }
+            if (rows) kline60[sym] = rows;
+            if (!chart.open || !chart.it || chart.it.sym !== sym) return;
+            if (rows) { chart.k = rows; chart.kState = "ok"; }
+            else { chart.kState = "fail"; }
+            updateChartStatus(); drawChart();
+          }
+          script.onload = function () {
+            var resp = null;
+            try { resp = window[varName]; } catch (e) {}
+            finish(resp);
+          };
+          script.onerror = function () { finish(null); };
+          script.src = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + sym + ",day,,,60," + (isIdx ? "" : "qfq") + "&_var=" + varName + "&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        /* ----- Canvas 绘制 ----- */
+        function setupCanvas() {
+          var cv = document.getElementById("chartCanvas");
+          if (!cv) return null;
+          var w = cv.clientWidth, h = cv.clientHeight;
+          if (!w || !h) return null;
+          var dpr = window.devicePixelRatio || 1;
+          var tw = Math.round(w * dpr), th = Math.round(h * dpr);
+          if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+          var ctx = cv.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          ctx.font = CHART_FONT;
+          return { ctx: ctx, w: w, h: h };
+        }
+        function drawChart() {
+          if (!chart.open) return;
+          if (chart.tab === "minute") drawMinute(); else drawKline();
+        }
+        function drawKeyLevels(ctx, L, pw, Y, yMin, yMax) {
+          // 仅旋极信息：6.99 压力线（黄）/ 5.83 失效线（绿），与盯盘口径一致
+          if (!chart.it || chart.it.sym !== XUANJI.sym) return;
+          var levels = [
+            { v: 6.99, color: C_AMBER, label: "压力 6.99", above: true },
+            { v: 5.83, color: C_DOWN, label: "失效 5.83", above: false }
+          ];
+          levels.forEach(function (lv) {
+            if (lv.v < yMin || lv.v > yMax) return;
+            var y = Y(lv.v);
+            ctx.save();
+            ctx.strokeStyle = lv.color; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]);
+            ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = lv.color; ctx.textAlign = "right";
+            ctx.textBaseline = lv.above ? "bottom" : "top";
+            ctx.fillText(lv.label, L + pw - 4, y + (lv.above ? -2 : 2));
+            ctx.restore();
+          });
+        }
+        function drawMinute() {
+          var s = setupCanvas(); if (!s) return;
+          var ctx = s.ctx, W = s.w, H = s.h;
+          if (!chart.min) {
+            ctx.fillStyle = C_INK2; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(chart.minState === "fail" ? "分时接口未连通，暂无图可画" : "分时数据连接中…", W / 2, H / 2);
+            return;
+          }
+          var pts = chart.min.pts, pc = chart.min.prevClose, avgOk = chart.min.avgOk;
+          var isXJ = chart.it && chart.it.sym === XUANJI.sym;
+          var lo = Infinity, hi = -Infinity;
+          pts.forEach(function (p) {
+            if (p.price < lo) lo = p.price;
+            if (p.price > hi) hi = p.price;
+            if (avgOk && isFinite(p.avg)) { if (p.avg < lo) lo = p.avg; if (p.avg > hi) hi = p.avg; }
+          });
+          if (isXJ) { lo = Math.min(lo, 5.83); hi = Math.max(hi, 6.99); } // 关键线纳入量程，保证两线可见
+          var dev = Math.max(Math.abs(hi - pc), Math.abs(pc - lo));
+          if (!(dev > 0)) dev = pc * 0.01;
+          var yMax = pc + dev * 1.12, yMin = pc - dev * 1.12;
+          var L = 46, R = 50, T = 14, B = 22;
+          var pw = W - L - R, ph = H - T - B;
+          if (pw < 60 || ph < 60) return;
+          function X(mins) { var u = mins <= 690 ? mins - 570 : 120 + (mins - 780); return L + u / 240 * pw; }
+          function Y(v) { return T + (yMax - v) / (yMax - yMin) * ph; }
+          // 网格 + 左价格轴 + 右涨跌幅轴
+          ctx.textBaseline = "middle";
+          for (var i = 0; i <= 4; i++) {
+            var v = yMin + (yMax - yMin) * i / 4;
+            var y = Y(v);
+            ctx.strokeStyle = C_GRID; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+            ctx.fillStyle = v > pc ? C_UP : (v < pc ? C_DOWN : C_INK2);
+            ctx.textAlign = "right"; ctx.fillText(v.toFixed(2), L - 5, y);
+            var pct = (v / pc - 1) * 100;
+            ctx.textAlign = "left"; ctx.fillText((pct > 0 ? "+" : "") + pct.toFixed(2) + "%", L + pw + 5, y);
+          }
+          // 时间轴
+          ctx.fillStyle = C_INK3; ctx.textBaseline = "top";
+          [[570, "09:30"], [630, "10:30"], [690, "11:30"], [780, "13:00"], [840, "14:00"], [900, "15:00"]].forEach(function (tt, idx, arr2) {
+            ctx.textAlign = idx === 0 ? "left" : (idx === arr2.length - 1 ? "right" : "center");
+            ctx.fillText(tt[1], X(tt[0]), T + ph + 6);
+          });
+          // 昨收虚线
+          ctx.save();
+          ctx.strokeStyle = C_INK2; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(L, Y(pc)); ctx.lineTo(L + pw, Y(pc)); ctx.stroke();
+          ctx.restore();
+          drawKeyLevels(ctx, L, pw, Y, yMin, yMax);
+          // 价格线下方淡填充
+          ctx.beginPath();
+          pts.forEach(function (p, i) { var x = X(p.mins), y = Y(p.price); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.save();
+          ctx.lineTo(X(pts[pts.length - 1].mins), T + ph); ctx.lineTo(X(pts[0].mins), T + ph); ctx.closePath();
+          ctx.fillStyle = "rgba(232,236,243,0.05)"; ctx.fill();
+          ctx.restore();
+          // 均价线
+          if (avgOk) {
+            ctx.beginPath();
+            var started = false;
+            pts.forEach(function (p) {
+              if (!isFinite(p.avg)) return;
+              var x = X(p.mins), y = Y(p.avg);
+              if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = C_AMBER; ctx.lineWidth = 1; ctx.stroke();
+          }
+          // 价格线
+          ctx.beginPath();
+          pts.forEach(function (p, i) { var x = X(p.mins), y = Y(p.price); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+          ctx.strokeStyle = C_INK; ctx.lineWidth = 1.6; ctx.stroke();
+          // 最新点
+          var last = pts[pts.length - 1];
+          ctx.beginPath(); ctx.arc(X(last.mins), Y(last.price), 3, 0, Math.PI * 2);
+          ctx.fillStyle = last.price >= pc ? C_UP : C_DOWN; ctx.fill();
+          // 图例
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillStyle = C_INK; ctx.fillText("— 价格", L + 4, 3);
+          if (avgOk) { ctx.fillStyle = C_AMBER; ctx.fillText("— 均价", L + 52, 3); }
+          ctx.fillStyle = C_INK2; ctx.fillText("- - 昨收 " + pc.toFixed(2), L + (avgOk ? 100 : 52), 3);
+        }
+        function drawKline() {
+          var s = setupCanvas(); if (!s) return;
+          var ctx = s.ctx, W = s.w, H = s.h;
+          var rows = chart.k;
+          if (!rows || !rows.length) {
+            ctx.fillStyle = C_INK2; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(chart.kState === "fail" ? "日 K 接口未连通，暂无图可画" : "日 K 数据连接中…", W / 2, H / 2);
+            return;
+          }
+          var isXJ = chart.it && chart.it.sym === XUANJI.sym;
+          var L = 46, R = 8, T = 16, B = 20;
+          var pw = W - L - R, ph = H - T - B;
+          if (pw < 60 || ph < 80) return;
+          var volH = Math.max(24, Math.round(ph * 0.16));
+          var priceH = ph - volH - 10;
+          var hi = -Infinity, lo = Infinity, vMax = 0;
+          rows.forEach(function (r) {
+            if (r.h > hi) hi = r.h;
+            if (r.l < lo) lo = r.l;
+            if (isFinite(r.v) && r.v > vMax) vMax = r.v;
+          });
+          if (isXJ) { lo = Math.min(lo, 5.83); hi = Math.max(hi, 6.99); }
+          var pad = (hi - lo) * 0.06;
+          if (!(pad > 0)) pad = hi * 0.02;
+          hi += pad; lo -= pad;
+          function Y(v) { return T + (hi - v) / (hi - lo) * priceH; }
+          var n = rows.length;
+          var step = pw / n;
+          var bw = Math.max(1, Math.floor(step * 0.62));
+          // 网格 + 价格轴
+          ctx.textBaseline = "middle";
+          for (var i = 0; i <= 4; i++) {
+            var v = lo + (hi - lo) * i / 4;
+            var y = Y(v);
+            ctx.strokeStyle = C_GRID; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+            ctx.fillStyle = C_INK2; ctx.textAlign = "right"; ctx.fillText(v.toFixed(2), L - 5, y);
+          }
+          drawKeyLevels(ctx, L, pw, Y, lo, hi);
+          // 蜡烛
+          rows.forEach(function (r, i) {
+            var cx = L + step * i + step / 2;
+            var up = r.c >= r.o;
+            var col = up ? C_UP : C_DOWN;
+            ctx.strokeStyle = col; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(cx, Y(r.h)); ctx.lineTo(cx, Y(r.l)); ctx.stroke();
+            var yTop = Y(Math.max(r.o, r.c)), yBot = Y(Math.min(r.o, r.c));
+            ctx.fillStyle = col;
+            ctx.fillRect(cx - bw / 2, yTop, bw, Math.max(1, yBot - yTop));
+          });
+          // 均线 MA5 / MA10 / MA20
+          function ma(period) {
+            var out = [], sum = 0;
+            rows.forEach(function (r, i) {
+              sum += r.c;
+              if (i >= period) sum -= rows[i - period].c;
+              out.push(i >= period - 1 ? sum / period : null);
+            });
+            return out;
+          }
+          [[5, C_INK], [10, C_AMBER], [20, C_BLUE]].forEach(function (cfg) {
+            var arr = ma(cfg[0]);
+            ctx.beginPath();
+            var started = false;
+            arr.forEach(function (v, i) {
+              if (v === null) return;
+              var x = L + step * i + step / 2, y = Y(v);
+              if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = cfg[1]; ctx.lineWidth = 1; ctx.stroke();
+          });
+          // 成交量柱
+          var volTop = T + priceH + 10;
+          if (vMax > 0) {
+            rows.forEach(function (r, i) {
+              if (!isFinite(r.v)) return;
+              var cx = L + step * i + step / 2;
+              var hgt = r.v / vMax * volH;
+              ctx.fillStyle = r.c >= r.o ? "rgba(255,77,87,0.55)" : "rgba(18,185,129,0.55)";
+              ctx.fillRect(cx - bw / 2, volTop + (volH - hgt), bw, Math.max(1, hgt));
+            });
+          }
+          ctx.fillStyle = C_INK3; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText("量", 6, volTop + volH / 2);
+          // 日期轴（约 4 个刻度）
+          ctx.fillStyle = C_INK3; ctx.textBaseline = "top";
+          [0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1].forEach(function (idx, k, arr3) {
+            var r = rows[idx];
+            if (!r) return;
+            ctx.textAlign = k === 0 ? "left" : (k === arr3.length - 1 ? "right" : "center");
+            var x = L + step * idx + step / 2;
+            if (k === 0) x = L;
+            if (k === arr3.length - 1) x = L + pw;
+            ctx.fillText(String(r.d).slice(5), x, T + ph + 5);
+          });
+          // 图例
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillStyle = C_INK; ctx.fillText("— MA5", L + 4, 3);
+          ctx.fillStyle = C_AMBER; ctx.fillText("— MA10", L + 52, 3);
+          ctx.fillStyle = C_BLUE; ctx.fillText("— MA20", L + 106, 3);
+        }
+        /* ----- 图表层接线：点指数卡 / 自选行 / 量子行打开；关闭不影响后台刷新 ----- */
+        function bindChartClicks(box, prefix) {
+          if (!box) return;
+          box.addEventListener("click", function (ev) {
+            var t = ev.target;
+            var el = t && t.closest ? t.closest("[id^='" + prefix + "']") : null;
+            if (!el) return;
+            openChart(el.id.slice(prefix.length));
+          });
+        }
+        bindChartClicks(idxBox, "idx-");
+        bindChartClicks(wlBox, "row-");
+        bindChartClicks(qBox, "qrow-");
+        var chartCloseBtn = document.getElementById("chartCloseBtn");
+        if (chartCloseBtn) chartCloseBtn.addEventListener("click", closeChart);
+        var chartOv = document.getElementById("chartOverlay");
+        if (chartOv) chartOv.addEventListener("click", function (ev) { if (ev.target === chartOv) closeChart(); });
+        document.querySelectorAll(".chart-tab").forEach(function (b) {
+          b.addEventListener("click", function () {
+            chart.tab = b.getAttribute("data-chart-tab");
+            updateChartTabs();
+            updateChartStatus();
+            if (chart.tab === "day" && !chart.k && chart.kState !== "loading") fetchK60();
+            drawChart();
+          });
+        });
+        document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && chart.open) closeChart(); });
+        window.addEventListener("resize", function () { if (chart.open) drawChart(); });
 
         /* ---------- paging: one function per page ---------- */
         var currentPage = "decision";
