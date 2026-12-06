@@ -241,6 +241,36 @@
         font-size: 16px; font-weight: 800; line-height: 1.45;
       }
       .conclusion small { display: block; font-size: 11.5px; font-weight: 500; color: inherit; opacity: .75; margin-top: 3px; }
+      /* ---------- 震动/声音测试 ---------- */
+      .test-alert {
+        border: 2px solid var(--amber);
+        background: linear-gradient(180deg, rgba(245,166,35,.16), var(--panel));
+        border-radius: 12px;
+        padding: 13px 14px;
+      }
+      .test-alert h2 { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+      .test-alert .test-desc { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; margin-bottom: 10px; }
+      .test-alert-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+      .test-vib-btn {
+        flex: 1 1 200px;
+        background: var(--amber); color: #171106;
+        border: none; border-radius: 10px;
+        font-size: 17px; font-weight: 800;
+        min-height: 3.4rem; padding: 10px 16px;
+        letter-spacing: .01em;
+      }
+      .test-vib-btn:active { filter: brightness(1.12); }
+      .test-vib-result {
+        flex: 2 1 260px;
+        font-size: 13px; line-height: 1.65;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 12px; font-variant-numeric: tabular-nums;
+        word-break: break-word;
+      }
+      .test-vib-result b { font-weight: 800; }
+      .test-vib-result .ok { color: var(--up); }
+      .test-vib-result .bad { color: var(--down); }
+      .test-vib-result .warn-t { color: var(--amber); font-weight: 700; }
       .conclusion.verify { background: rgba(245,166,35,.16); border-color: var(--amber); color: #ffd88a; }
       .conclusion.repair { background: rgba(18,185,129,.16); border-color: var(--down); color: #7be3c3; }
       .conclusion.ebb { background: rgba(255,77,87,.18); border-color: var(--up); color: #ffb3b8; }
@@ -718,6 +748,16 @@
     <main class="wrap">
       <!-- PAGE 1: 性价比 / 买入信号 -->
       <div class="page active" data-page-panel="decision" id="page-value">
+      <!-- 震动 / 声音测试 -->
+      <section class="test-alert" aria-label="测试震动和声音">
+        <h2>提醒测试</h2>
+        <div class="test-desc">盘中买入信号和退潮确认靠震动+声音提醒。先点下面按钮测一遍：应该震动「短—短—长」并响两声。没震动多半是手机不支持网页震动，看右侧检测结果。</div>
+        <div class="test-alert-row">
+          <button class="test-vib-btn" id="testVibBtn" type="button">测试震动 / 声音</button>
+          <div class="test-vib-result" id="testVibResult">检测中…</div>
+        </div>
+      </section>
+
       <!-- 一句话结论条 -->
       <section class="conclusion verify" id="conclusionBar" aria-label="一句话结论">
         <span id="conclusionText">昇腾：判定中｜等待行情与涨停池数据…</span>
@@ -1379,6 +1419,55 @@
           if (!fbArmed) return; // 首轮判定只建基线，不震不响
           try { if (navigator.vibrate) navigator.vibrate(kind === "ebb" ? [300, 100, 300, 100, 300] : [180, 80, 180]); } catch (e) {}
           beep(kind);
+        }
+
+        /* ---------- 测试震动 / 声音（不受声音开关限制，点即触发） ---------- */
+        function testBeep() {
+          try {
+            if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; audioCtx = new AC(); }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t0 = audioCtx.currentTime;
+            [0, 0.28].forEach(function (off) {
+              var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine"; o.frequency.value = 880;
+              g.gain.setValueAtTime(0.0001, t0 + off);
+              g.gain.exponentialRampToValueAtTime(0.22, t0 + off + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.22);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t0 + off); o.stop(t0 + off + 0.25);
+            });
+            return true;
+          } catch (e) { return false; }
+        }
+        function renderVibSupport(elapsed) {
+          var box = document.getElementById("testVibResult");
+          if (!box) return;
+          var supported = ("vibrate" in navigator) && typeof navigator.vibrate === "function";
+          var ua = navigator.userAgent || "";
+          var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          var html = "震动 API 支持：<b class=\"" + (supported ? "ok" : "bad") + "\">" + (supported ? "支持" : "不支持") + "</b>（'vibrate' in navigator = " + ("vibrate" in navigator) + "）";
+          if (elapsed) html += "<br>" + elapsed;
+          if (!supported) {
+            html += "<br><span class=\"warn-t\">iPhone浏览器不支持网页震动，请开声音提醒</span>（点顶部「声音：开」，信号触发时靠提示音提醒）";
+          } else if (isIOS) {
+            html += "<br><span class=\"warn-t\">iPhone浏览器不支持网页震动，请开声音提醒</span>";
+          }
+          box.innerHTML = html;
+        }
+        function runVibTest() {
+          var supported = ("vibrate" in navigator) && typeof navigator.vibrate === "function";
+          var retText;
+          if (supported) {
+            var ret;
+            try { ret = navigator.vibrate([200, 100, 200, 100, 400]); }
+            catch (e) { ret = "调用异常：" + (e && e.message ? e.message : e); }
+            retText = "震动调用返回值：<b>" + String(ret) + "</b>（true = 已受理，应该已感到 短—短—长 三段震动）";
+          } else {
+            retText = "震动调用返回值：<b>未调用</b>（本机不支持震动 API）";
+          }
+          var beepOk = testBeep();
+          retText += "<br>提示音：<b class=\"" + (beepOk ? "ok" : "bad") + "\">" + (beepOk ? "已播放两声蜂鸣" : "播放失败（浏览器不支持 WebAudio）") + "</b> · 测试时间 " + new Date().toLocaleTimeString("zh-CN", { hour12: false });
+          renderVibSupport(retText);
         }
 
         /* ---------- 中军主动性排序 / 卡位 ---------- */
@@ -3496,6 +3585,11 @@
             fetchQuotes();
           }
         });
+        /* ---------- 测试震动 / 声音按钮 ---------- */
+        var testVibBtn = document.getElementById("testVibBtn");
+        if (testVibBtn) testVibBtn.addEventListener("click", runVibTest);
+        renderVibSupport("尚未测试，点左侧按钮试一遍。");
+
         /* ---------- 声音开关 / 复盘折叠 / 快讯折叠 ---------- */
         var soundBtn = document.getElementById("soundBtn");
         if (soundBtn) soundBtn.addEventListener("click", function () {
