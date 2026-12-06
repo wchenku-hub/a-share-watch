@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>A股主线盯盘</title>
+    <style>
+      :root {
+        --bg: #0a0d12;
+        --panel: #11151d;
+        --panel-2: #161b25;
+        --line: #232a38;
+        --ink: #e8ecf3;
+        --ink-2: #9aa5b5;
+        --ink-3: #5f6b7d;
+        --up: #ff4d57;
+        --up-dim: rgba(255, 77, 87, 0.13);
+        --down: #12b981;
+        --down-dim: rgba(18, 185, 129, 0.12);
+        --amber: #f5a623;
+        --amber-dim: rgba(245, 166, 35, 0.12);
+        --accent: #e8b13a;
+        --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.55;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      button { min-height: 2.5rem; font-family: inherit; cursor: pointer; }
+
+      /* ---------- status bar ---------- */
+      .statusbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(10, 13, 18, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        background: var(--ink-3);
+        flex: none;
+      }
+      .dot.live { background: var(--up); box-shadow: 0 0 0 4px var(--up-dim); animation: pulse 1.6s ease-in-out infinite; }
+      .dot.idle { background: var(--accent); box-shadow: 0 0 0 4px rgba(232, 177, 58, 0.14); }
+      .dot.dead { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-dim); }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      .status-text { font-size: 13.5px; font-weight: 600; }
+      .status-sub { font-size: 12px; color: var(--ink-2); font-family: var(--mono); }
+      .statusbar .spacer { flex: 1; }
+      .btn {
+        background: var(--panel-2);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 14px;
+        font-size: 13px;
+        min-height: 2.5rem;
+      }
+      .btn:active { background: var(--line); }
+      .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+      /* ---------- layout ---------- */
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 12px 28px;
+        display: grid;
+        gap: 14px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .panel h2 .tag {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--amber);
+        background: var(--amber-dim);
+        border-radius: 5px;
+        padding: 2px 7px;
+        letter-spacing: 0;
+      }
+      .panel h2 .note { font-size: 11.5px; font-weight: 400; color: var(--ink-3); }
+
+      /* ---------- indices ---------- */
+      .indices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .idx {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 12px 10px;
+        min-width: 0;
+      }
+      .idx .name { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+      .idx .price {
+        font-family: var(--mono);
+        font-size: clamp(19px, 5.6vw, 26px);
+        font-weight: 700;
+        margin: 2px 0 1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .idx .chg { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .idx .amt { font-size: 11.5px; color: var(--ink-3); font-family: var(--mono); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .up { color: var(--up); }
+      .down { color: var(--down); }
+      .flat { color: var(--ink-2); }
+
+      /* ---------- cycle card ---------- */
+      .cycle { border-color: #3a2f16; background: linear-gradient(180deg, #171410, var(--panel)); }
+      .cycle .theme { font-size: 17px; font-weight: 800; }
+      .cycle .phase {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #0a0d12;
+        background: var(--accent);
+        border-radius: 6px;
+        padding: 3px 10px;
+      }
+      .cycle .phase-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+      .checkgrid { display: grid; gap: 12px; margin-top: 12px; }
+      .checkbox {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 11px 12px;
+      }
+      .checkbox h3 { margin: 0 0 7px; font-size: 13px; font-weight: 700; }
+      .checkbox.ok h3 { color: var(--up); }
+      .checkbox.bad h3 { color: var(--down); }
+      .checkbox ul { margin: 0; padding: 0; list-style: none; }
+      .checkbox li {
+        font-size: 13px;
+        color: var(--ink);
+        padding: 4px 0 4px 18px;
+        position: relative;
+      }
+      .checkbox li::before {
+        content: "";
+        position: absolute; left: 2px; top: 11px;
+        width: 7px; height: 7px; border-radius: 2px;
+        background: var(--ink-3);
+      }
+      .checkbox.ok li::before { background: var(--up); }
+      .checkbox.bad li::before { background: var(--down); }
+      .cycle .foot { font-size: 11.5px; color: var(--ink-3); margin-top: 11px; }
+
+      /* ---------- watchlist ---------- */
+      .whead, .wline {
+        display: grid;
+        grid-template-columns: minmax(86px, 1.35fr) minmax(70px, 0.9fr) minmax(76px, 1fr) minmax(74px, 1fr);
+        gap: 8px;
+        align-items: baseline;
+      }
+      .whead {
+        font-size: 11.5px;
+        color: var(--ink-3);
+        padding: 0 2px 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      .whead span:not(:first-child), .wrow .num { text-align: right; }
+      .wrow {
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .wrow:last-child { border-bottom: none; }
+      .wrow .nm { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+      .wrow .cd { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+      .wrow .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+      .wrow .pr { font-size: 16.5px; font-weight: 700; }
+      .wrow .pc { font-size: 14px; font-weight: 700; }
+      .wrow .am { font-size: 12.5px; color: var(--ink-2); }
+      .wrow .am small { display: block; font-size: 10.5px; color: var(--ink-3); }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .tags:empty { display: none; }
+      .tag2 {
+        font-size: 11.5px;
+        font-weight: 700;
+        border-radius: 5px;
+        padding: 2px 8px;
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        line-height: 1.5;
+      }
+      .t-up2 { background: var(--up); color: #fff; }
+      .t-up1 { background: var(--up-dim); color: var(--up); }
+      .t-dn1 { background: var(--down-dim); color: var(--down); }
+      .t-dn2 { background: var(--down); color: #fff; }
+      .t-turn { background: var(--amber); color: #171106; }
+      .t-watch { background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--line); }
+      .rules {
+        font-size: 11.5px;
+        color: var(--ink-3);
+        line-height: 1.75;
+        border-top: 1px dashed var(--line);
+        margin-top: 10px;
+        padding-top: 9px;
+      }
+      .rules b { color: var(--ink-2); font-weight: 600; }
+      .flash-up { animation: fup 0.7s ease-out; }
+      .flash-down { animation: fdn 0.7s ease-out; }
+      @keyframes fup { 0% { background: var(--up-dim); } 100% { background: transparent; } }
+      @keyframes fdn { 0% { background: var(--down-dim); } 100% { background: transparent; } }
+
+      /* ---------- conclusion bar ---------- */
+      .conclusion {
+        border-radius: 12px; padding: 13px 14px;
+        border: 1px solid var(--line);
+        font-size: 16px; font-weight: 800; line-height: 1.45;
+      }
+      .conclusion small { display: block; font-size: 11.5px; font-weight: 500; color: inherit; opacity: .75; margin-top: 3px; }
+      .conclusion.verify { background: rgba(245,166,35,.16); border-color: var(--amber); color: #ffd88a; }
+      .conclusion.repair { background: rgba(18,185,129,.16); border-color: var(--down); color: #7be3c3; }
+      .conclusion.ebb { background: rgba(255,77,87,.18); border-color: var(--up); color: #ffb3b8; }
+      /* ---------- market bar ---------- */
+      .marketbar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      @media (min-width: 640px) { .marketbar { grid-template-columns: repeat(4, 1fr); } }
+      .mb-item { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+      .mb-item .mb-label { font-size: 11.5px; color: var(--ink-2); }
+      .mb-item .mb-val { font-family: var(--mono); font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+      .mb-item .mb-sub { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+      /* ---------- ladder ---------- */
+      .ladder-row { padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .ladder-row:last-child { border-bottom: none; }
+      .ladder-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .ladder-name { font-size: 14px; font-weight: 800; }
+      .ladder-count { font-family: var(--mono); font-size: 15px; font-weight: 800; }
+      .ladder-track { height: 7px; background: var(--panel-2); border-radius: 4px; margin: 6px 0; overflow: hidden; }
+      .ladder-fill { height: 100%; background: var(--accent); border-radius: 4px; min-width: 2px; }
+      .ladder-fill.hi { background: var(--up); }
+      .ladder-names { font-size: 12px; color: var(--ink-2); line-height: 1.6; word-break: break-all; }
+      .ladder-empty { font-size: 13px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+      /* ---------- levels ---------- */
+      .levels { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .levels:empty { display: none; }
+      .levels b { font-weight: 700; color: var(--ink); }
+      .levels .warn { color: var(--amber); font-weight: 700; }
+      .levels .danger { color: var(--down); font-weight: 700; }
+
+      /* ---------- signals ---------- */
+      .signals { border-color: #4a3a14; }
+      .signals.ebb { border-color: var(--up); background: linear-gradient(180deg, rgba(255, 77, 87, 0.16), var(--panel)); }
+      .chip-ebb {
+        background: var(--up); color: #fff;
+        font-size: 12px; font-weight: 800;
+        border-radius: 6px; padding: 3px 10px;
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      #signalList { display: grid; gap: 8px; }
+      .sig-empty {
+        font-size: 13px; color: var(--ink-2);
+        border: 1px dashed var(--line); border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .sig-card { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel-2); }
+      .sig-card.good { border-color: rgba(255, 77, 87, 0.55); background: var(--up-dim); }
+      .sig-card.face { border-color: var(--accent); background: rgba(232, 177, 58, 0.12); }
+      .sig-card.bad { border-color: rgba(18, 185, 129, 0.55); background: var(--down-dim); }
+      .sig-card.ebbcard { background: var(--up); border-color: var(--up); color: #fff; }
+      .sig-card.fresh { animation: sigflash 0.9s ease-in-out 3; }
+      @keyframes sigflash { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.7); } }
+      .sig-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+      .sig-title { font-size: 15px; font-weight: 800; }
+      .sig-time { font-size: 11.5px; font-family: var(--mono); opacity: 0.85; white-space: nowrap; }
+      .sig-detail { font-size: 13px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+      .sig-detail b { font-weight: 800; }
+      .zt-line { margin-top: 10px; font-size: 12px; font-family: var(--mono); color: var(--ink-2); line-height: 1.6; }
+      .zt-line.warn { color: var(--amber); }
+      .fail-h { margin: 14px 0 8px; font-size: 13px; font-weight: 700; }
+      .fail-h .cnt { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+      .frow {
+        display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+        padding: 8px 10px; margin-bottom: 7px;
+        border: 1px solid var(--line); border-radius: 8px;
+        background: var(--panel-2); font-size: 12.5px;
+      }
+      .frow .fname { font-weight: 700; font-size: 13px; }
+      .frow .fval { font-family: var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+      .frow .fthr { color: var(--ink-3); }
+      .frow .ftime { font-family: var(--mono); color: var(--ink-3); margin-left: auto; white-space: nowrap; }
+      .pill { font-size: 11px; font-weight: 800; border-radius: 5px; padding: 2px 8px; white-space: nowrap; }
+      .pill.on { background: var(--down); color: #fff; }
+      .pill.off { background: var(--panel); color: var(--ink-2); border: 1px solid var(--line); }
+      .pill.na { background: var(--amber-dim); color: var(--amber); }
+
+      /* ---------- value / 低吸候选 ---------- */
+      .value { border-color: #4a3a14; }
+      .value.ebb { border-color: var(--up); background: linear-gradient(180deg, rgba(255, 77, 87, 0.16), var(--panel)); }
+      .value-ebb {
+        background: var(--up); color: #fff; border-radius: 9px;
+        padding: 10px 12px; font-size: 15.5px; font-weight: 800; line-height: 1.5;
+        margin-bottom: 10px;
+      }
+      /* ---------- buy signal ---------- */
+      .buysig-card {
+        border-radius: 10px; padding: 11px 12px; margin-bottom: 8px;
+        background: var(--up); border: 1px solid var(--up); color: #fff;
+        animation: buysigpulse 1.1s ease-in-out infinite;
+      }
+      @keyframes buysigpulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 87, 0); filter: brightness(1); }
+        50% { box-shadow: 0 0 0 5px rgba(255, 77, 87, 0.35); filter: brightness(1.13); }
+      }
+      .buysig-top { display: flex; gap: 9px; align-items: baseline; flex-wrap: wrap; }
+      .buysig-badge { background: #fff; color: var(--up); font-weight: 800; font-size: 13px; border-radius: 6px; padding: 2px 9px; white-space: nowrap; }
+      .buysig-name { font-size: 17px; font-weight: 800; }
+      .buysig-meta { font-family: var(--mono); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .buysig-time { font-family: var(--mono); font-size: 11.5px; opacity: 0.85; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .buysig-reason { font-size: 13px; margin-top: 4px; line-height: 1.55; }
+      .buysig-card.dead { background: var(--panel-2); border-color: var(--line); color: var(--ink-2); animation: none; }
+      .buysig-card.dead .buysig-badge { background: var(--line); color: var(--ink-2); }
+      .buysig-none {
+        font-size: 13px; color: var(--ink-2);
+        background: var(--panel-2); border: 1px dashed var(--line); border-radius: 9px;
+        padding: 9px 12px; margin-bottom: 8px;
+      }
+      .buysig-note { font-size: 11.5px; color: var(--ink-3); margin-bottom: 10px; line-height: 1.6; }
+      .tier-h { font-size: 13px; font-weight: 800; margin: 12px 0 7px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .tier-h .cnt { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+      .tier-h.buy { color: var(--up); }
+      .tier-h.watch { color: var(--amber); }
+      .tier-h.avoid { color: var(--ink-2); }
+      .vcard { border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); padding: 10px 12px; margin-bottom: 8px; }
+      .vcard.buy { border-color: rgba(255, 77, 87, 0.55); background: var(--up-dim); }
+      .vcard.watch { border-color: rgba(245, 166, 35, 0.5); }
+      .vcard.avoid { opacity: 0.72; }
+      .vtop { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+      .vscore { font-family: var(--mono); font-size: 24px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+      .vcard.buy .vscore { color: var(--up); }
+      .vcard.watch .vscore { color: var(--amber); }
+      .vcard.avoid .vscore { color: var(--ink-2); }
+      .vname { font-size: 15px; font-weight: 800; }
+      .vrole { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(232, 177, 58, 0.13); border-radius: 4px; padding: 1px 6px; }
+      .vpct { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-left: auto; font-variant-numeric: tabular-nums; }
+      .vreason { font-size: 13px; margin-top: 5px; line-height: 1.55; }
+      .vconds { display: grid; gap: 3px; margin-top: 6px; font-size: 12px; color: var(--ink-2); line-height: 1.55; font-variant-numeric: tabular-nums; }
+      .vconds b { color: var(--ink); font-weight: 700; }
+      .vconds .bad b { color: var(--down); }
+      .value-empty { font-size: 13px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+
+      /* ---------- movers (盘中谁在拉) ---------- */
+      .movers { border-color: #3d2f4a; }
+      .mover-head, .mover-row { display: grid; grid-template-columns: 26px minmax(78px,1.3fr) minmax(62px,.8fr) minmax(62px,.8fr) minmax(64px,.9fr); gap: 7px; align-items: baseline; }
+      .mover-head { font-size: 11px; color: var(--ink-3); padding: 0 2px 7px; border-bottom: 1px solid var(--line); }
+      .mover-head span:not(:first-child):not(:nth-child(2)), .mover-row .mnum { text-align: right; }
+      .mover-row { padding: 9px 2px; border-bottom: 1px solid var(--line); }
+      .mover-row:last-child { border-bottom: none; }
+      .mover-row.hot { background: var(--up-dim); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+      .mover-rank { font-family: var(--mono); font-weight: 800; color: var(--ink-3); text-align: center; }
+      .mover-row:nth-child(-n+4) .mover-rank { color: var(--up); }
+      .mover-nm { font-size: 14px; font-weight: 700; line-height: 1.3; }
+      .mover-cd { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+      .mover-row .mnum { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 700; }
+      .mover-row .mamt { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+      .pill-main { display: inline-block; font-size: 10.5px; font-weight: 800; background: var(--up); color: #fff; border-radius: 4px; padding: 1px 6px; margin-left: 5px; vertical-align: 1px; white-space: nowrap; }
+      .pill-chain { display: inline-block; font-size: 10.5px; font-weight: 700; background: rgba(232,177,58,.16); color: var(--accent); border: 1px solid rgba(232,177,58,.4); border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+      .mover-status { margin-top: 9px; font-size: 12px; font-family: var(--mono); color: var(--ink-2); line-height: 1.6; }
+      .mover-status.warn { color: var(--amber); }
+      .mover-empty { font-size: 13px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+      /* ---------- branches ---------- */
+      .branches { border-color: #2e4a3a; }
+      .branch-verdict { font-size: 14.5px; font-weight: 800; line-height: 1.5; border-radius: 9px; padding: 9px 11px; margin-bottom: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+      .branch-verdict.switch { background: rgba(245,166,35,.14); border-color: var(--amber); color: #ffd88a; }
+      .branch-verdict.inside { background: var(--up-dim); border-color: rgba(255,77,87,.5); }
+      .branch-row { padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .branch-row:last-child { border-bottom: none; }
+      .branch-row.candidate { background: rgba(245,166,35,.13); border: 1px solid var(--amber); border-radius: 10px; padding: 10px 10px; margin: 8px 0; }
+      .branch-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+      .branch-name { font-size: 14.5px; font-weight: 800; }
+      .branch-count { font-family: var(--mono); font-size: 13px; font-weight: 700; white-space: nowrap; }
+      .branch-track { height: 7px; background: var(--panel-2); border-radius: 4px; margin: 6px 0; overflow: hidden; }
+      .branch-fill { height: 100%; background: #2fbf8f; border-radius: 4px; min-width: 2px; }
+      .branch-row.candidate .branch-fill { background: var(--amber); }
+      .branch-names { font-size: 12px; color: var(--ink-2); line-height: 1.6; word-break: break-all; }
+      .branch-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; font-family: var(--mono); }
+      .cand-badge { display: inline-block; font-size: 11px; font-weight: 800; background: var(--amber); color: #171106; border-radius: 5px; padding: 2px 7px; margin-left: 6px; animation: pulse 1.4s ease-in-out infinite; }
+      .branch-empty { font-size: 13px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+
+      /* ---------- review (收盘复盘) ---------- */
+      .review { border-color: #2e3a4a; background: linear-gradient(180deg, #121a26, var(--panel)); }
+      .review-verdict { font-size: 16.5px; font-weight: 800; line-height: 1.5; }
+      .review-verdict .hl { color: var(--accent); }
+      .review-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; line-height: 1.6; }
+      .review-meta b { color: var(--ink-2); font-weight: 600; }
+      .review-h { font-size: 13px; font-weight: 700; margin: 14px 0 7px; color: var(--ink); }
+      .review-ev { margin: 0; padding: 0; list-style: none; }
+      .review-ev li { font-size: 13px; padding: 5px 0 5px 18px; position: relative; border-bottom: 1px dashed var(--line); line-height: 1.55; }
+      .review-ev li:last-child { border-bottom: none; }
+      .review-ev li::before { content: ""; position: absolute; left: 2px; top: 12px; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+      .review-ev li b { font-weight: 800; }
+      .review-ev .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+      .auto-review {
+        margin-top: 14px; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--panel-2); padding: 11px 12px;
+      }
+      .auto-review .ar-label { font-size: 11.5px; font-weight: 700; color: var(--ink-2); letter-spacing: .02em; }
+      .auto-review .ar-text { font-size: 14.5px; font-weight: 700; line-height: 1.55; margin-top: 5px; }
+      .auto-review .ar-text.waiting { color: var(--amber); font-weight: 600; font-size: 13.5px; }
+      .auto-review .ar-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.6; }
+
+      /* ---------- pending modules ---------- */
+      .pending-grid { display: grid; gap: 14px; }
+      .pending p { margin: 0; font-size: 13px; color: var(--ink-2); }
+      .pending .wait {
+        margin-top: 9px;
+        font-size: 12px;
+        color: var(--amber);
+        background: var(--amber-dim);
+        border-radius: 6px;
+        padding: 6px 9px;
+        display: inline-block;
+      }
+      .alert-line {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--ink);
+        padding: 5px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      .alert-line:last-of-type { border-bottom: none; }
+      .alert-line b { color: var(--accent); font-weight: 700; }
+
+      footer {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 14px 26px;
+        font-size: 12px;
+        color: var(--ink-3);
+        line-height: 1.7;
+      }
+      /* ---------- one-page-per-function ---------- */
+      body { padding-bottom: 92px; }
+      .wrap { padding-bottom: 10px; }
+      .page { display: none; }
+      .page.active { display: grid; gap: 14px; animation: pageIn .16s ease; }
+      @keyframes pageIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+      .page .cols { display: contents; }
+      /* bottom fixed nav */
+      .bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: rgba(13,16,22,.98);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--line);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+      .bottom-nav-inner {
+        max-width: 860px; margin: 0 auto;
+        display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+      }
+      .nav-btn {
+        position: relative;
+        background: transparent; border: 1px solid transparent;
+        color: var(--ink-2);
+        border-radius: 12px;
+        min-height: 60px;
+        padding: 7px 2px 6px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      }
+      .nav-btn:active { background: var(--panel-2); }
+      .nav-btn .nav-ico { font-size: 19px; line-height: 1; font-weight: 800; font-family: var(--mono); }
+      .nav-btn .nav-label { font-size: 15px; font-weight: 800; line-height: 1.15; letter-spacing: .01em; white-space: nowrap; }
+      .nav-btn .nav-sub { font-size: 10px; font-weight: 600; opacity: .75; line-height: 1; white-space: nowrap; }
+      .nav-btn.active { background: var(--panel-2); border-color: var(--line); color: var(--ink); }
+      .nav-btn.active .nav-label { color: var(--accent); }
+      .nav-btn.active .nav-ico { color: var(--accent); }
+      .nav-dot {
+        position: absolute; top: 7px; right: calc(50% - 26px);
+        width: 11px; height: 11px; border-radius: 50%;
+        background: var(--up); border: 2px solid #0d1016;
+        box-shadow: 0 0 0 4px var(--up-dim);
+        display: none;
+      }
+      .nav-btn.has-alert .nav-dot { display: block; animation: navBlink 0.9s ease-in-out infinite; }
+      @keyframes navBlink { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+      @media (max-width: 380px) {
+        .nav-btn .nav-label { font-size: 13.5px; }
+        .nav-btn .nav-sub { display: none; }
+        .nav-btn { min-height: 54px; }
+      }
+      @media (min-width: 900px) {
+        .bottom-nav-inner { max-width: 980px; }
+        .nav-btn { min-height: 64px; }
+        .nav-btn .nav-label { font-size: 16px; }
+      }
+
+      /* ---------- desktop ---------- */
+      @media (min-width: 900px) {
+        .wrap { padding: 18px 18px 32px; gap: 16px; }
+        .cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+        .cols .stack { display: grid; gap: 16px; }
+        .checkgrid { grid-template-columns: 1fr 1fr; }
+        .pending-grid { grid-template-columns: 1fr 1fr; }
+        .idx .price { font-size: 28px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot.live { animation: none; }
+        .flash-up, .flash-down { animation: none; }
+        .sig-card.fresh { animation: none; }
+        .chip-ebb { animation: none; }
+        .buysig-card { animation: none; }
+        .nav-btn.has-alert .nav-dot { animation: none; }
+        .page.active { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="statusbar">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <div>
+        <div class="status-text" id="statusText">正在连接行情…</div>
+        <div class="status-sub" id="statusSub">来源：腾讯公开行情 qt.gtimg.cn</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="pauseBtn" type="button" aria-pressed="false">暂停刷新</button>
+      <button class="btn" id="refreshBtn" type="button">立即刷新</button>
+    </div>
+
+    <main class="wrap">
+      <!-- PAGE 1: 性价比 / 买入信号 -->
+      <div class="page active" data-page-panel="value" id="page-value">
+      <!-- 一句话结论条 -->
+      <section class="conclusion verify" id="conclusionBar" aria-label="一句话结论">
+        <span id="conclusionText">昇腾：判定中｜等待行情与涨停池数据…</span>
+        <small>自动生成 · 随行情 2.5 秒与涨停池同步更新 · 颜色：绿=修复 / 黄=分歧验证 / 红=退潮确认</small>
+      </section>
+
+      <!-- 性价比 / 低吸候选 -->
+      <section class="panel value" id="valuePanel" aria-label="性价比低吸候选">
+        <h2>性价比 / 低吸候选 <span class="tag">盯盘落点</span> <span class="note">8 只自选按盘面证据评分排序 · 随行情 2.5 秒更新</span></h2>
+        <div id="valueEbb" class="value-ebb" hidden>退潮确认（失效 ≥4 条）：退潮期不低吸，先降风险。下方评分仅作排序参考，不构成低吸信号。</div>
+        <div id="buySigBox"><div class="buysig-none">暂无买入信号，等承接确认</div></div>
+        <div id="valueList"><div class="value-empty">评分计算中…等待首笔行情</div></div>
+        <div class="rules">
+          <b>评分口径（0–100）</b> — 梯队角色（中军 20 / 高标龙头 16 / 300 弹性 14 / 其他 10）+ 竞价与开盘强弱（20）+ 弱转强（10）+ 距涨停空间（15，空间越大分越高）+ 距失效位距离（15，垫越薄扣得越狠）+ 成交额流动性（10）+ 涨幅位置（10，涨幅过高扣分、不追高）。分档：≥70 且未触发个股失效 = 优先低吸候选；50–70 = 观察等承接；&lt;50 或已触发失效 = 回避 / 不追。<b>评分是盘面证据排序，不承诺收益，最终决策由你自己定。</b>
+        </div>
+      </section>
+
+      </div>
+
+      <!-- PAGE 2: 盘中信号 -->
+      <div class="page" data-page-panel="signals" id="page-signals">
+      <!-- 盘中信号 -->
+      <section class="panel signals" id="signalPanel" aria-label="盘中信号">
+        <h2>盘中信号 <span class="note">随行情每 2.5 秒判定 · 最新触发排最前 · 带触发时间与判定数值</span> <span class="chip-ebb" id="ebbChip" hidden>退潮确认</span></h2>
+        <div id="signalList"><div class="sig-empty" id="sigEmpty">信号监测中…等待首笔行情</div></div>
+        <div class="zt-line" id="ztStatus">涨停池：正在连接东方财富涨停池接口…</div>
+        <h3 class="fail-h">失效信号明细 <span class="cnt" id="failCount">逐条实时判定中</span></h3>
+        <div id="failList"></div>
+        <div class="rules">
+          <b>信号口径</b> — 中军企稳：神州数码 / 拓维信息 / 四川长虹任一低开或盘中下探后收复开盘价或昨收、且较日内低点反弹 &gt;2%，或三只中军中两只翻红，触发时列出是哪几只及各自涨跌幅；新首板 / 300 新面孔：东方财富当日涨停池中连板数 = 1 的为新首板，代码 300 开头单独标「300 新面孔」，接口未连通时明确标注、不造假，并以自选涨停（主板 ≥+9.7%、创业板 ≥+19.5%）作降级提示；失效信号逐条判定（当前值 / 阈值 / 是否触发 / 触发时间见上），满 4 条触发「退潮确认」，横幅变红；「无新首板」「300 无新面孔」在 10:00 后才判定，避免开盘初期误报。非交易时段按最近收盘数据检出，触发时间为本页检出时间。涨停池约每 20 秒同步一次。
+        </div>
+      </section>
+
+      </div>
+
+      <!-- PAGE 3: 谁在拉 + 分支 -->
+      <div class="page" data-page-panel="movers" id="page-movers">
+      <!-- 盘中谁在拉 -->
+      <section class="panel movers" id="moverPanel" aria-label="盘中谁在拉">
+        <h2>盘中谁在拉 <span class="tag">异动榜</span> <span class="note">全市场涨速前 10 · 约 20 秒同步 · 红标 = 昇腾主线自选</span></h2>
+        <div class="mover-head" aria-hidden="true"><span>#</span><span>名称 / 代码</span><span>涨幅</span><span>涨速</span><span>成交额</span></div>
+        <div id="moverList"><div class="mover-empty">异动榜连接中…等待全市场涨速榜返回</div></div>
+        <div class="mover-status" id="moverStatus">涨速榜：正在连接东方财富全市场行情（push2.eastmoney.com）…</div>
+        <div class="rules"><b>看法</b> — 涨速是短时间拉升速度，榜首频繁出现主线自选 = 主线资金在主动拉升；榜首全是陌生面孔且非主线 = 资金可能在向外切换，结合下方「分支与新主线候选」一起看。接口不可用时自动降级为自选股近 5 分钟涨幅排序，并明确标注，不冒充全市场榜单。</div>
+      </section>
+
+      <div id="branchesSlot"></div>
+      <div id="competeSlot"></div>
+      </div>
+
+      <!-- PAGE 4: 行情自选 -->
+      <div class="page" data-page-panel="watch" id="page-watch">
+      <!-- 整体盘面条 -->
+      <section aria-label="整体盘面">
+        <div class="marketbar">
+          <div class="mb-item"><div class="mb-label">两市成交额（沪+深指数口径）</div><div class="mb-val" id="mbAmt">—</div><div class="mb-sub" id="mbAmtSub">等待行情</div></div>
+          <div class="mb-item"><div class="mb-label">涨停家数</div><div class="mb-val up" id="mbZT">—</div><div class="mb-sub" id="mbZTSub">涨停池待连接</div></div>
+          <div class="mb-item"><div class="mb-label">跌停家数</div><div class="mb-val down" id="mbDT">—</div><div class="mb-sub" id="mbDTSub">跌停池待连接</div></div>
+          <div class="mb-item"><div class="mb-label">涨 / 跌家数</div><div class="mb-val" id="mbAD" style="font-size:15px;">接口未提供</div><div class="mb-sub">现有公开接口不含全市场涨跌家数，明确标注不估算</div></div>
+        </div>
+      </section>
+
+      <!-- 指数 -->
+      <section class="indices" id="indices" aria-label="主要指数"></section>
+
+      <div class="cols">
+        <div class="stack">
+          <!-- 主线周期 -->
+          <section class="panel cycle" aria-label="主线周期">
+            <h2>主线周期 <span class="note">阶段人工研判 · 盘中信号已自动判定（见顶部）</span></h2>
+            <div class="theme">华为昇腾</div>
+            <span class="phase">高潮后第一次大分歧</span>
+            <div class="phase-sub">当前处于二波生死验证窗口：分歧之后能不能走出二波，看下面四条验证，不是看感觉。</div>
+            <div class="checkgrid">
+              <div class="checkbox ok">
+                <h3>二波验证条件（要逐条看到）</h3>
+                <ul>
+                  <li>高标止跌，不再连续补跌</li>
+                  <li>容量中军止跌企稳，放量共振向上</li>
+                  <li>出现承接的新首板，梯队有新面孔补位</li>
+                  <li>创业板 300 出现弹性新面孔带队</li>
+                </ul>
+              </div>
+              <div class="checkbox bad">
+                <h3>失效信号（出现即按退潮处理）</h3>
+                <ul>
+                  <li>高标继续补跌，并带动梯队下杀</li>
+                  <li>容量中军放量破位，全天无承接</li>
+                  <li>炸板负反馈扩大，昨日涨停普遍低开闷杀</li>
+                  <li>无新首板接力，梯队断层、无人补位</li>
+                </ul>
+              </div>
+            </div>
+            <div class="foot">盘前 08:40 按此清单逐项核对：高标补跌 / 容量止跌 / 新首板 / 300 新面孔。</div>
+          </section>
+
+          <!-- 主线复盘结论（收盘后） -->
+          <section class="panel review" aria-label="主线复盘结论">
+            <h2>主线复盘结论 <span class="tag">收盘后</span> <span class="note">结论先行 · 收盘后由 Muse 更新</span></h2>
+            <div class="review-verdict">华为昇腾：<span class="hl">高潮后第一次大分歧</span>，正处二波生死验证窗口，<span class="hl">尚未确认退潮</span>。</div>
+            <div class="review-meta">结论日期 <b>2026-12-04 收盘后</b> · 数据截至 <b>2026-12-04 收盘</b> · 下一交易日收盘后由 Muse 按盘面证据更新本区</div>
+
+            <h3 class="review-h">盘面证据（2026-12-04）</h3>
+            <ul class="review-ev">
+              <li><b>常山北明</b>天量未封板，收涨 <span class="num">+8.18%</span> — 高标放量分歧，未封住说明承接与兑现同时在场，还没到连续补跌。</li>
+              <li><b>华胜天成 / 四川长虹</b>走出 <span class="num">6 天 4 板</span> — 梯队高位仍有活口，分歧日没有直接断层。</li>
+              <li><b>创意信息</b>打出 <span class="num">20cm</span> 弹性 — 创业板弹性没有熄火，二波若来，弹性方向仍有先行信号。</li>
+              <li><b>神州数码 / 拓维信息</b>修复偏慢 — 容量中军没有放量共振向上，这是当前最弱的一环，二波成立必须先补上这一条。</li>
+            </ul>
+
+            <div class="checkgrid">
+              <div class="checkbox ok">
+                <h3>验证条件（收盘后逐条核对）</h3>
+                <ul>
+                  <li>高标止跌，不再连续补跌</li>
+                  <li>容量中军止跌企稳，放量共振向上</li>
+                  <li>出现承接的新首板，梯队有新面孔补位</li>
+                  <li>创业板 300 出现弹性新面孔带队</li>
+                </ul>
+              </div>
+              <div class="checkbox bad">
+                <h3>失效信号（出现即按退潮处理）</h3>
+                <ul>
+                  <li>高标继续补跌，并带动梯队下杀</li>
+                  <li>容量中军放量破位，全天无承接</li>
+                  <li>炸板负反馈扩大，昨日涨停普遍低开闷杀</li>
+                  <li>无新首板接力，梯队断层、无人补位</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="auto-review" id="autoReviewBox">
+              <div class="ar-label">当日自动复盘摘要 · 按当日信号自动生成</div>
+              <div class="ar-text waiting" id="autoReviewText">收盘后自动生成</div>
+              <div class="ar-sub" id="autoReviewSub">15:00 收盘后，根据当日中军企稳、新首板、300 新面孔、失效信号与梯队最高板自动汇总为一句话；盘中不提前下结论。</div>
+            </div>
+          </section>
+
+          <!-- 自选观察 -->
+          <section class="panel" aria-label="自选观察">
+            <h2>自选观察 <span class="note">昇腾主线相关 · 价格每 2.5 秒刷新 · 每行带竞价 / 开盘10分钟 / 弱转强标签</span></h2>
+            <div class="whead" aria-hidden="true">
+              <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
+            </div>
+            <div id="watchlist"></div>
+            <div class="rules">
+              <b>标签口径</b> — 竞价：开盘价相对昨收，&gt;+2% 强 / 0~+2% 偏强 / −2%~0 偏弱 / &lt;−2% 弱；开盘10分钟：现价相对开盘价同档判定，本页打开未满 10 分钟显示「开盘观察中」并附较开盘涨跌；弱转强：竞价低开（开盘低于昨收）后现价翻红且高于开盘价 2% 以上，或盘中跌破开盘价后收复并站上昨收；反之高开后现价跌破开盘价 2% 以上标「强转弱」。非交易时段按上一交易日开盘与收盘数据判定。数据缺失时不打标签。
+            </div>
+          </section>
+        </div>
+
+        <div class="stack pending-grid" style="display:grid; gap:14px;">
+          <section class="panel" aria-label="连板梯队">
+            <h2>连板梯队 <span class="note">按当日涨停池连板数分组 · 断层一眼可见 · 约 20 秒同步</span></h2>
+            <div id="ladderBox"><div class="ladder-empty">梯队数据连接中…等待涨停池返回</div></div>
+            <div class="rules"><b>看法</b> — 首板多说明有新面孔补位；2板、3板有承接说明晋级不断层；只剩高板、下面全空 = 梯队断层，周期转弱。</div>
+          </section>
+
+          <section class="panel branches" aria-label="分支与新主线候选">
+            <h2>分支与新主线候选 <span class="note">按涨停池所属行业聚合 · 约 20 秒同步</span></h2>
+            <div class="branch-verdict" id="branchVerdict">分支判定中…等待涨停池数据</div>
+            <div id="branchList"><div class="branch-empty">分支数据连接中…等待涨停池返回后按行业聚合</div></div>
+            <div class="rules"><b>口径</b> — 以当日涨停池的所属行业（hybk）聚合，涨停家数最多的前 5 个板块；含自选股的板块视为主线内分支。某非主线板块涨停 ≥5 只且首板 ≥3 只（首板集群）时高亮「新主线候选」——这是新主线最常见的起势形态，需次日确认晋级与容量，不能单日追认。</div>
+          </section>
+
+          <section class="panel pending" aria-label="容量中军">
+            <h2>容量中军 <span class="tag">待接真实数据</span></h2>
+            <p>跟踪大成交额核心票的止跌与放量共振，判断主线承接力。自选里的常山北明、神州数码、四川长虹先在上方列表看价。</p>
+            <span class="wait">容量共振指标计算接入中</span>
+          </section>
+
+          <section class="panel pending" aria-label="300弹性">
+            <h2>300 弹性 <span class="tag">待接真实数据</span></h2>
+            <p>盯创业板弹性标的与新面孔：谁先止跌、谁先放量上攻，是二波弹性的先行信号。300 新首板已在顶部「盘中信号」区单独标出；创意信息、旋极信息先在上方列表看价。</p>
+            <span class="wait">300 弹性排序接入中 · 新面孔先看顶部信号区</span>
+          </section>
+
+          <section class="panel pending" aria-label="竞争题材">
+            <h2>竞争题材</h2>
+            <p>其他题材对昇腾的挑战，先看上方「分支与新主线候选」：按涨停家数聚合的前 5 板块，就是当前最强的竞争方向；榜首易主且非主线板块打出首板集群，即资金在向外切换。</p>
+            <span class="wait">更细的概念题材强度排行待接入 · 当前以行业聚合为准</span>
+          </section>
+
+          <section class="panel pending" aria-label="提醒">
+            <h2>提醒 <span class="tag">待接入</span></h2>
+            <p>关键价位到价提醒，接入后价格触及即在本页置顶提示：</p>
+            <div class="alert-line">旋极信息 300324 · 关键位 <b>6.99</b> / <b>5.83</b></div>
+            <span class="wait">提醒引擎接入中，当前不会报警</span>
+          </section>
+        </div>
+      </div>
+      <div id="watchExtraSlot"></div>
+      </div>
+
+      <!-- PAGE 5: 梯队 + 周期 -->
+      <div class="page" data-page-panel="ladder" id="page-ladder">
+        <div id="ladderSlot"></div>
+        <div id="cycleSlot"></div>
+        <div id="capacitySlot"></div>
+        <div id="elasticSlot"></div>
+      </div>
+
+      <!-- PAGE 6: 复盘结论 -->
+      <div class="page" data-page-panel="review" id="page-review">
+        <div id="reviewSlot"></div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="功能导航">
+      <div class="bottom-nav-inner">
+        <button class="nav-btn active" type="button" data-page-target="value" aria-label="性价比"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">¥</span><span class="nav-label">性价比</span><span class="nav-sub">买入信号</span></button>
+        <button class="nav-btn" type="button" data-page-target="signals" aria-label="盘中信号"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">◉</span><span class="nav-label">信号</span><span class="nav-sub">含失效</span></button>
+        <button class="nav-btn" type="button" data-page-target="movers" aria-label="谁在拉"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">↑</span><span class="nav-label">谁在拉</span><span class="nav-sub">分支新主线</span></button>
+        <button class="nav-btn" type="button" data-page-target="watch" aria-label="行情自选"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">≡</span><span class="nav-label">自选</span><span class="nav-sub">指数·价位</span></button>
+        <button class="nav-btn" type="button" data-page-target="ladder" aria-label="梯队周期"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">▥</span><span class="nav-label">梯队</span><span class="nav-sub">周期</span></button>
+        <button class="nav-btn" type="button" data-page-target="review" aria-label="复盘"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">✓</span><span class="nav-label">复盘</span><span class="nav-sub">收盘结论</span></button>
+      </div>
+    </nav>
+
+    <footer>
+      数据来源：腾讯公开行情（qt.gtimg.cn），每 2.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 20 秒同步、接口不可用时明确标注并降级；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。本页仅作盯盘观察，不构成投资建议。
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var INDICES = [
+          { sym: "sh000001", name: "上证指数", code: "000001" },
+          { sym: "sz399001", name: "深证成指", code: "399001" },
+          { sym: "sz399006", name: "创业板指", code: "399006" }
+        ];
+        var STOCKS = [
+          { sym: "sz000158", name: "常山北明", code: "000158" },
+          { sym: "sz000034", name: "神州数码", code: "000034" },
+          { sym: "sz002261", name: "拓维信息", code: "002261" },
+          { sym: "sz300366", name: "创意信息", code: "300366" },
+          { sym: "sh600410", name: "华胜天成", code: "600410" },
+          { sym: "sh600839", name: "四川长虹", code: "600839" },
+          { sym: "sz300324", name: "旋极信息", code: "300324" },
+          { sym: "sz002642", name: "荣联科技", code: "002642" }
+        ];
+        var ALL = INDICES.concat(STOCKS);
+        var ZHONGJUN = [STOCKS[1], STOCKS[2], STOCKS[5]]; // 容量中军：神州数码、拓维信息、四川长虹
+        var GAOBIAO = STOCKS[0];  // 高标：常山北明
+        var XUANJI = STOCKS[6];   // 旋极信息
+        var XJ_KEY = 5.83;        // 旋极关键位
+        var REFRESH_MS = 2500;
+        var TIMEOUT_MS = 6000;
+
+        var prevPrice = {};
+        var firstTodayAt = {};    // 每只股本页首次拿到当日行情的本地时间（开盘10分钟观察窗基准）
+        var lastOkAt = null;      // 本地时间：最后一次成功更新
+        var lastQuoteTime = null; // 行情时间：报价自带时间戳
+        var timer = null;
+        var paused = false;
+        var inFlight = false;
+
+        var quotes = {};      // sym -> 最新报价解析（信号判定用）
+        var sigState = {};    // 信号 key -> {el, at}
+        var buySigState = {}; // 买入信号 sym -> {active, at, deadAt, deadWhy, name, price, total, reason}
+        var buySigSig = "";   // 买入信号横幅结构签名（避免每 2.5 秒重建 DOM 打断闪烁动画）
+        var failState = {};   // 失效条件 key -> {state, at}
+        var xjBreak = null;   // 旋极破位跟踪 {amt: 破位时成交额(万)}
+        var quoteCycles = 0;  // 行情刷新计数（涨停池约每 8 个周期同步一次）
+        var zt = { state: "pending", pool: [], first: [], first300: [], known: {}, at: null };
+        var ztInFlight = false;
+        var dt = { state: "pending", count: null, at: null };
+        var dtInFlight = false;
+        var movers = { state: "pending", list: [], at: null, fallback: false };
+        var moverInFlight = false;
+        var priceHist = {};   // sym -> [{t, price}] 自选价格历史（异动榜降级用，近5分钟涨幅）
+        var WATCH_CODES = {};
+        STOCKS.forEach(function (s) { WATCH_CODES[s.code] = s.name; });
+
+        var dot = document.getElementById("dot");
+        var statusText = document.getElementById("statusText");
+        var statusSub = document.getElementById("statusSub");
+        var idxBox = document.getElementById("indices");
+        var wlBox = document.getElementById("watchlist");
+
+        /* ---------- skeleton ---------- */
+        function buildSkeleton() {
+          idxBox.innerHTML = INDICES.map(function (it) {
+            return '<div class="idx" id="idx-' + it.sym + '">' +
+              '<div class="name">' + it.name + '</div>' +
+              '<div class="price flat">—</div>' +
+              '<div class="chg flat">—</div>' +
+              '<div class="amt">成交额 —</div></div>';
+          }).join("");
+          wlBox.innerHTML = STOCKS.map(function (it) {
+            return '<div class="wrow" id="row-' + it.sym + '">' +
+              '<div class="wline">' +
+              '<div><div class="nm">' + it.name + '</div><div class="cd">' + it.code + '</div></div>' +
+              '<div class="num pr flat">—</div>' +
+              '<div class="num pc flat">—</div>' +
+              '<div class="num am">—<small>成交额</small></div></div>' +
+              '<div class="tags"></div><div class="levels"></div></div>';
+          }).join("");
+        }
+
+        /* ---------- formatting ---------- */
+        function fmtPrice(v) { return isFinite(v) ? v.toFixed(2) : "—"; }
+        function fmtPct(v) { return isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(2) + "%" : "—"; }
+        function fmtChg(v) { return isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(2) : "—"; }
+        function fmtAmt(wan) {
+          if (!isFinite(wan)) return "—";
+          if (wan >= 10000) return (wan / 10000).toFixed(2) + "亿";
+          if (wan >= 1) return wan.toFixed(0) + "万";
+          return wan.toFixed(2) + "万";
+        }
+        function cls(v) { return v > 0 ? "up" : v < 0 ? "down" : "flat"; }
+        function fmtSigned(v) { return isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(1) + "%" : "—"; }
+        // 四档判定：>+2% 强 / 0~+2% 偏强 / -2%~0 偏弱 / <-2% 弱
+        function bandTag(pct, labels) {
+          if (pct > 2) return { cls: "t-up2", label: labels[0] };
+          if (pct >= 0) return { cls: "t-up1", label: labels[1] };
+          if (pct >= -2) return { cls: "t-dn1", label: labels[2] };
+          return { cls: "t-dn2", label: labels[3] };
+        }
+        function beijingToday() {
+          var parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
+          }).formatToParts(new Date());
+          var o = {};
+          parts.forEach(function (p) { o[p.type] = p.value; });
+          return o.year + "-" + o.month + "-" + o.day;
+        }
+        function quoteDay(qt) {
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          return qt.getFullYear() + "-" + p(qt.getMonth() + 1) + "-" + p(qt.getDate());
+        }
+        function dayInProgress() {
+          var p = marketPhase();
+          return p.indexOf("交易中") === 0 || p === "集合竞价" || p === "午间休市";
+        }
+        // 个股三标签：竞价强弱 / 开盘10分钟强弱 / 弱转强·强转弱；数据缺失返回空串，不打标签
+        function buildTags(it, f, price, pct, qt) {
+          var open = parseFloat(f[5]);
+          var prevClose = parseFloat(f[4]);
+          var low = parseFloat(f[34]);
+          if (!isFinite(open) || !isFinite(prevClose) || prevClose <= 0 || open <= 0 || !isFinite(price)) return "";
+          var openPct = (open / prevClose - 1) * 100;   // 竞价涨跌幅（开盘价 vs 昨收）
+          var vsOpen = (price / open - 1) * 100;        // 现价 vs 开盘价
+          var html = "";
+          var b1 = bandTag(openPct, ["竞价强", "竞价偏强", "竞价偏弱", "竞价弱"]);
+          html += '<span class="tag2 ' + b1.cls + '">' + b1.label + " " + fmtSigned(openPct) + "</span>";
+          var isTodayQuote = qt && quoteDay(qt) === beijingToday();
+          if (isTodayQuote && !firstTodayAt[it.sym]) firstTodayAt[it.sym] = Date.now();
+          var observing = isTodayQuote && dayInProgress() &&
+            firstTodayAt[it.sym] && (Date.now() - firstTodayAt[it.sym] < 10 * 60000);
+          if (observing) {
+            html += '<span class="tag2 t-watch">开盘观察中 较开盘' + fmtSigned(vsOpen) + "</span>";
+          } else {
+            var b2 = bandTag(vsOpen, ["开盘强势", "开盘偏强", "开盘偏弱", "开盘弱势"]);
+            html += '<span class="tag2 ' + b2.cls + '">' + b2.label + " 较开盘" + fmtSigned(vsOpen) + "</span>";
+          }
+          if (openPct < 0 && ((pct > 0 && vsOpen > 2) || (isFinite(low) && low < open && price >= prevClose))) {
+            html += '<span class="tag2 t-turn">弱转强</span>';
+          } else if (openPct > 0 && vsOpen < -2) {
+            html += '<span class="tag2 t-dn2">强转弱</span>';
+          }
+          return html;
+        }
+        function fmtClock(d) {
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+        }
+        function parseQuoteTime(s) {
+          // 腾讯时间戳格式 YYYYMMDDHHMMSS
+          if (!s || s.length < 14) return null;
+          var d = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8),
+                           +s.slice(8, 10), +s.slice(10, 12), +s.slice(12, 14));
+          return isNaN(d.getTime()) ? null : d;
+        }
+        // 当前北京时间的星期与分钟数（用于判断交易时段）
+        function shanghaiNow() {
+          var parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Shanghai", weekday: "short",
+            hour: "2-digit", minute: "2-digit", hour12: false
+          }).formatToParts(new Date());
+          var o = {};
+          parts.forEach(function (p) { o[p.type] = p.value; });
+          var dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return { day: dayMap[o.weekday], mins: (+o.hour % 24) * 60 + (+o.minute) };
+        }
+        function marketPhase() {
+          var n = shanghaiNow();
+          if (n.day === 0 || n.day === 6) return "休市（周末）";
+          if (n.mins >= 555 && n.mins < 570) return "集合竞价";
+          if (n.mins >= 570 && n.mins <= 690) return "交易中（上午）";
+          if (n.mins > 690 && n.mins < 780) return "午间休市";
+          if (n.mins >= 780 && n.mins <= 900) return "交易中（下午）";
+          if (n.mins < 555) return "未开盘";
+          return "已收盘";
+        }
+        function isTrading() {
+          var p = marketPhase();
+          return p.indexOf("交易中") === 0 || p === "集合竞价";
+        }
+
+        /* ---------- status ---------- */
+        function setStatus(mode, main, sub) {
+          dot.className = "dot " + mode;
+          statusText.textContent = main;
+          statusSub.textContent = sub;
+        }
+        function okStatus() {
+          var phase = marketPhase();
+          var q = lastQuoteTime ? fmtClock(lastQuoteTime) : "—";
+          var u = lastOkAt ? fmtClock(lastOkAt) : "—";
+          if (isTrading()) {
+            setStatus("live", "实时更新中 · " + phase,
+              "数据截至 " + q + " · 更新于 " + u + " · 腾讯公开行情");
+          } else {
+            setStatus("idle", "已连接 · " + phase + "，显示最近收盘数据",
+              "数据截至 " + q + " · 更新于 " + u + " · 腾讯公开行情");
+          }
+        }
+        function failStatus() {
+          if (lastOkAt) {
+            setStatus("dead", "行情连接中断 · 显示最后一次数据",
+              "最后更新 " + fmtClock(lastOkAt) + " · 正在自动重试 · 腾讯公开行情");
+          } else {
+            setStatus("dead", "行情连接失败 · 暂无数据",
+              "正在自动重试 · 腾讯公开行情 qt.gtimg.cn");
+          }
+        }
+
+        /* ---------- 关键价位距离 ---------- */
+        function buildLevels(it, q) {
+          if (!q || !isFinite(q.price) || !isFinite(q.prevClose) || q.prevClose <= 0) return "";
+          var rate = (it.code.indexOf("300") === 0 || it.code.indexOf("301") === 0 || it.code.indexOf("688") === 0) ? 0.20 : 0.10;
+          var limitPrice = Math.round(q.prevClose * (1 + rate) * 100) / 100;
+          var distLimit = (limitPrice / q.price - 1) * 100;
+          var parts = [];
+          parts.push('<span>距涨停 <b>' + limitPrice.toFixed(2) + '</b> <b>' + fmtSigned(distLimit) + '</b></span>');
+          if (isFinite(q.low) && q.low > 0) {
+            parts.push('<span>距日内低 <b>' + fmtSigned((q.price / q.low - 1) * 100) + '</b></span>');
+          }
+          if (it.sym === XUANJI.sym) {
+            var d699 = (6.99 / q.price - 1) * 100;
+            var cushion = (q.price / 5.83 - 1) * 100;
+            parts.push('<span>距6.99压力 <span class="warn">' + fmtSigned(d699) + '</span></span>');
+            parts.push('<span>距5.83失效位 <span class="' + (cushion < 0 ? "danger" : "warn") + '">' + fmtSigned(cushion) + (cushion < 0 ? " 已破位" : " 垫") + '</span></span>');
+          }
+          return parts.join("");
+        }
+        /* ---------- 结论条 / 盘面条 / 梯队 ---------- */
+        function updateConclusion() {
+          var bar = document.getElementById("conclusionBar");
+          var txt = document.getElementById("conclusionText");
+          if (!bar || !txt) return;
+          var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
+          var zjStable = !!sigState["zj"];
+          var firstTxt, phase, clsName;
+          if (zt.state === "ok") firstTxt = zt.first.length > 0 ? ("新首板 " + zt.first.length + " 只") : "无新首板";
+          else if (zt.state === "fail") firstTxt = "首板待确认（涨停池未连通）";
+          else firstTxt = "首板判定中";
+          if (failOn >= 4) { phase = "退潮确认"; clsName = "ebb"; }
+          else if (zjStable && zt.state === "ok" && zt.first.length > 0 && failOn <= 1) { phase = "修复中"; clsName = "repair"; }
+          else { phase = "分歧验证中"; clsName = "verify"; }
+          bar.className = "conclusion " + clsName;
+          txt.textContent = "昇腾：" + phase + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜失效 " + failOn + "/5";
+        }
+        /* ---------- 当日自动复盘摘要（15:00 后生成） ---------- */
+        function updateAutoReview() {
+          var txt = document.getElementById("autoReviewText");
+          var sub = document.getElementById("autoReviewSub");
+          if (!txt) return;
+          var now = shanghaiNow();
+          var weekend = (now.day === 0 || now.day === 6);
+          var afterClose = weekend || now.mins >= 900; // 15:00 后
+          if (!afterClose) {
+            txt.className = "ar-text waiting";
+            txt.textContent = "收盘后自动生成";
+            if (sub) sub.textContent = "15:00 收盘后，根据当日中军企稳、新首板、300 新面孔、失效信号与梯队最高板自动汇总为一句话；盘中不提前下结论。";
+            return;
+          }
+          var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
+          var zjStable = !!sigState["zj"];
+          var maxBoard = null;
+          if (zt.state === "ok") {
+            zt.pool.forEach(function (it) {
+              var n = lbcOfItem(it);
+              if (n !== null && (maxBoard === null || n > maxBoard)) maxBoard = n;
+            });
+          }
+          var firstTxt = zt.state === "ok" ? ("新首板 " + zt.first.length + " 只") : "新首板待确认（涨停池未连通）";
+          var face300Txt = zt.state === "ok" ? ("300 新面孔 " + zt.first300.length + " 只") : "300 新面孔待确认";
+          var ladderTxt = maxBoard !== null ? ("梯队最高 " + maxBoard + " 板") : "梯队最高板待确认";
+          var verdict;
+          if (failOn >= 4) verdict = "退潮确认，按退潮处理";
+          else if (zjStable && zt.state === "ok" && zt.first.length > 0 && failOn <= 1) verdict = "修复成立，二波验证占优";
+          else verdict = "分歧验证未决，二波生死仍看次日承接";
+          txt.className = "ar-text";
+          txt.textContent = "今日复盘：" + verdict + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜" + face300Txt + "｜失效 " + failOn + "/5｜" + ladderTxt + "。";
+          if (sub) {
+            sub.textContent = "自动生成 · 基于当日行情与涨停池信号汇总" +
+              (zt.at ? " · 涨停池更新 " + fmtClock(zt.at) : "") +
+              " · 上方 Muse 复盘结论为人工研判，收盘后更新。";
+          }
+        }
+        function updateMarketBar() {
+          var amtEl = document.getElementById("mbAmt");
+          var amtSub = document.getElementById("mbAmtSub");
+          var sh = quotes["sh000001"], sz = quotes["sz399001"];
+          if (amtEl && sh && sz && isFinite(sh.amtWan) && isFinite(sz.amtWan)) {
+            amtEl.textContent = fmtAmt(sh.amtWan + sz.amtWan);
+            if (amtSub) amtSub.textContent = "沪 " + fmtAmt(sh.amtWan) + " · 深 " + fmtAmt(sz.amtWan);
+          }
+          var ztEl = document.getElementById("mbZT"), ztSub = document.getElementById("mbZTSub");
+          if (ztEl) {
+            if (zt.state === "ok") { ztEl.textContent = zt.pool.length + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 东方财富涨停池"; }
+            else if (zt.state === "fail") { ztEl.textContent = "未连通"; if (ztSub) ztSub.textContent = "涨停池接口无响应，不估算"; }
+          }
+          var dtEl = document.getElementById("mbDT"), dtSub = document.getElementById("mbDTSub");
+          if (dtEl) {
+            if (dt.state === "ok") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "东方财富跌停池"; }
+            else if (dt.state === "fail") { dtEl.textContent = "未连通"; if (dtSub) dtSub.textContent = "跌停池接口无响应，不估算"; }
+          }
+        }
+        function lbcOfItem(it) {
+          if (typeof it.lbc === "number") return it.lbc;
+          if (it.zttj && typeof it.zttj.ct === "number") return it.zttj.ct;
+          return null;
+        }
+        function renderLadder() {
+          var box = document.getElementById("ladderBox");
+          if (!box) return;
+          if (zt.state === "fail") { box.innerHTML = '<div class="ladder-empty">涨停池未连通，梯队暂无法分组显示，不造假。</div>'; return; }
+          if (zt.state !== "ok") { box.innerHTML = '<div class="ladder-empty">梯队数据连接中…等待涨停池返回</div>'; return; }
+          var groups = [
+            { label: "首板", test: function (n) { return n === 1; } },
+            { label: "2 板", test: function (n) { return n === 2; } },
+            { label: "3 板", test: function (n) { return n === 3; } },
+            { label: "4 板+", test: function (n) { return n >= 4; } }
+          ];
+          var data = groups.map(function (g) {
+            var items = zt.pool.filter(function (it) { var n = lbcOfItem(it); return n !== null && g.test(n); });
+            return { label: g.label, items: items };
+          });
+          var max = Math.max.apply(null, data.map(function (d) { return d.items.length; }).concat([1]));
+          box.innerHTML = data.map(function (d, i) {
+            var names = d.items.map(function (it) { return it.n || it.c || ""; }).filter(Boolean);
+            var nameTxt = names.length ? (names.slice(0, 8).join("、") + (names.length > 8 ? " 等" : "")) : "— 无 —";
+            var pctW = Math.round(d.items.length / max * 100);
+            return '<div class="ladder-row"><div class="ladder-top"><span class="ladder-name">' + d.label + '</span>' +
+              '<span class="ladder-count">' + d.items.length + ' 只</span></div>' +
+              '<div class="ladder-track"><div class="ladder-fill' + (i >= 2 && d.items.length > 0 ? " hi" : "") + '" style="width:' + pctW + '%"></div></div>' +
+              '<div class="ladder-names">' + nameTxt + '</div></div>';
+          }).join("");
+        }
+
+        /* ---------- render ---------- */
+        function renderQuote(it, f) {
+          var price = parseFloat(f[3]);
+          var chg = parseFloat(f[31]);
+          var pct = parseFloat(f[32]);
+          var amtWan = parseFloat(f[37]);
+          var qt = parseQuoteTime(f[30]);
+          if (qt) lastQuoteTime = qt;
+          quotes[it.sym] = {
+            price: price, pct: pct,
+            open: parseFloat(f[5]), prevClose: parseFloat(f[4]),
+            high: parseFloat(f[33]), low: parseFloat(f[34]),
+            amtWan: amtWan, qt: qt
+          };
+          if (INDICES.indexOf(it) === -1 && isFinite(price)) {
+            var hist = priceHist[it.sym] || (priceHist[it.sym] = []);
+            var nowMs = Date.now();
+            if (!hist.length || hist[hist.length - 1].price !== price) hist.push({ t: nowMs, price: price });
+            while (hist.length > 2 && nowMs - hist[0].t > 6 * 60000) hist.shift();
+          }
+
+          var isIdx = INDICES.indexOf(it) !== -1;
+          if (isIdx) {
+            var box = document.getElementById("idx-" + it.sym);
+            if (!box) return;
+            box.innerHTML =
+              '<div class="name">' + it.name + '</div>' +
+              '<div class="price ' + cls(pct) + '">' + fmtPrice(price) + '</div>' +
+              '<div class="chg ' + cls(pct) + '">' + fmtChg(chg) + "  " + fmtPct(pct) + '</div>' +
+              '<div class="amt">成交额 ' + fmtAmt(amtWan) + '</div>';
+          } else {
+            var row = document.getElementById("row-" + it.sym);
+            if (!row) return;
+            row.innerHTML =
+              '<div class="wline">' +
+              '<div><div class="nm">' + it.name + '</div><div class="cd">' + it.code + '</div></div>' +
+              '<div class="num pr ' + cls(pct) + '">' + fmtPrice(price) + '</div>' +
+              '<div class="num pc ' + cls(pct) + '">' + fmtPct(pct) + '</div>' +
+              '<div class="num am">' + fmtAmt(amtWan) + '<small>成交额</small></div></div>' +
+              '<div class="tags">' + buildTags(it, f, price, pct, qt) + '</div>' +
+              '<div class="levels">' + buildLevels(it, quotes[it.sym]) + '</div>';
+            var old = prevPrice[it.sym];
+            if (isFinite(old) && isFinite(price) && old !== price) {
+              row.classList.remove("flash-up", "flash-down");
+              void row.offsetWidth;
+              row.classList.add(price > old ? "flash-up" : "flash-down");
+            }
+          }
+          if (isFinite(price)) prevPrice[it.sym] = price;
+        }
+
+        /* ---------- 盘中信号 ---------- */
+        function fireSignal(key, type, title, detail, refire) {
+          var list = document.getElementById("signalList");
+          if (!list) return;
+          var empty = document.getElementById("sigEmpty");
+          if (empty) empty.parentNode.removeChild(empty);
+          var s = sigState[key];
+          var isNew = !s;
+          if (!s) {
+            var el = document.createElement("div");
+            el.className = "sig-card " + type;
+            el.innerHTML = '<div class="sig-top"><span class="sig-title"></span><span class="sig-time"></span></div><div class="sig-detail"></div>';
+            list.insertBefore(el, list.firstChild);
+            s = sigState[key] = { el: el, at: new Date() };
+          } else if (refire) {
+            s.at = new Date();
+            list.insertBefore(s.el, list.firstChild);
+          }
+          s.el.querySelector(".sig-title").textContent = title;
+          s.el.querySelector(".sig-time").textContent = "触发 " + fmtClock(s.at);
+          s.el.querySelector(".sig-detail").innerHTML = detail;
+          if (isNew || refire) {
+            s.el.classList.remove("fresh");
+            void s.el.offsetWidth;
+            s.el.classList.add("fresh");
+          }
+        }
+        function removeSignal(key) {
+          var s = sigState[key];
+          if (s) {
+            if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
+            delete sigState[key];
+          }
+          var list = document.getElementById("signalList");
+          if (list && !list.children.length) {
+            list.innerHTML = '<div class="sig-empty" id="sigEmpty">暂无触发信号 · 持续监测中（每 2.5 秒判定）</div>';
+          }
+        }
+        function zjLine() {
+          return ZHONGJUN.map(function (it) {
+            var q = quotes[it.sym];
+            return it.name + " " + (q && isFinite(q.pct) ? fmtPct(q.pct) : "—");
+          }).join(" · ");
+        }
+        // 中军企稳：任一中军下探后收复开盘价/昨收且较日内低点反弹>2%，或三只中两只翻红
+        function evalZhongjun() {
+          var recovered = [], red = 0, any = false;
+          ZHONGJUN.forEach(function (it) {
+            var q = quotes[it.sym];
+            if (!q || !isFinite(q.price)) return;
+            any = true;
+            if (q.pct > 0) red++;
+            var dipped = (isFinite(q.low) && isFinite(q.prevClose) && q.low < q.prevClose) ||
+                          (isFinite(q.open) && isFinite(q.prevClose) && q.open < q.prevClose);
+            var rebound = (isFinite(q.low) && q.low > 0) ? (q.price / q.low - 1) * 100 : NaN;
+            var recaptured = (isFinite(q.open) && q.price >= q.open) ||
+                             (isFinite(q.prevClose) && q.price >= q.prevClose);
+            if (dipped && recaptured && rebound > 2) {
+              recovered.push(it.name + "（较日内低点反弹 " + fmtSigned(rebound) + "）");
+            }
+          });
+          if (!any) return;
+          if (recovered.length) {
+            fireSignal("zj", "good", "中军企稳",
+              "<b>" + recovered.join("、") + "</b> 已收复开盘价/昨收 · 三中军：" + zjLine(), false);
+          } else if (red >= 2) {
+            fireSignal("zj", "good", "中军企稳",
+              "三只中军中 <b>" + red + " 只翻红</b> · " + zjLine(), false);
+          }
+        }
+        // 涨停池未连通时的降级提示：自选股涨幅接近涨停价
+        function evalFallbackLU() {
+          if (zt.state !== "fail") { removeSignal("fallback-lu"); return; }
+          var hits = [];
+          STOCKS.forEach(function (it) {
+            var q = quotes[it.sym];
+            if (!q || !isFinite(q.pct)) return;
+            var lim = (it.code.indexOf("300") === 0 || it.code.indexOf("301") === 0 || it.code.indexOf("688") === 0) ? 19.5 : 9.7;
+            if (q.pct >= lim) hits.push(it.name + " " + fmtPct(q.pct));
+          });
+          if (hits.length) {
+            fireSignal("fallback-lu", "good", "自选涨停（降级提示）",
+              "涨停池未连通，按自选涨幅近似判定：<b>" + hits.join("、") + "</b>", false);
+          } else {
+            removeSignal("fallback-lu");
+          }
+        }
+
+        /* ---------- 失效信号明细 ---------- */
+        var FAIL_DEFS = [
+          { key: "gaobiao", name: "高标补跌 · 常山北明", thr: "阈值：涨跌幅 < −5% 或 较开盘 < −5%" },
+          { key: "nofirst", name: "后排无人晋级 · 无新首板", thr: "阈值：10:00 后当日新首板 = 0" },
+          { key: "zjweak", name: "容量中军集群走弱", thr: "阈值：三中军中 ≥2 只涨跌幅 < −3%" },
+          { key: "no300", name: "300 无新面孔", thr: "阈值：10:00 后当日 300 新首板 = 0" },
+          { key: "xuanji", name: "旋极跌破 5.83 放量收不回", thr: "阈值：现价 < 5.83 且成交额 ≥ 1亿，或破位后放量 ≥15% 仍未收复" }
+        ];
+        function buildFailRows() {
+          var box = document.getElementById("failList");
+          if (!box) return;
+          box.innerHTML = FAIL_DEFS.map(function (d) {
+            return '<div class="frow" id="fail-' + d.key + '"><span class="fname">' + d.name + '</span>' +
+              '<span class="pill na">待数据</span><span class="fval">当前 —</span>' +
+              '<span class="fthr">' + d.thr + '</span><span class="ftime"></span></div>';
+          }).join("");
+        }
+        function setFail(key, state, valText) {
+          var row = document.getElementById("fail-" + key);
+          if (!row) return;
+          var prev = failState[key] || {};
+          var at = prev.at || null;
+          if (state === "on" && prev.state !== "on") at = new Date();
+          failState[key] = { state: state, at: at };
+          var pill = row.querySelector(".pill");
+          pill.className = "pill " + state;
+          pill.textContent = state === "on" ? "已触发" : state === "off" ? "未触发" : "待确认";
+          row.querySelector(".fval").textContent = "当前 " + valText;
+          row.querySelector(".ftime").textContent = at ? "触发 " + fmtClock(at) : "";
+        }
+        function evalFailures() {
+          // 1) 高标补跌
+          var g = quotes[GAOBIAO.sym];
+          if (g && isFinite(g.price)) {
+            var vsOpen = (isFinite(g.open) && g.open > 0) ? (g.price / g.open - 1) * 100 : NaN;
+            setFail("gaobiao", (g.pct < -5 || vsOpen < -5) ? "on" : "off",
+              "涨跌幅 " + fmtPct(g.pct) + " · 较开盘 " + fmtSigned(vsOpen));
+          }
+          // 2) 容量中军集群走弱
+          var weak = 0, zjAny = false;
+          ZHONGJUN.forEach(function (it) {
+            var q = quotes[it.sym];
+            if (q && isFinite(q.pct)) { zjAny = true; if (q.pct < -3) weak++; }
+          });
+          if (zjAny) {
+            setFail("zjweak", weak >= 2 ? "on" : "off", zjLine() + "（跌超 3% 共 " + weak + " 只）");
+          }
+          // 3) 旋极跌破 5.83 且放量收不回
+          var x = quotes[XUANJI.sym];
+          if (x && isFinite(x.price)) {
+            if (x.price < XJ_KEY) {
+              if (!xjBreak) xjBreak = { amt: x.amtWan };
+              var volUp = isFinite(x.amtWan) &&
+                (x.amtWan >= 10000 || (isFinite(xjBreak.amt) && xjBreak.amt > 0 && x.amtWan >= xjBreak.amt * 1.15));
+              setFail("xuanji", volUp ? "on" : "off",
+                "现价 " + fmtPrice(x.price) + " 已破 5.83 · 成交额 " + fmtAmt(x.amtWan) +
+                (volUp ? " · 放量且未收复" : " · 放量条件未满足"));
+            } else {
+              xjBreak = null;
+              setFail("xuanji", "off", "现价 " + fmtPrice(x.price) + " · 在 5.83 上方");
+            }
+          }
+          // 4) 无新首板 / 300 无新面孔（依赖涨停池，10:00 后判定）
+          var now = shanghaiNow();
+          var weekend = (now.day === 0 || now.day === 6);
+          if (zt.state === "ok" && !weekend) {
+            if (now.mins >= 600) {
+              setFail("nofirst", zt.first.length === 0 ? "on" : "off", "当日新首板 " + zt.first.length + " 只");
+              setFail("no300", zt.first300.length === 0 ? "on" : "off", "当日 300 新首板 " + zt.first300.length + " 只");
+            } else {
+              setFail("nofirst", "na", "10:00 后判定 · 当前新首板 " + zt.first.length + " 只");
+              setFail("no300", "na", "10:00 后判定 · 当前 300 新首板 " + zt.first300.length + " 只");
+            }
+          } else if (zt.state === "ok" && weekend) {
+            setFail("nofirst", "na", "周末无当日涨停池数据");
+            setFail("no300", "na", "周末无当日涨停池数据");
+          } else if (zt.state === "fail") {
+            setFail("nofirst", "na", "涨停池未连通，无法判定");
+            setFail("no300", "na", "涨停池未连通，无法判定");
+          }
+          // 退潮确认：5 条中满 4 条触发
+          var onDefs = FAIL_DEFS.filter(function (d) {
+            return failState[d.key] && failState[d.key].state === "on";
+          });
+          var cnt = document.getElementById("failCount");
+          if (cnt) cnt.textContent = "已触发 " + onDefs.length + " / " + FAIL_DEFS.length + " · 满 4 条确认退潮";
+          var panel = document.getElementById("signalPanel");
+          var chip = document.getElementById("ebbChip");
+          if (onDefs.length >= 4) {
+            if (panel) panel.classList.add("ebb");
+            if (chip) chip.hidden = false;
+            fireSignal("ebb", "ebbcard", "退潮确认",
+              "失效信号已触发 <b>" + onDefs.length + " 条</b>：" +
+              onDefs.map(function (d) { return d.name; }).join("、") + "。按退潮处理。", false);
+          } else {
+            if (panel) panel.classList.remove("ebb");
+            if (chip) chip.hidden = true;
+            removeSignal("ebb");
+          }
+        }
+        function evaluateSignals() {
+          evalZhongjun();
+          evalFallbackLU();
+          evalFailures();
+          renderValue();
+          updateConclusion();
+          updateMarketBar();
+          updateAutoReview();
+          if (typeof updateNavBadges === "function") updateNavBadges();
+          quoteCycles++;
+          if (quoteCycles === 1 || quoteCycles % 8 === 0) { fetchZtPool(); fetchDtPool(); fetchMovers(); }
+          if (movers.state === "fail") renderMoversFallback();
+        }
+
+        /* ---------- 性价比评分 / 低吸候选 ---------- */
+        function roleOf(it) {
+          for (var i = 0; i < ZHONGJUN.length; i++) if (ZHONGJUN[i].sym === it.sym) return { name: "容量中军", pts: 20 };
+          if (it.sym === GAOBIAO.sym) return { name: "高标龙头", pts: 16 };
+          if (it.code.indexOf("300") === 0) return { name: "300 弹性", pts: 14 };
+          return { name: "主线跟随", pts: 10 };
+        }
+        function clampN(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function scoreStock(it) {
+          var q = quotes[it.sym];
+          if (!q || !isFinite(q.price) || !isFinite(q.prevClose) || q.prevClose <= 0) return null;
+          var role = roleOf(it);
+          var openPct = isFinite(q.open) && q.open > 0 ? (q.open / q.prevClose - 1) * 100 : NaN;
+          var vsOpen = isFinite(q.open) && q.open > 0 ? (q.price / q.open - 1) * 100 : NaN;
+          // 1) 角色
+          var sRole = role.pts;
+          // 2) 竞价 + 开盘强弱（20）：以较开盘为主、竞价为辅
+          var sTrend = 10;
+          if (isFinite(vsOpen)) sTrend += vsOpen * 2.2;
+          if (isFinite(openPct)) sTrend += openPct * 0.8;
+          sTrend = clampN(sTrend, 0, 20);
+          // 3) 弱转强（10）/ 强转弱（扣到 0 并额外扣趋势分）
+          var weakToStrong = isFinite(openPct) && openPct < 0 &&
+            ((q.pct > 0 && vsOpen > 2) || (isFinite(q.low) && q.low < q.open && q.price >= q.prevClose));
+          // 回踩收复：盘中下探到开盘价/昨收下方后，现价重新站上两者
+          var recapture = isFinite(q.low) && isFinite(q.open) && isFinite(q.prevClose) &&
+            (q.low < q.open || q.low < q.prevClose) && q.price >= q.open && q.price >= q.prevClose;
+          var strongToWeak = isFinite(openPct) && openPct > 0 && isFinite(vsOpen) && vsOpen < -2;
+          var sTurn = weakToStrong ? 10 : 0;
+          if (strongToWeak) sTrend = clampN(sTrend - 6, 0, 20);
+          // 4) 距涨停空间（15）：空间越大分越高，贴涨停没空间
+          var rate = (it.code.indexOf("300") === 0 || it.code.indexOf("301") === 0 || it.code.indexOf("688") === 0) ? 0.20 : 0.10;
+          var limitPrice = Math.round(q.prevClose * (1 + rate) * 100) / 100;
+          var distLimit = (limitPrice / q.price - 1) * 100;
+          var sSpace = clampN(distLimit / 8 * 15, 0, 15);
+          // 5) 距失效位距离（15）：失效位 = 日内低点，旋极另看 5.83；垫越薄扣得越狠
+          var failLevel = (it.sym === XUANJI.sym) ? Math.max(isFinite(q.low) ? q.low : 0, XJ_KEY) : q.low;
+          var cushion = isFinite(failLevel) && failLevel > 0 ? (q.price / failLevel - 1) * 100 : NaN;
+          var sCushion = isFinite(cushion) ? clampN(cushion / 5 * 15, 0, 15) : 5;
+          // 6) 成交额流动性（10）
+          var sLiq = 2;
+          if (isFinite(q.amtWan)) {
+            if (q.amtWan >= 100000) sLiq = 10;       // ≥10亿
+            else if (q.amtWan >= 50000) sLiq = 8;    // ≥5亿
+            else if (q.amtWan >= 20000) sLiq = 6;    // ≥2亿
+            else if (q.amtWan >= 8000) sLiq = 4;     // ≥8000万
+          }
+          // 7) 涨幅位置（10）：-2%~+3% 是低吸甜区，涨幅过高扣分不追高
+          var sPos;
+          if (q.pct >= -2 && q.pct <= 3) sPos = 10;
+          else if (q.pct > 3 && q.pct <= 5) sPos = 7;
+          else if (q.pct > 5 && q.pct <= 7) sPos = 4;
+          else if (q.pct > 7) sPos = 1;
+          else if (q.pct >= -5) sPos = 6;
+          else sPos = 2;
+          var total = Math.round(sRole + sTrend + sTurn + sSpace + sCushion + sLiq + sPos);
+          // 个股失效触发：直接判回避
+          var failed = false, failWhy = "";
+          if (it.sym === XUANJI.sym && q.price < XJ_KEY) { failed = true; failWhy = "已跌破 5.83 失效位"; }
+          if (it.sym === GAOBIAO.sym && failState["gaobiao"] && failState["gaobiao"].state === "on") { failed = true; failWhy = "高标补跌信号已触发"; }
+          var isZj = ZHONGJUN.some(function (z) { return z.sym === it.sym; });
+          if (isZj && failState["zjweak"] && failState["zjweak"].state === "on" && q.pct < -3) { failed = true; failWhy = "中军集群走弱且自身跌超 3%"; }
+          if (isFinite(q.low) && q.price <= q.low && q.pct < -3) { failed = true; failWhy = "现价贴日内低点且跌幅超 3%，无承接"; }
+          // 入选理由一句话：挑贡献最大的两项
+          var parts = [];
+          if (weakToStrong) parts.push("弱转强已确认");
+          if (isFinite(vsOpen) && vsOpen > 2) parts.push("站上开盘价 " + fmtSigned(vsOpen));
+          if (role.pts >= 16) parts.push(role.name + "角色权重高");
+          if (isFinite(distLimit) && distLimit >= 6) parts.push("距涨停还有 " + fmtSigned(distLimit) + " 空间");
+          if (isFinite(cushion) && cushion >= 4) parts.push("失效位垫 " + fmtSigned(cushion) + " 较厚");
+          if (sLiq >= 8) parts.push("成交额 " + fmtAmt(q.amtWan) + " 流动性足");
+          if (q.pct >= -2 && q.pct <= 1) parts.push("涨幅 " + fmtPct(q.pct) + " 位置不高");
+          if (strongToWeak) parts.push("强转弱，承接转差");
+          if (q.pct > 7) parts.push("涨幅 " + fmtPct(q.pct) + " 已高，不追高");
+          if (!parts.length) parts.push("盘面证据中性，无突出加分项");
+          return {
+            it: it, q: q, role: role, total: total, failed: failed, failWhy: failWhy,
+            reason: parts.slice(0, 3).join("；"),
+            distLimit: distLimit, cushion: cushion, failLevel: failLevel,
+            weakToStrong: weakToStrong, recapture: recapture
+          };
+        }
+        /* ---------- 买入信号：评分≥70 + 未触发个股失效 + 非退潮 + 承接确认之一 ---------- */
+        function renderBuySignals(scored, ebb) {
+          var box = document.getElementById("buySigBox");
+          if (!box) return;
+          var actives = [], deads = [];
+          scored.forEach(function (s) {
+            var st = buySigState[s.it.sym];
+            var confs = [];
+            if (s.weakToStrong) confs.push("弱转强确认");
+            if (sigState["zj"]) confs.push("中军企稳");
+            if (s.recapture) confs.push("回踩开盘价/昨收后收复站上");
+            var qualifies = !ebb && !s.failed && s.total >= 70 && confs.length > 0;
+            if (qualifies) {
+              if (!st || !st.active) {
+                st = buySigState[s.it.sym] = { active: true, at: new Date(), deadAt: null, deadWhy: "" };
+              }
+              st.name = s.it.name; st.price = s.q.price; st.total = s.total;
+              st.reason = confs.join(" + ");
+              actives.push({ sym: s.it.sym, st: st });
+            } else if (st && st.active) {
+              var why = "";
+              if (s.failed) why = "触发个股失效：" + s.failWhy;
+              else if (ebb) why = "退潮确认，信号关闭";
+              else if (s.total < 60) why = "评分跌破 60（现 " + s.total + " 分）";
+              if (why) {
+                st.active = false; st.deadAt = new Date(); st.deadWhy = why;
+                st.name = s.it.name;
+                deads.push({ sym: s.it.sym, st: st });
+              } else {
+                // 评分 60–70 之间或承接确认暂缺：按口径不熄灭，保持亮起（滞回）
+                st.name = s.it.name; st.price = s.q.price; st.total = s.total;
+                actives.push({ sym: s.it.sym, st: st });
+              }
+            } else if (st && !st.active && st.deadAt) {
+              st.name = s.it.name;
+              deads.push({ sym: s.it.sym, st: st });
+            }
+          });
+          var sig = actives.map(function (a) { return "A" + a.sym + "@" + a.st.at.getTime(); }).join(",") +
+            "|" + deads.map(function (d) { return "D" + d.sym + "@" + d.st.deadAt.getTime(); }).join(",");
+          if (sig !== buySigSig) {
+            buySigSig = sig;
+            var html = "";
+            actives.forEach(function (a) {
+              html += '<div class="buysig-card" data-sym="' + a.sym + '">' +
+                '<div class="buysig-top"><span class="buysig-badge">买入信号</span>' +
+                '<span class="buysig-name">' + a.st.name + '</span>' +
+                '<span class="buysig-meta">现价 <span class="bs-price">' + fmtPrice(a.st.price) + '</span> · 评分 <span class="bs-score">' + a.st.total + '</span></span>' +
+                '<span class="buysig-time">触发 ' + fmtClock(a.st.at) + '</span></div>' +
+                '<div class="buysig-reason">触发理由：<span class="bs-reason">' + a.st.reason + '</span></div></div>';
+            });
+            if (!actives.length) {
+              html += '<div class="buysig-none">暂无买入信号，等承接确认（需评分 ≥70、未触发个股失效、非退潮，且出现弱转强 / 中军企稳 / 回踩收复之一）</div>';
+            }
+            deads.forEach(function (d) {
+              html += '<div class="buysig-card dead">' +
+                '<div class="buysig-top"><span class="buysig-badge">已失效</span>' +
+                '<span class="buysig-name">' + d.st.name + '</span>' +
+                '<span class="buysig-time">失效 ' + fmtClock(d.st.deadAt) + '</span></div>' +
+                '<div class="buysig-reason">买入信号已失效：' + d.st.deadWhy + '（原触发 ' + fmtClock(d.st.at) + '）</div></div>';
+            });
+            html += '<div class="buysig-note">买入信号为盘面条件触发，不承诺收益，最终决策由你自己定。</div>';
+            box.innerHTML = html;
+          } else {
+            // 结构未变：只更新现价 / 评分 / 理由，避免重建 DOM 打断闪烁
+            actives.forEach(function (a) {
+              var card = box.querySelector('.buysig-card[data-sym="' + a.sym + '"]');
+              if (!card) return;
+              var p = card.querySelector(".bs-price"), sc = card.querySelector(".bs-score"), r = card.querySelector(".bs-reason");
+              if (p) p.textContent = fmtPrice(a.st.price);
+              if (sc) sc.textContent = a.st.total;
+              if (r) r.textContent = a.st.reason;
+            });
+          }
+        }
+        function renderValue() {
+          var box = document.getElementById("valueList");
+          var panel = document.getElementById("valuePanel");
+          var ebbBox = document.getElementById("valueEbb");
+          if (!box) return;
+          var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
+          var ebb = failOn >= 4;
+          if (panel) panel.classList.toggle("ebb", ebb);
+          if (ebbBox) ebbBox.hidden = !ebb;
+          var scored = STOCKS.map(scoreStock).filter(Boolean)
+            .sort(function (a, b) { return b.total - a.total; });
+          if (!scored.length) {
+            box.innerHTML = '<div class="value-empty">评分计算中…等待首笔行情</div>';
+            renderBuySignals([], ebb);
+            return;
+          }
+          renderBuySignals(scored, ebb);
+          var tiers = [
+            { key: "buy", label: "优先低吸候选", test: function (s) { return !ebb && !s.failed && s.total >= 70; } },
+            { key: "watch", label: "观察等承接", test: function (s) { return !ebb && !s.failed && s.total >= 50 && s.total < 70; } },
+            { key: "avoid", label: ebb ? "回避 / 不追（退潮期）" : "回避 / 不追", test: function (s) { return ebb || s.failed || s.total < 50; } }
+          ];
+          box.innerHTML = tiers.map(function (t) {
+            var items = scored.filter(t.test);
+            if (!items.length) return "";
+            var cards = items.map(function (s) {
+              var q = s.q;
+              var dipCond = "回踩不破开盘价 " + fmtPrice(q.open) + " / 昨收 " + fmtPrice(q.prevClose) + "，且缩量止跌时再考虑分批低吸";
+              var failCond = (s.it.sym === XUANJI.sym)
+                ? "跌破 5.83 或日内低点 " + fmtPrice(q.low) + " 且放量收不回，放弃低吸"
+                : "跌破日内低点 " + fmtPrice(q.low) + " 且放量收不回，放弃低吸";
+              return '<div class="vcard ' + t.key + '">' +
+                '<div class="vtop"><span class="vscore">' + s.total + '</span>' +
+                '<span class="vname">' + s.it.name + '</span><span class="vrole">' + s.role.name + '</span>' +
+                '<span class="vpct ' + cls(q.pct) + '">' + fmtPrice(q.price) + " · " + fmtPct(q.pct) + '</span></div>' +
+                '<div class="vreason">' + (s.failed ? "回避原因：" + s.failWhy + "。" : "入选理由：" + s.reason + "。") + '</div>' +
+                '<div class="vconds"><span><b>低吸条件</b> ' + dipCond + '</span>' +
+                '<span class="bad"><b>失效条件</b> ' + failCond + '</span></div></div>';
+            }).join("");
+            return '<div class="tier-h ' + t.key + '">' + t.label + '<span class="cnt">' + items.length + ' 只</span></div>' + cards;
+          }).join("");
+        }
+
+        /* ---------- 东方财富涨停池（JSONP） ---------- */
+        function setZtStatus(html, warn) {
+          var el = document.getElementById("ztStatus");
+          if (el) { el.innerHTML = html; el.className = "zt-line" + (warn ? " warn" : ""); }
+        }
+        function ztNameList(arr, cap) {
+          var names = arr.map(function (it) { return (it.n || "") + " " + (it.c || ""); });
+          if (names.length > cap) return names.slice(0, cap).join("、") + " 等共 " + names.length + " 只";
+          return names.join("、");
+        }
+        function ztFail() {
+          zt.state = "fail";
+          setZtStatus("涨停池接口未连通（东方财富公开接口无响应）· 新首板 / 300 新面孔暂无法判定，不造假；已启用自选涨停降级提示", true);
+          evalFailures();
+          evalFallbackLU();
+          renderLadder();
+          renderBranches();
+          updateConclusion();
+          updateMarketBar();
+          updateAutoReview();
+        }
+        /* ---------- 东方财富跌停池（JSONP） ---------- */
+        function fetchDtPool() {
+          if (dtInFlight) return;
+          dtInFlight = true;
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () {
+            if (settled) return;
+            settled = true; cleanup(); dtInFlight = false;
+            dt.state = "fail"; updateMarketBar();
+          }, 8000);
+          function cleanup() { clearTimeout(killer); if (script.parentNode) script.parentNode.removeChild(script); }
+          window.__dtPoolCb = function (resp) {
+            if (settled) return;
+            settled = true; cleanup(); dtInFlight = false;
+            var pool = (resp && resp.data && resp.data.pool) || null;
+            if (!pool) { dt.state = "fail"; updateMarketBar(); return; }
+            dt.state = "ok"; dt.count = pool.length; dt.at = new Date();
+            updateMarketBar();
+          };
+          script.onerror = function () {
+            if (settled) return;
+            settled = true; cleanup(); dtInFlight = false;
+            dt.state = "fail"; updateMarketBar();
+          };
+          script.src = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=300&sort=fund:asc&date=" +
+            beijingToday().replace(/-/g, "") + "&cb=__dtPoolCb&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        function fetchZtPool() {
+          if (ztInFlight) return;
+          ztInFlight = true;
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            ztInFlight = false;
+            ztFail();
+          }, 8000);
+          function cleanup() {
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+          window.__ztPoolCb = function (resp) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            ztInFlight = false;
+            var pool = (resp && resp.data && resp.data.pool) || null;
+            if (!pool) { ztFail(); return; }
+            zt.state = "ok";
+            zt.at = new Date();
+            zt.pool = pool;
+            function lbcOf(it) {
+              if (typeof it.lbc === "number") return it.lbc;
+              if (it.zttj && typeof it.zttj.ct === "number") return it.zttj.ct;
+              return null;
+            }
+            zt.first = pool.filter(function (it) { return lbcOf(it) === 1; });
+            zt.first300 = zt.first.filter(function (it) { return String(it.c || "").indexOf("300") === 0; });
+            var newFirst = [], new300 = [];
+            zt.first.forEach(function (it) {
+              if (it.c && !zt.known[it.c]) {
+                zt.known[it.c] = true;
+                newFirst.push(it);
+                if (String(it.c).indexOf("300") === 0) new300.push(it);
+              }
+            });
+            if (newFirst.length) {
+              fireSignal("newfirst", "face", "新首板出现",
+                "当日新首板共 <b>" + zt.first.length + " 只</b>：<b>" + ztNameList(zt.first, 14) + "</b>", true);
+            }
+            if (new300.length) {
+              fireSignal("new300", "face", "300 新面孔",
+                "创业板新首板：<b>" + ztNameList(zt.first300, 10) + "</b>", true);
+            }
+            setZtStatus("涨停池：已连通东方财富 · 当日涨停 " + pool.length + " 只 · 新首板 " +
+              zt.first.length + " 只 · 300 新面孔 " + zt.first300.length + " 只 · 更新 " + fmtClock(zt.at), false);
+            evalFailures();
+            evalFallbackLU();
+            renderLadder();
+            renderBranches();
+            updateConclusion();
+            updateMarketBar();
+            updateAutoReview();
+          };
+          script.onerror = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            ztInFlight = false;
+            ztFail();
+          };
+          script.src = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=300&sort=fbt:asc&date=" +
+            beijingToday().replace(/-/g, "") + "&cb=__ztPoolCb&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+
+        /* ---------- 盘中谁在拉：全市场涨速榜（东方财富 clist，JSONP） ---------- */
+        function fmtAmtYuan(yuan) {
+          if (!isFinite(yuan)) return "—";
+          if (yuan >= 100000000) return (yuan / 100000000).toFixed(2) + "亿";
+          if (yuan >= 10000) return (yuan / 10000).toFixed(0) + "万";
+          return String(Math.round(yuan));
+        }
+        function moverRowHtml(rank, name, code, pct, speed, amtTxt, isMain) {
+          return '<div class="mover-row' + (isMain ? " hot" : "") + '">' +
+            '<span class="mover-rank">' + rank + '</span>' +
+            '<span><span class="mover-nm">' + name + '</span>' + (isMain ? '<span class="pill-main">主线自选</span>' : "") +
+            '<div class="mover-cd">' + code + '</div></span>' +
+            '<span class="mnum ' + cls(pct) + '">' + fmtPct(pct) + '</span>' +
+            '<span class="mnum ' + cls(speed) + '">' + fmtSigned(speed) + '</span>' +
+            '<span class="mnum mamt">' + amtTxt + '</span></div>';
+        }
+        function renderMovers() {
+          var box = document.getElementById("moverList");
+          var st = document.getElementById("moverStatus");
+          if (!box) return;
+          if (!movers.list.length) {
+            box.innerHTML = '<div class="mover-empty">涨速榜暂无数据…</div>';
+            return;
+          }
+          box.innerHTML = movers.list.slice(0, 10).map(function (m, i) {
+            return moverRowHtml(i + 1, m.name, m.code, m.pct, m.speed, fmtAmtYuan(m.amt), !!WATCH_CODES[m.code]);
+          }).join("");
+          var mainHits = movers.list.slice(0, 10).filter(function (m) { return !!WATCH_CODES[m.code]; });
+          if (st) {
+            st.className = "mover-status";
+            st.textContent = "涨速榜：东方财富全市场 · 更新 " + (movers.at ? fmtClock(movers.at) : "—") +
+              (mainHits.length ? " · 前10中主线自选 " + mainHits.length + " 只：" + mainHits.map(function (m) { return m.name; }).join("、") + " — 主线资金在拉" : " · 前10无主线自选 — 拉升在主线之外，结合分支面板看");
+          }
+        }
+        function fiveMinPct(it) {
+          var hist = priceHist[it.sym];
+          var q = quotes[it.sym];
+          if (!q || !isFinite(q.price)) return null;
+          if (hist && hist.length) {
+            var target = Date.now() - 5 * 60000;
+            var base = hist[0];
+            for (var i = 0; i < hist.length; i++) { if (hist[i].t <= target) base = hist[i]; else break; }
+            if (base && base.price > 0 && Date.now() - base.t > 30000) return (q.price / base.price - 1) * 100;
+          }
+          return null;
+        }
+        function renderMoversFallback() {
+          var box = document.getElementById("moverList");
+          var st = document.getElementById("moverStatus");
+          if (!box) return;
+          var rows = STOCKS.map(function (it) {
+            var q = quotes[it.sym];
+            if (!q || !isFinite(q.price)) return null;
+            var fm = fiveMinPct(it);
+            return { it: it, q: q, fm: fm, sortKey: (fm !== null ? fm : (isFinite(q.pct) ? q.pct : -999)) };
+          }).filter(Boolean).sort(function (a, b) { return b.sortKey - a.sortKey; });
+          if (!rows.length) {
+            box.innerHTML = '<div class="mover-empty">全市场涨速榜未连通，自选行情也暂无数据，异动榜暂无法显示，不造假。</div>';
+            if (st) { st.className = "mover-status warn"; st.textContent = "涨速榜：接口未连通 · 降级数据也暂缺"; }
+            return;
+          }
+          var hasFm = rows.some(function (r) { return r.fm !== null; });
+          box.innerHTML = rows.map(function (r, i) {
+            var speed = (r.fm !== null ? r.fm : r.q.pct);
+            return moverRowHtml(i + 1, r.it.name, r.it.code, r.q.pct, speed, fmtAmt(r.q.amtWan), true);
+          }).join("");
+          if (st) {
+            st.className = "mover-status warn";
+            st.textContent = "涨速榜：全市场接口未连通，已降级为自选股" + (hasFm ? "近 5 分钟涨幅" : "实时涨幅（5 分钟历史积累中，暂以涨幅排序）") + "排序 · 仅含 8 只自选，不代表全市场";
+          }
+        }
+        function moverFail() {
+          movers.state = "fail"; movers.fallback = true;
+          renderMoversFallback();
+        }
+        function fetchMovers() {
+          if (moverInFlight) return;
+          moverInFlight = true;
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () {
+            if (settled) return;
+            settled = true; cleanup(); moverInFlight = false; moverFail();
+          }, 8000);
+          function cleanup() { clearTimeout(killer); if (script.parentNode) script.parentNode.removeChild(script); }
+          window.__moverCb = function (resp) {
+            if (settled) return;
+            settled = true; cleanup(); moverInFlight = false;
+            var diff = resp && resp.data && resp.data.diff;
+            if (!diff || !diff.length) { moverFail(); return; }
+            movers.state = "ok"; movers.fallback = false; movers.at = new Date();
+            movers.list = diff.map(function (d) {
+              return { code: String(d.f12 || ""), name: d.f14 || "", pct: parseFloat(d.f3), speed: parseFloat(d.f22), amt: parseFloat(d.f6) };
+            }).filter(function (m) { return m.code && isFinite(m.speed); });
+            if (!movers.list.length) { moverFail(); return; }
+            renderMovers();
+          };
+          script.onerror = function () {
+            if (settled) return;
+            settled = true; cleanup(); moverInFlight = false; moverFail();
+          };
+          script.src = "https://push2.eastmoney.com/api/qt/clist/get?cb=__moverCb&pn=1&pz=10&po=1&np=1&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f22&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f22,f6&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+
+        /* ---------- 分支与新主线候选：涨停池按行业聚合 ---------- */
+        function hybkOf(it) { return it.hybk || it.hy || it.bk || "未分类"; }
+        function renderBranches() {
+          var box = document.getElementById("branchList");
+          var verdict = document.getElementById("branchVerdict");
+          if (!box) return;
+          if (zt.state === "fail") {
+            box.innerHTML = '<div class="branch-empty">涨停池未连通，分支聚合暂无法计算，不造假。</div>';
+            if (verdict) { verdict.className = "branch-verdict"; verdict.textContent = "分支判定：涨停池未连通，暂无法判断资金在主线内轮动还是向外切换。"; }
+            return;
+          }
+          if (zt.state !== "ok") {
+            box.innerHTML = '<div class="branch-empty">分支数据连接中…等待涨停池返回后按行业聚合</div>';
+            return;
+          }
+          var groups = {};
+          zt.pool.forEach(function (it) {
+            var k = hybkOf(it);
+            var g = groups[k] || (groups[k] = { name: k, items: [], first: 0, maxBoard: 0, hasWatch: false });
+            g.items.push(it);
+            var n = lbcOfItem(it);
+            if (n === 1) g.first++;
+            if (n !== null && n > g.maxBoard) g.maxBoard = n;
+            if (it.c && WATCH_CODES[String(it.c)]) g.hasWatch = true;
+          });
+          var arr = Object.keys(groups).map(function (k) { return groups[k]; })
+            .sort(function (a, b) { return (b.items.length - a.items.length) || (b.first - a.first); });
+          var top = arr.slice(0, 5);
+          var maxCount = top.length ? top[0].items.length : 1;
+          var candidates = arr.filter(function (g) { return !g.hasWatch && g.items.length >= 5 && g.first >= 3; });
+          var candNames = {};
+          candidates.forEach(function (g) { candNames[g.name] = true; });
+          box.innerHTML = top.map(function (g) {
+            var isCand = !!candNames[g.name];
+            var names = g.items.map(function (it) { return it.n || it.c || ""; }).filter(Boolean);
+            var nameTxt = names.length ? (names.slice(0, 6).join("、") + (names.length > 6 ? " 等" : "")) : "—";
+            var pctW = Math.round(g.items.length / Math.max(maxCount, 1) * 100);
+            return '<div class="branch-row' + (isCand ? " candidate" : "") + '">' +
+              '<div class="branch-top"><span class="branch-name">' + g.name +
+              (g.hasWatch ? '<span class="pill-main">含主线自选</span>' : "") +
+              (isCand ? '<span class="cand-badge">新主线候选</span>' : "") + '</span>' +
+              '<span class="branch-count">涨停 ' + g.items.length + ' 只 · 首板 ' + g.first + ' 只</span></div>' +
+              '<div class="branch-track"><div class="branch-fill" style="width:' + pctW + '%"></div></div>' +
+              '<div class="branch-names">' + nameTxt + '</div>' +
+              '<div class="branch-meta">最高 ' + (g.maxBoard || "—") + ' 板 · 占全场涨停 ' + Math.round(g.items.length / Math.max(zt.pool.length, 1) * 100) + '%</div></div>';
+          }).join("") || '<div class="branch-empty">当日涨停池为空，暂无分支可聚合。</div>';
+          if (verdict) {
+            var topG = top[0];
+            if (candidates.length) {
+              verdict.className = "branch-verdict switch";
+              verdict.textContent = "⚠ 出现新主线候选：" + candidates.map(function (g) { return g.name + "（涨停 " + g.items.length + " 只、首板 " + g.first + " 只）"; }).join("；") + "。资金有向外切换迹象，明日看晋级与容量确认，不能单日追认。";
+              fireSignal("branch-cand", "face", "新主线候选 · " + candidates[0].name,
+                "非主线板块 <b>" + candidates[0].name + "</b> 涨停 <b>" + candidates[0].items.length + " 只</b>、首板 <b>" + candidates[0].first + " 只</b> 形成首板集群，资金可能向外切换，明日看晋级确认。", false);
+            } else if (topG && topG.hasWatch) {
+              verdict.className = "branch-verdict inside";
+              verdict.textContent = "资金在主线内轮动：涨停最集中的「" + topG.name + "」（" + topG.items.length + " 只）含昇腾自选，分支扩散仍围绕主线，暂未向外切换。";
+              removeSignal("branch-cand");
+            } else if (topG) {
+              verdict.className = "branch-verdict";
+              verdict.textContent = "资金分流观察：涨停最集中的是「" + topG.name + "」（" + topG.items.length + " 只），不在主线内，但尚未达到新主线候选门槛（≥5 只且首板 ≥3 只），先观察持续性。";
+              removeSignal("branch-cand");
+            } else {
+              verdict.className = "branch-verdict";
+              verdict.textContent = "当日暂无涨停，分支无从判断。";
+              removeSignal("branch-cand");
+            }
+          }
+        }
+
+        /* ---------- JSONP fetch ---------- */
+        function fetchQuotes() {
+          if (inFlight || paused) return;
+          inFlight = true;
+          var symbols = ALL.map(function (it) { return it.sym; }).join(",");
+          var script = document.createElement("script");
+          var settled = false;
+          var killer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            inFlight = false;
+            failStatus();
+          }, TIMEOUT_MS);
+
+          function cleanup() {
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+          script.onload = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            inFlight = false;
+            var got = 0;
+            ALL.forEach(function (it) {
+              var raw = window["v_" + it.sym];
+              if (typeof raw === "string" && raw.length > 10) {
+                var f = raw.split("~");
+                if (f.length > 37 && isFinite(parseFloat(f[3]))) {
+                  renderQuote(it, f);
+                  got++;
+                }
+              }
+            });
+            if (got > 0) {
+              lastOkAt = new Date();
+              okStatus();
+              evaluateSignals();
+            } else {
+              failStatus();
+            }
+          };
+          script.onerror = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            inFlight = false;
+            failStatus();
+          };
+          script.src = "https://qt.gtimg.cn/q=" + symbols + "&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+
+        function startTimer() {
+          stopTimer();
+          timer = setInterval(fetchQuotes, REFRESH_MS);
+        }
+        function stopTimer() {
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+
+        /* ---------- paging: one function per page ---------- */
+        var currentPage = "value";
+        function movePanel(label, slotId) {
+          var el = document.querySelector('section[aria-label="' + label + '"]');
+          var slot = document.getElementById(slotId);
+          if (el && slot) slot.appendChild(el);
+        }
+        function relocatePanels() {
+          var foot = document.querySelector("footer");
+          var rSlot = document.getElementById("reviewSlot");
+          if (foot && rSlot) { foot.style.maxWidth = "none"; foot.style.padding = "4px 2px 0"; rSlot.parentNode.appendChild(foot); }
+          movePanel("分支与新主线候选", "branchesSlot");
+          movePanel("竞争题材", "competeSlot");
+          movePanel("连板梯队", "ladderSlot");
+          movePanel("主线周期", "cycleSlot");
+          movePanel("容量中军", "capacitySlot");
+          movePanel("300弹性", "elasticSlot");
+          movePanel("主线复盘结论", "reviewSlot");
+          movePanel("提醒", "watchExtraSlot");
+        }
+        function updateNavBadges() {
+          var hasBuy = false;
+          try { Object.keys(buySigState).forEach(function (k) { if (buySigState[k] && buySigState[k].active) hasBuy = true; }); } catch (e) {}
+          var failOn = 0;
+          try { failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length; } catch (e) {}
+          var ebb = failOn >= 4;
+          document.querySelectorAll(".nav-btn").forEach(function (btn) {
+            var t = btn.getAttribute("data-page-target");
+            var alert = false;
+            if (t === "value" && hasBuy) alert = true;
+            if (t === "signals" && ebb) alert = true;
+            if (t === "value" && ebb) alert = true;
+            // don't flash the page you're already looking at
+            if (t === currentPage) alert = false;
+            btn.classList.toggle("has-alert", alert);
+          });
+        }
+        function switchPage(name) {
+          currentPage = name;
+          document.querySelectorAll(".page").forEach(function (p) {
+            p.classList.toggle("active", p.getAttribute("data-page-panel") === name);
+          });
+          document.querySelectorAll(".nav-btn").forEach(function (b) {
+            var on = b.getAttribute("data-page-target") === name;
+            b.classList.toggle("active", on);
+            if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+          });
+          try { window.scrollTo(0, 0); } catch (e) {}
+          updateNavBadges();
+        }
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () { switchPage(btn.getAttribute("data-page-target")); });
+        });
+
+        /* ---------- controls ---------- */
+        var pauseBtn = document.getElementById("pauseBtn");
+        pauseBtn.addEventListener("click", function () {
+          paused = !paused;
+          pauseBtn.textContent = paused ? "恢复刷新" : "暂停刷新";
+          pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+          if (paused) {
+            stopTimer();
+            if (lastOkAt) {
+              setStatus("idle", "已暂停自动刷新 · 显示最后一次数据",
+                "最后更新 " + fmtClock(lastOkAt) + " · 腾讯公开行情");
+            }
+          } else {
+            startTimer();
+            fetchQuotes();
+          }
+        });
+        document.getElementById("refreshBtn").addEventListener("click", function () {
+          if (paused) {
+            paused = false;
+            pauseBtn.textContent = "暂停刷新";
+            pauseBtn.setAttribute("aria-pressed", "false");
+            startTimer();
+          }
+          inFlight = false;
+          fetchQuotes();
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) { stopTimer(); }
+          else if (!paused) { startTimer(); fetchQuotes(); }
+        });
+
+        relocatePanels();
+        buildSkeleton();
+        buildFailRows();
+        renderLadder();
+        renderBranches();
+        updateAutoReview();
+        fetchQuotes();
+        fetchZtPool();
+        fetchDtPool();
+        fetchMovers();
+        startTimer();
+      })();
+    </script>
+  </body>
+</html>
