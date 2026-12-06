@@ -664,7 +664,9 @@
       }
       .chart-head { display: flex; align-items: flex-start; gap: 10px; }
       .chart-head-main { flex: 1; min-width: 0; }
+      .chart-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .chart-title { font-size: 18px; font-weight: 800; }
+      .chart-latency { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(232, 177, 58, 0.13); border: 1px solid rgba(232, 177, 58, 0.45); border-radius: 999px; padding: 2px 8px; white-space: nowrap; font-family: var(--mono); line-height: 1.45; }
       .chart-sub { font-size: 12.5px; color: var(--ink-2); font-family: var(--mono); margin-top: 2px; font-variant-numeric: tabular-nums; }
       .chart-close { flex: none; }
       .chart-tabs { display: flex; gap: 8px; margin-top: 10px; }
@@ -991,7 +993,7 @@
       <div class="chart-sheet">
         <div class="chart-head">
           <div class="chart-head-main">
-            <div class="chart-title" id="chartTitle">—</div>
+            <div class="chart-title-row"><div class="chart-title" id="chartTitle">—</div><span class="chart-latency" id="chartLatency">线头2.5秒/分时数据1分钟粒度</span></div>
             <div class="chart-sub" id="chartSub">等待行情…</div>
           </div>
           <button class="btn chart-close" id="chartCloseBtn" type="button" aria-label="关闭图表">✕ 关闭</button>
@@ -1002,7 +1004,7 @@
         </div>
         <div class="chart-status" id="chartStatus">图表连接中…</div>
         <div class="chart-wrap"><canvas id="chartCanvas"></canvas></div>
-        <div class="chart-note">数据：腾讯 ifzq 公开接口（分时 minute / 日 K fqkline）· 红涨绿跌 · 接口失败时明确标注未连通、不画假图 · 图表仅作盯盘观察，不构成投资建议</div>
+        <div class="chart-note">数据：腾讯 ifzq 公开接口（分时 minute / 日 K fqkline）· 分时盘中 5 秒刷新 · 线头用页面 2.5 秒实时行情在当前分钟位置追加，分时数据本身为 1 分钟粒度 · 红涨绿跌 · 接口失败时明确标注未连通、不画假图 · 图表仅作盯盘观察，不构成投资建议</div>
       </div>
     </div>
 
@@ -1016,7 +1018,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn），每 2.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 20 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中约 30 秒刷新、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn），每 2.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 20 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 2.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -2924,6 +2926,13 @@
               lastOkAt = new Date();
               okStatus();
               evaluateSignals();
+              // 分时线头跟随 2.5 秒实时行情：每次实时行情更新后，若图表开着且在分时页，立即重绘末端
+              try {
+                if (typeof chart !== "undefined" && chart && chart.open && chart.tab === "minute") {
+                  updateChartHead();
+                  drawChart();
+                }
+              } catch (e) {}
             } else {
               failStatus();
             }
@@ -2948,7 +2957,7 @@
         }
 
         /* ---------- 图表层：分时 / 日K（Canvas 手绘，腾讯 ifzq 接口，不引外部图表库） ---------- */
-        var chart = { open: false, it: null, tab: "minute", seq: 0, timer: null,
+        var chart = { open: false, it: null, tab: "minute", seq: 0, timer: null, liveTimer: null,
                       min: null, minState: "idle", minAt: null, minDate: "",
                       k: null, kState: "idle" };
         var kline60 = {};   // sym -> [{d,o,c,h,l,v}] 近60日日K缓存
@@ -2978,8 +2987,15 @@
           if (!chart.k) fetchK60();
           if (chart.timer) clearInterval(chart.timer);
           chart.timer = setInterval(function () {
-            if (chart.open && isTrading()) fetchMinute(); // 分时盘中约 30 秒自动刷新；后台行情/信号主循环不受影响
-          }, 30000);
+            if (chart.open && isTrading()) fetchMinute(); // 分时盘中 5 秒自动刷新；后台行情/信号主循环不受影响
+          }, 5000);
+          if (chart.liveTimer) clearInterval(chart.liveTimer);
+          chart.liveTimer = setInterval(function () {
+            // 线头实时重绘：每 2.5 秒用最新实时行情重绘分时末端（与主行情刷新同频，fetchQuotes 成功时也会即时重绘）
+            if (!chart.open || chart.tab !== "minute" || document.hidden) return;
+            updateChartHead();
+            drawChart();
+          }, 2500);
         }
         function closeChart() {
           chart.open = false;
@@ -2987,6 +3003,7 @@
           if (ov) ov.hidden = true;
           document.body.style.overflow = "";
           if (chart.timer) { clearInterval(chart.timer); chart.timer = null; }
+          if (chart.liveTimer) { clearInterval(chart.liveTimer); chart.liveTimer = null; }
         }
         function updateChartHead() {
           var t = document.getElementById("chartTitle");
@@ -3006,13 +3023,15 @@
             b.classList.toggle("active", on);
             b.setAttribute("aria-pressed", on ? "true" : "false");
           });
+          var lat = document.getElementById("chartLatency");
+          if (lat) lat.style.display = chart.tab === "minute" ? "" : "none";
         }
         function updateChartStatus() {
           var st = document.getElementById("chartStatus");
           if (!st || !chart.it) return;
           var isXJ = chart.it.sym === XUANJI.sym;
           if (chart.tab === "minute") {
-            if (chart.minState === "ok") st.textContent = "分时 · " + (chart.minDate || "最近交易日") + " · 腾讯分时接口" + (chart.minAt ? " · 更新 " + fmtClock(chart.minAt) : "") + (isTrading() ? " · 盘中约 30 秒自动刷新" : " · 非交易时段显示最近交易日") + (isXJ ? " · 已标 6.99 压力 / 5.83 失效" : "");
+            if (chart.minState === "ok") st.textContent = "分时 · " + (chart.minDate || "最近交易日") + " · 腾讯分时接口" + (chart.minAt ? " · 更新 " + fmtClock(chart.minAt) : "") + (isTrading() ? " · 盘中分时 5 秒刷新 · 线头2.5秒/分时数据1分钟粒度" : " · 非交易时段显示最近交易日") + (isXJ ? " · 已标 6.99 压力 / 5.83 失效" : "");
             else if (chart.minState === "fail") st.textContent = "分时接口未连通（腾讯 minute 接口无响应），不画假图 · 关闭后重新点开可重试";
             else st.textContent = "分时数据连接中…";
           } else {
@@ -3157,6 +3176,22 @@
             ctx.restore();
           });
         }
+        function getLiveMinutePoint() {
+          if (!chart.it || !chart.min || !chart.min.pts || !chart.min.pts.length) return null;
+          if (!isTrading()) return null;
+          var q = quotes[chart.it.sym];
+          if (!q || !isFinite(q.price) || q.price <= 0) return null;
+          if (q.qt && chart.minDate && quoteDay(q.qt) !== chart.minDate) return null;
+          var mins;
+          if (q.qt) mins = q.qt.getHours() * 60 + q.qt.getMinutes();
+          else mins = shanghaiNow().mins;
+          if (mins < 570 || mins > 900) return null;
+          // 午休时段不追加（isTrading 已排除，此处兜底钳到上午收盘）
+          if (mins > 690 && mins < 780) mins = 690;
+          var lastRaw = chart.min.pts[chart.min.pts.length - 1];
+          if (mins < lastRaw.mins) return null;
+          return { mins: mins, price: q.price, avg: NaN, live: true };
+        }
         function drawMinute() {
           var s = setupCanvas(); if (!s) return;
           var ctx = s.ctx, W = s.w, H = s.h;
@@ -3165,7 +3200,21 @@
             ctx.fillText(chart.minState === "fail" ? "分时接口未连通，暂无图可画" : "分时数据连接中…", W / 2, H / 2);
             return;
           }
-          var pts = chart.min.pts, pc = chart.min.prevClose, avgOk = chart.min.avgOk;
+          var rawPts = chart.min.pts;
+          var livePt = getLiveMinutePoint();
+          var pts = rawPts, hasLive = false;
+          if (livePt) {
+            var lastRaw2 = rawPts[rawPts.length - 1];
+            if (livePt.mins === lastRaw2.mins) {
+              pts = rawPts.slice();
+              pts[pts.length - 1] = { mins: lastRaw2.mins, price: livePt.price, avg: lastRaw2.avg, live: true };
+              hasLive = true;
+            } else if (livePt.mins > lastRaw2.mins) {
+              pts = rawPts.concat([livePt]);
+              hasLive = true;
+            }
+          }
+          var pc = chart.min.prevClose, avgOk = chart.min.avgOk;
           var isXJ = chart.it && chart.it.sym === XUANJI.sym;
           var lo = Infinity, hi = -Infinity;
           pts.forEach(function (p) {
@@ -3228,15 +3277,23 @@
           ctx.beginPath();
           pts.forEach(function (p, i) { var x = X(p.mins), y = Y(p.price); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
           ctx.strokeStyle = C_INK; ctx.lineWidth = 1.6; ctx.stroke();
-          // 最新点
+          // 最新点（线头）：有实时点时画外圈光晕，让 2.5 秒跳动一眼可见
           var last = pts[pts.length - 1];
-          ctx.beginPath(); ctx.arc(X(last.mins), Y(last.price), 3, 0, Math.PI * 2);
-          ctx.fillStyle = last.price >= pc ? C_UP : C_DOWN; ctx.fill();
+          var lastCol = last.price >= pc ? C_UP : C_DOWN;
+          if (hasLive) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(X(last.mins), Y(last.price), 7, 0, Math.PI * 2);
+            ctx.strokeStyle = lastCol; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.55; ctx.stroke();
+            ctx.restore();
+          }
+          ctx.beginPath(); ctx.arc(X(last.mins), Y(last.price), hasLive ? 3.4 : 3, 0, Math.PI * 2);
+          ctx.fillStyle = lastCol; ctx.fill();
           // 图例
           ctx.textAlign = "left"; ctx.textBaseline = "top";
           ctx.fillStyle = C_INK; ctx.fillText("— 价格", L + 4, 3);
           if (avgOk) { ctx.fillStyle = C_AMBER; ctx.fillText("— 均价", L + 52, 3); }
           ctx.fillStyle = C_INK2; ctx.fillText("- - 昨收 " + pc.toFixed(2), L + (avgOk ? 100 : 52), 3);
+          if (hasLive) { ctx.fillStyle = lastCol; ctx.textAlign = "right"; ctx.fillText("● 线头实时 " + last.price.toFixed(2), L + pw - 2, 3); ctx.textAlign = "left"; }
         }
         function drawKline() {
           var s = setupCanvas(); if (!s) return;
