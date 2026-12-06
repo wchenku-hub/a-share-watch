@@ -262,6 +262,26 @@
       .ladder-fill.hi { background: var(--up); }
       .ladder-names { font-size: 12px; color: var(--ink-2); line-height: 1.6; word-break: break-all; }
       .ladder-empty { font-size: 13px; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+      /* ---------- emotion sequence (情绪序列) ---------- */
+      .emo { border-color: #3a4a2e; }
+      .emo-verdict { font-size: 14.5px; font-weight: 800; line-height: 1.5; border-radius: 9px; padding: 9px 11px; margin-bottom: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+      .emo-verdict.ebb { background: rgba(255,77,87,.15); border-color: var(--up); color: #ffb3b8; }
+      .emo-verdict.repair { background: rgba(18,185,129,.13); border-color: rgba(18,185,129,.55); color: #7be3c3; }
+      .emo-dates { display: grid; grid-template-columns: 64px repeat(6, 1fr); gap: 4px; font-size: 10.5px; color: var(--ink-3); font-family: var(--mono); text-align: center; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+      .emo-dates span:last-child { color: var(--accent); font-weight: 800; }
+      .emo-row { display: grid; grid-template-columns: 64px 1fr; gap: 4px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+      .emo-row:last-of-type { border-bottom: none; }
+      .emo-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.3; }
+      .emo-seq { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+      .emo-cell { text-align: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 5px 1px 4px; min-width: 0; }
+      .emo-cell .emo-v { font-family: var(--mono); font-size: 16px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .emo-cell .emo-a { font-size: 10px; font-weight: 800; line-height: 1.2; font-family: var(--mono); white-space: nowrap; }
+      .emo-cell.latest { border-color: var(--accent); background: rgba(232,177,58,.13); }
+      .emo-cell.latest .emo-v { color: var(--accent); }
+      .emo-cell .good { color: var(--up); }
+      .emo-cell .bad { color: var(--down); }
+      .emo-cell .flat-a { color: var(--ink-3); }
+      .emo-status { font-size: 11.5px; font-family: var(--mono); color: var(--ink-3); margin-top: 8px; line-height: 1.6; }
       /* ---------- levels ---------- */
       .levels { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
       .levels:empty { display: none; }
@@ -792,6 +812,15 @@
 
       <!-- PAGE 5: 梯队 + 周期 -->
       <div class="page" data-page-panel="ladder" id="page-ladder">
+      <!-- 情绪序列（近6个交易日） -->
+      <section class="panel emo" aria-label="情绪序列">
+        <h2>情绪序列 <span class="tag">5日视角</span> <span class="note">近 6 个交易日 · 不看单日看序列 · 当日随涨停池同步</span></h2>
+        <div class="emo-verdict" id="emoVerdict">情绪判定中…等待历史涨停池 / 跌停池数据</div>
+        <div id="emoBody"><div class="ladder-empty">情绪序列连接中…按日期拉取近 6 个交易日的涨停池 / 跌停池</div></div>
+        <div class="emo-status" id="emoStatus">来源：东方财富涨停池 / 跌停池（按 date 参数逐日拉取）· 日期按工作日往前推、跳过周末 · 接口无数据的日期标「—」，不造假</div>
+        <div class="rules"><b>看法</b> — 连板高度下移 + 跌停放大 = 退潮加剧；高度回升 / 企稳 + 跌停收窄 = 修复。箭头按情绪好坏着色：变好红、变坏绿（跌停反着看：跌停变多是变坏、变少是变好）。单日数字会骗人，序列方向才是情绪。</div>
+      </section>
+
         <div id="ladderSlot"></div>
         <div id="cycleSlot"></div>
         <div id="capacitySlot"></div>
@@ -891,6 +920,9 @@
         var ztInFlight = false;
         var dt = { state: "pending", count: null, at: null };
         var dtInFlight = false;
+        var emoDates = [];        // 近6个交易日 [{key:'YYYYMMDD', label:'MM-DD', wk:'周一'}] 旧→新
+        var emoData = {};         // key -> {ztCount, dtCount, maxBoard, cm20, ztOk, dtOk}
+        var emoSeq = 0;           // JSONP 回调唯一序号
         var movers = { state: "pending", list: [], at: null, fallback: false };
         var moverInFlight = false;
         var news = { state: "pending", list: [], at: null };
@@ -1180,6 +1212,202 @@
               '<div class="ladder-track"><div class="ladder-fill' + (i >= 2 && d.items.length > 0 ? " hi" : "") + '" style="width:' + pctW + '%"></div></div>' +
               '<div class="ladder-names">' + nameTxt + '</div></div>';
           }).join("");
+        }
+
+        /* ---------- 情绪序列：近6个交易日 ---------- */
+        function pad2(n) { return (n < 10 ? "0" : "") + n; }
+        function buildEmoDates() {
+          // 以北京时间今天为基准，按工作日往前推、跳过周末，取最近 6 个交易日（旧→新）
+          var parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
+          }).formatToParts(new Date());
+          var o = {};
+          parts.forEach(function (p) { o[p.type] = p.value; });
+          var cur = new Date(+o.year, +o.month - 1, +o.day);
+          var wkNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+          var out = [];
+          while (out.length < 6) {
+            var dow = cur.getDay();
+            if (dow !== 0 && dow !== 6) {
+              out.push({
+                key: "" + cur.getFullYear() + pad2(cur.getMonth() + 1) + pad2(cur.getDate()),
+                label: pad2(cur.getMonth() + 1) + "-" + pad2(cur.getDate()),
+                wk: wkNames[dow]
+              });
+            }
+            cur.setDate(cur.getDate() - 1);
+          }
+          return out.reverse();
+        }
+        function emoFetchPool(kind, dateKey, done) {
+          // kind: 'zt' | 'dt'；按 date 参数拉指定日期的涨停池/跌停池
+          var cbName = "__emoCb_" + kind + "_" + dateKey + "_" + (++emoSeq);
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () { finish(null); }, 8000);
+          function finish(pool) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            done(pool);
+          }
+          window[cbName] = function (resp) {
+            var pool = (resp && resp.data && resp.data.pool) || null;
+            finish(pool);
+          };
+          script.onerror = function () { finish(null); };
+          var api = kind === "zt" ? "getTopicZTPool" : "getTopicDTPool";
+          var sort = kind === "zt" ? "fbt:asc" : "fund:asc";
+          script.src = "https://push2ex.eastmoney.com/" + api +
+            "?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=300&sort=" + sort +
+            "&date=" + dateKey + "&cb=" + cbName + "&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        function emoStatsFromPool(pool) {
+          var maxBoard = null, cm20 = 0;
+          pool.forEach(function (it) {
+            var n = lbcOfItem(it);
+            if (n !== null && (maxBoard === null || n > maxBoard)) maxBoard = n;
+            var c = String(it.c || "");
+            if (c.indexOf("300") === 0 || c.indexOf("301") === 0) cm20++;
+          });
+          return { ztCount: pool.length, maxBoard: maxBoard, cm20: cm20 };
+        }
+        function syncEmoToday() {
+          // 当日（最近一个交易日且与北京时间今天同日）随现有涨停池/跌停池刷新同步更新
+          if (!emoDates.length) return;
+          var last = emoDates[emoDates.length - 1];
+          if (last.key !== beijingToday().replace(/-/g, "")) return;
+          var d = emoData[last.key] || (emoData[last.key] = {});
+          if (zt.state === "ok") {
+            var s = emoStatsFromPool(zt.pool);
+            d.ztCount = s.ztCount; d.maxBoard = s.maxBoard; d.cm20 = s.cm20; d.ztOk = true;
+          }
+          if (dt.state === "ok" && dt.count !== null) { d.dtCount = dt.count; d.dtOk = true; }
+        }
+        function fetchEmoHistory() {
+          emoDates = buildEmoDates();
+          emoDates.forEach(function (dd) {
+            emoFetchPool("zt", dd.key, function (pool) {
+              var d = emoData[dd.key] || (emoData[dd.key] = {});
+              if (pool) {
+                var s = emoStatsFromPool(pool);
+                d.ztCount = s.ztCount; d.maxBoard = s.maxBoard; d.cm20 = s.cm20; d.ztOk = true;
+              } else { d.ztOk = false; }
+              syncEmoToday();
+              renderEmo();
+            });
+            emoFetchPool("dt", dd.key, function (pool) {
+              var d = emoData[dd.key] || (emoData[dd.key] = {});
+              if (pool) { d.dtCount = pool.length; d.dtOk = true; }
+              else { d.dtOk = false; }
+              syncEmoToday();
+              renderEmo();
+            });
+          });
+          renderEmo();
+        }
+        function emoVerdictText(rows) {
+          // rows: {height:[], zt:[], dt:[], cm:[]} 均为旧→新、可能含 null
+          function lastTwo(arr) {
+            var vals = [];
+            for (var i = 0; i < arr.length; i++) if (arr[i] !== null && arr[i] !== undefined) vals.push({ i: i, v: arr[i] });
+            if (vals.length < 2) return null;
+            return { prev: vals[vals.length - 2].v, last: vals[vals.length - 1].v };
+          }
+          var h = lastTwo(rows.height), d = lastTwo(rows.dt), z = lastTwo(rows.zt);
+          if (!h && !d) return null;
+          var dH = h ? h.last - h.prev : 0;
+          var dDT = d ? d.last - d.prev : 0;
+          var dZT = z ? z.last - z.prev : 0;
+          if (h && d && dH < 0 && dDT > 0) {
+            return { cls: "ebb", txt: "情绪退潮加剧：连板高度下移（" + h.prev + "→" + h.last + " 板）＋跌停放大（" + d.prev + "→" + d.last + " 只），亏钱效应在扩散。按退潮处理，先控仓、等高度止跌企稳再谈进攻。" };
+          }
+          if (h && d && dH < 0 && dDT <= 0) {
+            return { cls: "ebb", txt: "情绪仍在退潮段：连板高度下移（" + h.prev + "→" + h.last + " 板），好在跌停没有继续放大（" + d.prev + "→" + d.last + " 只）。高度不回升之前，只看不追。" };
+          }
+          if (h && d && dH > 0 && dDT < 0) {
+            return { cls: "repair", txt: "情绪修复：连板高度回升（" + h.prev + "→" + h.last + " 板）＋跌停收窄（" + d.prev + "→" + d.last + " 只），赚钱效应在回来。再看涨停家数与梯队晋级确认，别抢第一下。" };
+          }
+          if (h && d && dH >= 0 && dDT < 0) {
+            return { cls: "repair", txt: "情绪企稳修复：连板高度稳住（" + h.prev + "→" + h.last + " 板），跌停收窄（" + d.prev + "→" + d.last + " 只）。亏钱效应收敛，等高度回升或新首板集群确认进攻点。" };
+          }
+          if (h && dH > 0) {
+            return { cls: "repair", txt: "情绪边际回暖：连板高度回升（" + h.prev + "→" + h.last + " 板），但跌停未收窄，修复成色待确认。先看梯队晋级率，别单凭高度追高。" };
+          }
+          if (d && dDT > 0) {
+            return { cls: "ebb", txt: "亏钱效应放大：跌停增至 " + d.last + " 只（前值 " + d.prev + " 只），高度未见回升。情绪偏弱，防守优先。" };
+          }
+          if (d && dDT < 0) {
+            return { cls: "repair", txt: "亏钱效应收敛：跌停降至 " + d.last + " 只（前值 " + d.prev + " 只），情绪在企稳，等连板高度回升确认修复。" };
+          }
+          if (z) {
+            return { cls: "", txt: "情绪分歧：涨停家数 " + z.prev + "→" + z.last + " 只，高度与跌停数据不足以定方向，结合梯队页与信号页一起看。" };
+          }
+          return null;
+        }
+        function renderEmo() {
+          var body = document.getElementById("emoBody");
+          var verdict = document.getElementById("emoVerdict");
+          var status = document.getElementById("emoStatus");
+          if (!body || !emoDates.length) return;
+          syncEmoToday();
+          function val(key, field) {
+            var d = emoData[key];
+            if (!d) return null;
+            var v = d[field];
+            return (typeof v === "number") ? v : null;
+          }
+          var rows = [
+            { label: "连板高度", field: "maxBoard", goodUp: true, suffix: "" },
+            { label: "涨停家数", field: "ztCount", goodUp: true, suffix: "" },
+            { label: "跌停家数", field: "dtCount", goodUp: false, suffix: "" },
+            { label: "20cm涨停", field: "cm20", goodUp: true, suffix: "" }
+          ];
+          var series = { height: [], zt: [], dt: [], cm: [] };
+          var html = '<div class="emo-dates"><span></span>' + emoDates.map(function (dd) {
+            return "<span>" + dd.label + "<br>" + dd.wk + "</span>";
+          }).join("") + "</div>";
+          rows.forEach(function (r, ri) {
+            var vals = emoDates.map(function (dd) { return val(dd.key, r.field); });
+            if (ri === 0) series.height = vals;
+            if (ri === 1) series.zt = vals;
+            if (ri === 2) series.dt = vals;
+            if (ri === 3) series.cm = vals;
+            html += '<div class="emo-row"><span class="emo-label">' + r.label + '</span><div class="emo-seq">';
+            vals.forEach(function (v, i) {
+              var isLatest = i === vals.length - 1;
+              var arrow = "";
+              if (i > 0 && v !== null && vals[i - 1] !== null) {
+                var diff = v - vals[i - 1];
+                if (diff === 0) arrow = '<div class="emo-a flat-a">— 持平</div>';
+                else {
+                  var good = r.goodUp ? diff > 0 : diff < 0;
+                  arrow = '<div class="emo-a ' + (good ? "good" : "bad") + '">' + (diff > 0 ? "▲" : "▼") + " " + Math.abs(diff) + "</div>";
+                }
+              }
+              html += '<div class="emo-cell' + (isLatest ? " latest" : "") + '"><div class="emo-v">' +
+                (v === null ? "—" : v) + "</div>" + arrow + "</div>";
+            });
+            html += "</div></div>";
+          });
+          body.innerHTML = html;
+          var v = emoVerdictText(series);
+          if (verdict) {
+            if (v) { verdict.className = "emo-verdict" + (v.cls ? " " + v.cls : ""); verdict.textContent = v.txt; }
+            else { verdict.className = "emo-verdict"; verdict.textContent = "情绪判定中…历史数据不足两个交易日，暂不下结论，不造假。"; }
+          }
+          if (status) {
+            var okDays = emoDates.filter(function (dd) {
+              var d = emoData[dd.key]; return d && (d.ztOk || d.dtOk);
+            }).length;
+            status.textContent = "情绪序列：" + emoDates[0].label + " ～ " + emoDates[emoDates.length - 1].label +
+              " · 已取到 " + okDays + " / " + emoDates.length + " 个交易日" +
+              (zt.at ? " · 当日随涨停池更新 " + fmtClock(zt.at) : "") +
+              " · 接口无数据的日期标「—」，不造假";
+          }
         }
 
         /* ---------- render ---------- */
@@ -1675,6 +1903,7 @@
             if (!pool) { dt.state = "fail"; updateMarketBar(); return; }
             dt.state = "ok"; dt.count = pool.length; dt.at = new Date();
             updateMarketBar();
+            renderEmo();
           };
           script.onerror = function () {
             if (settled) return;
@@ -1743,6 +1972,7 @@
             updateConclusion();
             updateMarketBar();
             updateAutoReview();
+            renderEmo();
           };
           script.onerror = function () {
             if (settled) return;
@@ -2293,12 +2523,14 @@
         renderLadder();
         renderBranches();
         updateAutoReview();
+        fetchEmoHistory();
         fetchQuotes();
         fetchZtPool();
         fetchDtPool();
         fetchMovers();
         fetchNews();
         setInterval(function () { if (!document.hidden) fetchNews(); }, 60000);
+        setInterval(function () { if (!document.hidden) fetchEmoHistory(); }, 300000);
         startTimer();
       })();
     </script>
