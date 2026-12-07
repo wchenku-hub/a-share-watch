@@ -663,6 +663,11 @@
       .news-item .chev { color: var(--ink-3); font-size: 11px; flex: none; transition: transform .15s; }
       .news-item.open .chev { transform: rotate(90deg); }
       .news-item.is-main { background: rgba(232,177,58,.07); border-radius: 8px; padding-left: 7px; padding-right: 7px; }
+      .news-latest { border: 1px solid var(--line); border-radius: 10px; padding: 4px 11px; margin-bottom: 10px; background: var(--panel-2); }
+      .news-latest-head { font-size: 12px; font-weight: 800; color: var(--ink-2); padding: 6px 0 2px; font-variant-numeric: tabular-nums; }
+      .news-latest-row { display: flex; gap: 9px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+      .news-latest-row .news-title { margin-top: 0; font-size: 13.5px; font-weight: 600; flex: 1; min-width: 0; }
+      .news-fresh-badge { font-size: 10.5px; font-weight: 800; background: var(--up); color: #fff; border-radius: 4px; padding: 1px 6px; white-space: nowrap; flex: none; }
 
       /* ---------- 4-page order (决策/盘面多容器同页排序) ---------- */
       #page-value { order: 1; }
@@ -1189,7 +1194,7 @@
       <div class="page" data-page-panel="news" id="page-news">
       <!-- 个股公告：自选 + 中位观察 -->
       <section class="panel ann-panel" aria-label="个股公告">
-        <h2>个股公告 · 自选+中位观察 <span class="tag">防漏检</span> <span class="note">东方财富公告接口 · 约 5 分钟刷新 · 今日新公告标红置顶</span></h2>
+        <h2>个股公告 · 自选+中位观察 <span class="tag">防漏检</span> <span class="note">东方财富公告接口 · 约 2 分钟刷新 · 今日新公告标红置顶</span></h2>
         <div class="news-status" id="annStatus">公告：正在连接东方财富公告接口（np-anotice-stock.eastmoney.com）…</div>
         <div id="annList"><div class="news-empty">公告连接中…等待首批公告返回</div></div>
         <div class="rules"><b>口径</b> — 监测 8 只自选 + 3 只中位观察（深圳华强 / 云鼎科技 / 中国长城）共 11 只的最新公告，按发布时间倒序；发布时间或公告日期为今天的标「新公告」，页面开着时新到的公告会在决策页信号区提示、底部「消息」页签亮红点。点标题看东方财富公告原文。接口不可用时明确标注未连通、无法判定有无新公告，不造假。公告只作事件提示，利好利空要看内容与盘面承接，不单凭标题下单。</div>
@@ -1197,8 +1202,9 @@
 
       <!-- 华为昇腾相关 -->
       <section class="panel news-main-panel" aria-label="华为昇腾消息">
-        <h2>消息面 · 华为昇腾相关 <span class="tag">催化</span> <span class="note">东方财富财经快讯 · 约 60 秒刷新 · 标题/摘要含关键词命中置顶</span></h2>
-        <div class="news-status" id="newsStatus">快讯：正在连接东方财富财经快讯（newsapi.eastmoney.com）…</div>
+        <h2>消息面 · 华为昇腾相关 <span class="tag">催化</span> <span class="note">东方财富财经快讯 · 约 30 秒刷新 · 标题/摘要含关键词命中置顶</span></h2>
+        <div class="news-status" id="newsStatus">快讯：正在连接东方财富财经快讯…</div>
+        <div id="newsLatest"></div>
         <div id="newsMainList"><div class="news-empty">快讯连接中…等待首批快讯返回</div></div>
         <div class="rules"><b>关键词</b> — 华为 / 昇腾 / 鲲鹏 / 鸿蒙 / DeepSeek / 算力 / 信创，命中任一即收录本栏并高亮。<b>消息只作催化提示：有没有行情要看盘面梯队与中军承接确认，不单凭一条消息追。</b></div>
       </section>
@@ -1250,7 +1256,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 5 分钟刷新），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -1321,6 +1327,10 @@
         var newsKnownIds = {};     // 已见过的快讯 id（新昇腾消息判定）
         var newsSeenInit = false;  // 首批只建基线、仍提示最新一条
         var newsExpanded = {};     // 时间线已展开的快讯 id
+        var newsFreshIds = {};     // 本批新到的快讯 id（标「新到」，下批替换）
+        var newsLastFreshCount = null; // 本批新到条数（null=首批建基线）
+        var newsSrcName = "";      // 本批快讯实际来源（主接口/备用脚本源）
+        var annLastFreshCount = null;  // 本批新到公告条数（null=首批）
         var priceHist = {};   // sym -> [{t, price}] 自选价格历史（异动榜降级用，近5分钟涨幅）
         var klineData = {};   // sym -> [{d:'YYYY-MM-DD', c:close, v:vol}] 腾讯日K近12日（异动压制/竞价量比用）
         var klineSeq = 0;     // K线 _var 唯一序号
@@ -2146,13 +2156,13 @@
           else chips.push(hchip("涨速榜", "", "连接中", "涨速榜：连接中"));
           // 快讯
           if (news.state === "ok") {
-            var nStale = news.at && (Date.now() - news.at.getTime() > 180000);
+            var nStale = news.at && (Date.now() - news.at.getTime() > 90000);
             chips.push(hchip("快讯", nStale ? "warn" : "ok", nStale ? "延迟" : "正常", "快讯：东方财富财经快讯" + (news.at ? " · 更新 " + fmtClock(news.at) : "")));
           } else if (news.state === "fail") chips.push(hchip("快讯", "bad", "断", "快讯：接口未连通" + (news.list.length ? "，保留最后一次数据" : "")));
           else chips.push(hchip("快讯", "", "连接中", "快讯：连接中"));
           // 公告
           if (ann.state === "ok") {
-            var aStale = ann.at && (Date.now() - ann.at.getTime() > 900000);
+            var aStale = ann.at && (Date.now() - ann.at.getTime() > 360000);
             chips.push(hchip("公告", aStale ? "warn" : "ok",
               ann.todayCount > 0 ? "新公告" + ann.todayCount + "条" : (aStale ? "延迟" : "正常"),
               "公告：东方财富公告接口 · 监测自选+中位11只" + (ann.at ? " · 更新 " + fmtClock(ann.at) : "")));
@@ -4127,7 +4137,10 @@
             if (ann.state === "ok") {
               st.className = "news-status";
               st.textContent = "公告：已连通东方财富公告接口 · 监测自选 8 + 中位观察 3 共 11 只 · 今日新公告 " +
-                ann.todayCount + " 条 · 更新 " + (ann.at ? fmtClock(ann.at) : "—") + " · 约 5 分钟刷新";
+                ann.todayCount + " 条" +
+                (ann.list.length && ann.list[0].displayDate ? " · 最新一条 " + ann.list[0].displayDate.slice(5) + " " + ann.list[0].displayTime : "") +
+                (annLastFreshCount === null ? "" : (annLastFreshCount > 0 ? " · 本次新到 " + annLastFreshCount + " 条" : " · 本次无新公告")) +
+                " · 更新 " + (ann.at ? fmtClock(ann.at) : "—") + " · 约 2 分钟刷新";
             } else if (ann.state === "fail") {
               st.className = "news-status warn";
               st.textContent = "公告接口未连通（东方财富公告接口无响应）· 无法判定有无新公告，不造假；将自动重试。" +
@@ -4168,19 +4181,11 @@
         function fetchAnnouncements() {
           if (annInFlight) return;
           annInFlight = true;
-          var cbName = "__annCb_" + (++annSeq);
+          var codes = OBSERVE.map(function (it) { return it.code; }).join(",");
           var settled = false;
-          var script = document.createElement("script");
-          var killer = setTimeout(function () { finish(null); }, 8000);
-          function cleanup() {
-            clearTimeout(killer);
-            if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          }
           function finish(resp) {
             if (settled) return;
             settled = true;
-            cleanup();
             annInFlight = false;
             var list = resp && resp.data && resp.data.list;
             if (!list || Object.prototype.toString.call(list) !== "[object Array]") { annFail(); return; }
@@ -4216,6 +4221,7 @@
             });
             items = items.slice(0, 20);
             var fresh = items.filter(function (it) { return it.art && !ann.known[it.art]; });
+            annLastFreshCount = ann.seenInit ? fresh.length : null;
             items.forEach(function (it) { if (it.art) ann.known[it.art] = true; });
             ann.state = "ok";
             ann.list = items;
@@ -4233,14 +4239,38 @@
             renderHealth();
             if (typeof updateNavBadges === "function") updateNavBadges();
           }
-          window[cbName] = function (resp) { finish(resp); };
-          script.onerror = function () { finish(null); };
-          script.onload = function () { if (!settled) finish(null); }; // 加载了但没走回调 = 接口形态异常，按未连通处理
-          var codes = OBSERVE.map(function (it) { return it.code; }).join(",");
-          script.src = "https://np-anotice-stock.eastmoney.com/api/security/ann?cb=" + cbName +
-            "&sr=-1&page_size=50&page_index=1&ann_type=A&client_source=web&stock_list=" + codes +
-            "&f_node=0&s_node=0&_=" + Date.now();
-          document.head.appendChild(script);
+          function jsonpFallback() {
+            if (settled) return;
+            var cbName = "__annCb_" + (++annSeq);
+            var script = document.createElement("script");
+            var killer = setTimeout(function () { cleanup(); finish(null); }, 8000);
+            function cleanup() {
+              clearTimeout(killer);
+              if (script.parentNode) script.parentNode.removeChild(script);
+              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            }
+            window[cbName] = function (resp) { cleanup(); finish(resp); };
+            script.onerror = function () { cleanup(); finish(null); };
+            script.onload = function () { if (!settled) { cleanup(); finish(null); } }; // 加载了但没走回调 = 接口形态异常
+            script.src = "https://np-anotice-stock.eastmoney.com/api/security/ann?cb=" + cbName +
+              "&sr=-1&page_size=50&page_index=1&ann_type=A&client_source=web&stock_list=" + codes +
+              "&f_node=0&s_node=0&_=" + Date.now();
+            document.head.appendChild(script);
+          }
+          // 主路：fetch 直连 JSON（该接口允许跨域）；失败切 JSONP 脚本备用路
+          if (window.fetch) {
+            var ctrl = null, abortTimer = null;
+            try {
+              if (window.AbortController) { ctrl = new AbortController(); abortTimer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000); }
+            } catch (e) { ctrl = null; }
+            fetch("https://np-anotice-stock.eastmoney.com/api/security/ann?sr=-1&page_size=50&page_index=1&ann_type=A&client_source=web&stock_list=" + codes + "&f_node=0&s_node=0&_=" + Date.now(),
+              { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+              .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+              .then(function (resp) { if (abortTimer) clearTimeout(abortTimer); finish(resp); })
+              .catch(function () { if (abortTimer) clearTimeout(abortTimer); jsonpFallback(); });
+          } else {
+            jsonpFallback();
+          }
         }
 
         /* ---------- 消息面：东方财富财经快讯（脚本标签加载 ajaxResult） ---------- */
@@ -4291,7 +4321,7 @@
         }
         function newsFail() {
           news.state = "fail";
-          setNewsStatus("快讯接口未连通（东方财富财经快讯无响应）· 消息面暂无法显示，不造假新闻；将每 60 秒自动重试。已保留最后一次数据（如有）。", true);
+          setNewsStatus("快讯接口未连通（东方财富财经快讯主备两路均无响应）· 消息面暂无法显示，不造假新闻；将每 30 秒自动重试。已保留最后一次数据（如有）。", true);
           if (!news.list.length) {
             var ml = document.getElementById("newsMainList");
             if (ml) ml.innerHTML = '<div class="news-empty">快讯未连通，昇腾相关消息暂无法显示，不造假。</div>';
@@ -4301,7 +4331,10 @@
             if (rv) { rv.className = "radar-verdict"; rv.textContent = "雷达判定：快讯未连通，暂无法判断新主线消息异动。"; }
             var tl = document.getElementById("newsTimeline");
             if (tl) tl.innerHTML = '<div class="news-empty">快讯未连通，时间线暂无数据，不造假。</div>';
+            var lt = document.getElementById("newsLatest");
+            if (lt) lt.innerHTML = "";
           }
+          renderHealth();
           if (typeof updateNavBadges === "function") updateNavBadges();
         }
         function renderNews() {
@@ -4309,6 +4342,18 @@
           var mainBox = document.getElementById("newsMainList");
           var tlBox = document.getElementById("newsTimeline");
           if (!list.length) return;
+          // 0) 最新快讯流水（始终可见，一眼看出消息面在动；本批新到标红）
+          var ltBox = document.getElementById("newsLatest");
+          if (ltBox) {
+            ltBox.innerHTML = '<div class="news-latest"><div class="news-latest-head">最新快讯 · 最新一条 ' +
+              newsTimeShort(list[0].showtime) + " · 本页更新 " + (news.at ? fmtClock(news.at) : "—") +
+              (newsLastFreshCount === null ? "" : (newsLastFreshCount > 0 ? " · 本次新到 " + newsLastFreshCount + " 条" : " · 本次无新快讯（源端暂无更新）")) +
+              "</div>" + list.slice(0, 5).map(function (it) {
+                return '<div class="news-latest-row"><span class="news-time">' + newsTimeShort(it.showtime) + "</span>" +
+                  (newsFreshIds[it.id] ? '<span class="news-fresh-badge">新到</span>' : "") +
+                  '<span class="news-title">' + hlKws(escHtml(it.title), MAIN_KWS) + "</span></div>";
+              }).join("") + "</div>";
+          }
           // 1) 华为昇腾相关
           var mainItems = list.filter(function (it) { return it.mainHits.length > 0; });
           if (mainBox) {
@@ -4366,6 +4411,7 @@
               var open = newsExpanded[it.id] ? " open" : "";
               return '<div class="news-item' + (it.mainHits.length ? " is-main" : "") + open + '" data-news-id="' + escHtml(it.id) + '">' +
                 '<div class="news-item-top"><span class="news-time">' + newsTimeShort(it.showtime) + '</span>' +
+                (newsFreshIds[it.id] ? '<span class="news-fresh-badge">新到</span>' : "") +
                 '<span class="news-title">' + hlKws(escHtml(it.title), MAIN_KWS) + '</span><span class="chev">▶</span></div>' +
                 '<div class="news-digest">' + (it.digest ? hlKws(escHtml(it.digest), MAIN_KWS) : "（无摘要）") +
                 (it.url ? ' <a class="news-link" href="' + escHtml(it.url) + '" target="_blank" rel="noopener">原文 →</a>' : "") + "</div></div>";
@@ -4374,9 +4420,11 @@
             var nfb = document.getElementById("newsFoldBtn");
             if (nfb) { var ns = nfb.querySelector("span"); if (ns) ns.textContent = newsTlOpen ? "收起全部快讯" : "展开全部快讯（" + list.length + " 条）"; }
           }
-          setNewsStatus("快讯：已连通东方财富财经快讯 · 本批 " + list.length + " 条 · 昇腾相关 " + mainItems.length + " 条" +
+          setNewsStatus("快讯：已连通东方财富财经快讯" + (newsSrcName ? "（" + newsSrcName + "）" : "") + " · 本批 " + list.length + " 条 · 昇腾相关 " + mainItems.length + " 条" +
             (newsHot.length ? " · 消息异动：" + newsHot.map(function (s) { return s.name; }).join("、") : "") +
-            " · 更新 " + (news.at ? fmtClock(news.at) : "—") + " · 约 60 秒刷新", false);
+            " · 最新一条 " + newsTimeShort(list[0].showtime) +
+            " · 更新 " + (news.at ? fmtClock(news.at) : "—") + " · 约 30 秒刷新", false);
+          renderHealth();
           // 联动信号页：雷达异动 / 新昇腾消息
           if (newsHot.length) {
             fireSignal("news-radar", "face", "新主线消息异动 · " + newsHot[0].name,
@@ -4386,55 +4434,93 @@
           }
           if (typeof updateNavBadges === "function") updateNavBadges();
         }
+        function parseNewsItems(raw, isFast) {
+          var parsed = (raw || []).map(function (d) {
+            var title = d.title || d.simtitle || "";
+            var digest = isFast ? (d.summary || "") : (d.digest || d.simdigest || "");
+            var st = isFast ? (d.showTime || "") : (d.showtime || d.ordertime || "");
+            var ms = null;
+            var mm = String(st).match(/(\d{4})-(\d{2})-(\d{2})[ ](\d{2}):(\d{2}):(\d{2})/);
+            if (mm) { var dt2 = new Date(+mm[1], +mm[2] - 1, +mm[3], +mm[4], +mm[5], +mm[6]); if (!isNaN(dt2.getTime())) ms = dt2.getTime(); }
+            var id = String(isFast ? (d.code || title) : (d.newsid || d.id || title));
+            var url = isFast
+              ? (/^\d+$/.test(id) ? "https://finance.eastmoney.com/a/" + id + ".html" : "")
+              : (d.url_w || d.url_unique || "");
+            return {
+              id: id, title: title, digest: digest,
+              showtime: st, ms: ms, url: url,
+              mainHits: hitKws(title + " " + digest, MAIN_KWS)
+            };
+          }).filter(function (it) { return it.title; });
+          parsed.sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); });
+          return parsed;
+        }
+        function applyNews(parsed, srcName) {
+          // 新到判定（首批只建基线；后续新到的标「新到」，昇腾相关另发信号）
+          var freshAll = parsed.filter(function (it) { return !newsKnownIds[it.id]; });
+          var freshMain = freshAll.filter(function (it) { return it.mainHits.length; });
+          newsFreshIds = {};
+          if (newsSeenInit) freshAll.forEach(function (it) { newsFreshIds[it.id] = true; });
+          newsLastFreshCount = newsSeenInit ? freshAll.length : null;
+          parsed.forEach(function (it) { newsKnownIds[it.id] = true; });
+          news.state = "ok"; news.list = parsed; news.at = new Date(); newsSrcName = srcName;
+          renderNews();
+          if (newsSeenInit && freshMain.length) {
+            fireSignal("news-main", "face", "昇腾新消息 · " + freshMain[0].mainHits.join("/"),
+              "新快讯：<b>" + escHtml(freshMain[0].title) + "</b>（" + newsTimeShort(freshMain[0].showtime) + "）。消息只作催化提示，需盘面梯队确认。", true);
+          }
+          newsSeenInit = true;
+        }
         function fetchNews() {
           if (newsInFlight) return;
           newsInFlight = true;
           var settled = false;
-          var script = document.createElement("script");
-          try { window.ajaxResult = undefined; } catch (e) {}
-          var killer = setTimeout(function () {
+          function succeed(parsed, srcName) {
             if (settled) return;
-            settled = true; cleanup(); newsInFlight = false; newsFail();
-          }, 8000);
-          function cleanup() { clearTimeout(killer); if (script.parentNode) script.parentNode.removeChild(script); }
-          script.onload = function () {
+            settled = true; newsInFlight = false;
+            if (!parsed || !parsed.length) { newsFail(); return; }
+            applyNews(parsed, srcName);
+          }
+          function failAll() {
             if (settled) return;
-            settled = true; cleanup(); newsInFlight = false;
-            var resp = null;
-            try { resp = window.ajaxResult; } catch (e) {}
-            var raw = (resp && resp.LivesList) || null;
-            if (!raw || !raw.length) { newsFail(); return; }
-            var parsed = raw.map(function (d) {
-              var title = d.title || d.simtitle || "";
-              var digest = d.digest || d.simdigest || "";
-              var st = d.showtime || d.ordertime || "";
-              var ms = null;
-              var mm = String(st).match(/(\d{4})-(\d{2})-(\d{2})[ ](\d{2}):(\d{2}):(\d{2})/);
-              if (mm) { var dt2 = new Date(+mm[1], +mm[2] - 1, +mm[3], +mm[4], +mm[5], +mm[6]); if (!isNaN(dt2.getTime())) ms = dt2.getTime(); }
-              return {
-                id: String(d.newsid || d.id || title), title: title, digest: digest,
-                showtime: st, ms: ms, url: d.url_w || d.url_unique || "",
-                mainHits: hitKws(title + " " + digest, MAIN_KWS)
-              };
-            }).filter(function (it) { return it.title; });
-            if (!parsed.length) { newsFail(); return; }
-            // 新昇腾消息提示（首批建基线后，后续新到的才报）
-            var freshMain = parsed.filter(function (it) { return it.mainHits.length && !newsKnownIds[it.id]; });
-            parsed.forEach(function (it) { newsKnownIds[it.id] = true; });
-            news.state = "ok"; news.list = parsed; news.at = new Date();
-            renderNews();
-            if (newsSeenInit && freshMain.length) {
-              fireSignal("news-main", "face", "昇腾新消息 · " + freshMain[0].mainHits.join("/"),
-                "新快讯：<b>" + escHtml(freshMain[0].title) + "</b>（" + newsTimeShort(freshMain[0].showtime) + "）。消息只作催化提示，需盘面梯队确认。", true);
-            }
-            newsSeenInit = true;
-          };
-          script.onerror = function () {
+            settled = true; newsInFlight = false; newsFail();
+          }
+          // 备用路：旧脚本源 newsapi（ajaxResult 全局变量）
+          function scriptFallback() {
             if (settled) return;
-            settled = true; cleanup(); newsInFlight = false; newsFail();
-          };
-          script.src = "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html?_=" + Date.now();
-          document.head.appendChild(script);
+            var script = document.createElement("script");
+            try { window.ajaxResult = undefined; } catch (e) {}
+            var killer = setTimeout(function () { cleanup(); failAll(); }, 8000);
+            function cleanup() { clearTimeout(killer); if (script.parentNode) script.parentNode.removeChild(script); }
+            script.onload = function () {
+              cleanup();
+              var resp = null;
+              try { resp = window.ajaxResult; } catch (e) {}
+              succeed(parseNewsItems(resp && resp.LivesList, false), "备用源");
+            };
+            script.onerror = function () { cleanup(); failAll(); };
+            script.src = "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html?_=" + Date.now();
+            document.head.appendChild(script);
+          }
+          // 主路：fetch 直连 JSON 接口（np-listapi，允许跨域，不依赖脚本执行）
+          if (window.fetch) {
+            var ctrl = null, abortTimer = null;
+            try {
+              if (window.AbortController) { ctrl = new AbortController(); abortTimer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000); }
+            } catch (e) { ctrl = null; }
+            fetch("https://np-listapi.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=50&req_trace=" + Date.now(),
+              { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+              .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+              .then(function (resp) {
+                if (abortTimer) clearTimeout(abortTimer);
+                var parsed = parseNewsItems(resp && resp.data && resp.data.fastNewsList, true);
+                if (!parsed.length) { scriptFallback(); return; }
+                succeed(parsed, "主接口");
+              })
+              .catch(function () { if (abortTimer) clearTimeout(abortTimer); scriptFallback(); });
+          } else {
+            scriptFallback();
+          }
         }
         // 时间线点击展开/收起摘要（事件委托）
         (function () {
@@ -5190,7 +5276,11 @@
         }
         function switchPage(name) {
           currentPage = name;
-          if (name === "news" && typeof ann !== "undefined") ann.unseenNew = false;
+          if (name === "news") {
+            if (typeof ann !== "undefined") ann.unseenNew = false;
+            if (!news.at || Date.now() - news.at.getTime() > 15000) fetchNews();
+            if (!ann.at || Date.now() - ann.at.getTime() > 60000) fetchAnnouncements();
+          }
           document.querySelectorAll(".page").forEach(function (p) {
             p.classList.toggle("active", p.getAttribute("data-page-panel") === name);
           });
@@ -5314,8 +5404,8 @@
           else if (!paused) {
             quoteRetryAt = 0; // 回到前台立即重试，不等失败退避走完
             startTimer(); fetchQuotes();
-            if (!news.at || Date.now() - news.at.getTime() > 55000) fetchNews();
-            if (!ann.at || Date.now() - ann.at.getTime() > 300000) fetchAnnouncements();
+            if (!news.at || Date.now() - news.at.getTime() > 25000) fetchNews();
+            if (!ann.at || Date.now() - ann.at.getTime() > 110000) fetchAnnouncements();
           }
         });
 
@@ -5340,8 +5430,8 @@
         fetchNews();
         fetchAnnouncements();
         renderHealth();
-        setInterval(function () { if (!document.hidden) fetchNews(); }, 60000);
-        setInterval(function () { if (!document.hidden) fetchAnnouncements(); }, 300000);
+        setInterval(function () { if (!document.hidden) fetchNews(); }, 30000);
+        setInterval(function () { if (!document.hidden) fetchAnnouncements(); }, 120000);
         // 慢接口独立 15 秒轮询：与 1.5 秒快行情并行、互不阻塞，各自带失败指数退避
         setInterval(function () {
           if (document.hidden) return;
