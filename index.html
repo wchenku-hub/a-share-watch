@@ -812,7 +812,7 @@
         .tm-hold .tm-close { flex-basis: auto; }
       }
 
-      /* ---------- 环境量能条 + 抱团定性（板块风云思路量化） ---------- */
+      /* ---------- 环境量能条 + 抱团定性（抱团思路量化） ---------- */
       .envbar { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 11px 14px; }
       .env-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
       .env-title { font-size: 14px; font-weight: 800; }
@@ -953,6 +953,23 @@
         .dip-row .pr { font-size: 12.5px; }
         .dip-row .dist { font-size: 11.5px; }
         .dip-row .bk { font-size: 11px; }
+      }
+
+      /* ---------- 抱团思路（决策页显眼板块） ---------- */
+      .baotuan { border: 1px solid rgba(245,166,35,.55); background: linear-gradient(180deg, rgba(245,166,35,.10), var(--panel) 58%); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+      .baotuan-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+      .baotuan-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: .02em; color: #ffd88a; }
+      .baotuan-row { display: grid; grid-template-columns: 52px 1fr; gap: 9px; padding: 6px 0; border-top: 1px dashed var(--line); min-width: 0; }
+      .baotuan-k { font-size: 12px; font-weight: 800; color: var(--amber); padding-top: 2px; white-space: nowrap; }
+      .baotuan-row p { margin: 0; font-size: 13.5px; line-height: 1.6; min-width: 0; overflow-wrap: anywhere; }
+      .baotuan-row b { font-weight: 800; color: #fff; }
+      .baotuan-boundary { margin-top: 8px; border-radius: 9px; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+      .baotuan-boundary b { color: var(--accent); font-weight: 800; margin-right: 7px; white-space: nowrap; }
+      @media (max-width: 420px) {
+        .baotuan { padding: 11px 12px; border-radius: 12px; }
+        .baotuan-head h2 { font-size: 16px; }
+        .baotuan-row { grid-template-columns: 48px 1fr; gap: 7px; }
+        .baotuan-row p { font-size: 13px; }
       }
 
       /* ---------- 中位观察 ---------- */
@@ -1104,6 +1121,61 @@
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
       }
+
+      /* ---------- 视口宽度约束：防手机横向溢出、文字完整显示不裁切 ---------- */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { max-width: 100%; overflow-x: clip; }
+      body { width: 100%; }
+      .statusbar, .bottom-nav { width: 100%; max-width: 100%; }
+      .wrap { width: 100%; max-width: min(1180px, 100%); grid-template-columns: minmax(0, 1fr); }
+      footer { width: 100%; max-width: min(1180px, 100%); }
+      .page.active { grid-template-columns: minmax(0, 1fr); }
+      .wrap > *, .page > *, .cols > *, .stack > * { min-width: 0; max-width: 100%; }
+      .panel, .envbar, .auctionbar, .conclusion, .baotuan, .dipwrap, .dip-card, .dip-list, .fold-btn, .chart-sheet { min-width: 0; max-width: 100%; }
+      img, canvas, svg, video, table { max-width: 100%; }
+      .sb-row > div { min-width: 0; }
+      .sb-chip, .hchip, .freshness { max-width: 100%; overflow-wrap: anywhere; }
+      .fold-btn > span { min-width: 0; overflow-wrap: anywhere; }
+      .dip-row > *, .whead > *, .wline > *, .mover-head > *, .mover-row > *,
+      .emo-dates > *, .emo-row > *, .tm-row > *, .baotuan-row > *,
+      .indices > *, .marketbar > *, .indstrip > *, .hist-summary > *,
+      .radar-grid > *, .attr-grid > *, .dip-grid > *, .bottom-nav-inner > * { min-width: 0; }
+      .dip-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .85fr); }
+      .dip-row .dist { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+      .whead, .wline { grid-template-columns: minmax(0, 1.35fr) minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr); }
+      .mover-head, .mover-row { grid-template-columns: 26px minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, .9fr); }
+      .emo-dates { grid-template-columns: 64px repeat(6, minmax(0, 1fr)); }
+      .emo-seq { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .emo-row { grid-template-columns: 64px minmax(0, 1fr); }
+      .tm-row { grid-template-columns: 34px minmax(0, 1fr); }
+      .baotuan-row { grid-template-columns: 52px minmax(0, 1fr); }
+      .indices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hist-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bottom-nav-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .nav-btn { min-width: 0; }
+      .conclusion, .env-line, .env-baotuan, .rules, .ann-title, .news-title,
+      .news-digest, .log-reason, .hist-line, .sig-detail, .auc-group,
+      .attr-verdict, .dip-wait, .dip-sub, .baotuan-boundary { overflow-wrap: anywhere; }
+      @media (max-width: 640px) {
+        .status-text { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+        body[data-page="decision"] .sb-summary { flex-wrap: wrap; overflow: visible; }
+        .sb-chip, .freshness { white-space: normal; overflow: visible; text-overflow: clip; }
+        .fold-btn { flex-wrap: nowrap; align-items: baseline; }
+        .fold-btn > span:first-child { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
+        .fold-btn .fold-hint { flex: 0 1 auto; max-width: 58%; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+        .marketbar, .indstrip, .radar-grid, .attr-grid, .dip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .emo-dates { grid-template-columns: 50px repeat(6, minmax(0, 1fr)); }
+        .emo-row { grid-template-columns: 50px minmax(0, 1fr); }
+        .whead, .wline { grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, .8fr); }
+        .mover-head, .mover-row { grid-template-columns: 20px minmax(0, 1.25fr) minmax(0, .75fr) minmax(0, .75fr) minmax(0, .8fr); }
+        .idx .name, .idx .chg, .idx .amt { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+        .baotuan-row { grid-template-columns: 48px minmax(0, 1fr); }
+      }
+      @media (max-width: 420px) {
+        .dip-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .85fr); }
+        .dip-row .nm, .dip-row .pr, .dip-row .bk { white-space: normal; overflow-wrap: anywhere; }
+        .dip-meta, .dip-status { white-space: normal; overflow-wrap: anywhere; }
+      }
     </style>
   </head>
   <body data-page="decision">
@@ -1136,7 +1208,7 @@
         <small>自动生成 · 随行情 1.5 秒与涨停池同步更新 · 颜色：绿=修复 / 黄=分歧验证 / 红=退潮确认</small>
       </section>
 
-      <!-- 环境量能 + 抱团定性：板块风云思路量化（只作环境提示，不改推荐触发） -->
+      <!-- 环境量能 + 抱团定性：抱团思路量化（只作环境提示，不改推荐触发） -->
       <section class="envbar" id="envBar" aria-label="环境量能与抱团定性">
         <div class="env-head"><span class="env-title">环境量能</span><span class="env-badge na" id="envBadge">判定中</span></div>
         <div class="env-line" id="envLine">两市成交额读取中…</div>
@@ -1148,6 +1220,15 @@
         <div id="dipCard"><div class="dip-card off"><div class="dip-top"><span class="dip-label">推荐低吸</span><span class="dip-status off">判定中</span></div><div class="dip-empty">等待首笔行情，判定当前最优低吸候选…</div></div></div>
         <div id="dipList"></div>
         <div class="dip-note">低吸区：旋极 5.90–6.20；其余均价线附近 −0.5%～+1%（无均价按昨收）。区内≠推荐，触发看承接确认。点卡/行看图。</div>
+      </section>
+
+      <!-- 抱团思路：定性与辨识度观察（对齐边界见板块内，不改推荐触发） -->
+      <section class="baotuan" aria-label="抱团思路">
+        <div class="baotuan-head"><h2>抱团思路</h2></div>
+        <div class="baotuan-row"><span class="baotuan-k">定性</span><p>成交量骤降、海外链拖累，国产华为线逆势抱团，但活口多为<b>投机品种</b>而非逻辑品种。</p></div>
+        <div class="baotuan-row"><span class="baotuan-k">辨识度</span><p>核心辨识度聚焦<b>常山北明、华胜天成</b>。</p></div>
+        <div class="baotuan-row"><span class="baotuan-k">策略</span><p>继续做T华为线核心、<b>暂不新开仓</b>；荣联科技低吸做T，云鼎科技不冲板则走人，华胜天成找水下低吸。</p></div>
+        <div class="baotuan-boundary"><b>我们的对齐边界</b>借其抱团定性与辨识度观察，不照搬做T下单节奏，推荐仍按承接与盘口确认。</div>
       </section>
 
       <button class="fold-btn dip-fold-btn" type="button" data-fold-target="valuePanel" data-fold-name="推荐池详情"><span>推荐池详情 · 买入信号 / 锁定记录 / 评分</span><span class="fold-hint" id="valueFoldHint">承接确认锁定与候选等承接明细 · 默认折叠</span></button>
@@ -1579,7 +1660,7 @@
         var OBSERVE = STOCKS.concat(MIDWATCH); // 竞价观察池：8 只自选 + 3 只中位观察
         var ALL = INDICES.concat(STOCKS).concat(MIDWATCH).concat(QUANTUM);
         var ZHONGJUN = [STOCKS[1], STOCKS[2], STOCKS[5]]; // 容量中军：神州数码、拓维信息、四川长虹
-        // 属性分组（板块风云思路量化）：辨识度/投机抱团 vs 逻辑容量，只作展示对照，不改推荐触发
+        // 属性分组（抱团思路量化）：辨识度/投机抱团 vs 逻辑容量，只作展示对照，不改推荐触发
         function itemBySym(sym) {
           for (var i = 0; i < OBSERVE.length; i++) if (OBSERVE[i].sym === sym) return OBSERVE[i];
           return null;
@@ -2887,7 +2968,7 @@
             else if (dt.state === "fail" || dt.state === "empty") { dtEl.textContent = "无法判定"; if (dtSub) dtSub.textContent = "跌停池" + poolDownTxt(dt.state) + "，不显示旧数" + (dt.backupFail ? " · 备用也未连通" : " · 备用连接中"); }
           }
         }
-        /* ---------- 环境量能：两市成交额 vs 上一交易日（板块风云思路量化） ----------
+        /* ---------- 环境量能：两市成交额 vs 上一交易日（抱团思路量化） ----------
            今日累计取沪+深指数成交额（与盘面条同口径）；上一交易日全天取东方财富指数日K成交额
            （上证 1.000001 + 深证 0.399001，f57）。盘中按日内量能分布折算全天预估再对比，
            收盘后/非交易日按全天直比；任一数据不可用明确标无法判定，不拿旧数冒充。
