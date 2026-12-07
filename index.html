@@ -764,6 +764,27 @@
       .reco-cand .reco-miss { color: var(--amber); font-size: 12px; }
       .reco-cand .reco-done { color: var(--ink-3); font-size: 12px; font-weight: 700; }
 
+      /* ---------- 竞价小结条 ---------- */
+      .auctionbar { border: 1px solid rgba(232,177,58,.45); background: linear-gradient(180deg, rgba(232,177,58,.08), var(--panel)); border-radius: 12px; padding: 11px 14px; }
+      .auc-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+      .auc-title { font-size: 14px; font-weight: 800; }
+      .auc-date { font-size: 11.5px; color: var(--ink-3); font-family: var(--mono); }
+      .auc-group { font-size: 13px; margin-top: 5px; line-height: 1.65; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .auc-group b { color: var(--ink); font-weight: 800; margin-right: 7px; }
+      .auc-group b.auc-grab { color: var(--up); }
+      .auc-group b.auc-weak { color: var(--down); }
+      .auc-empty { font-size: 13px; color: var(--ink-2); margin-top: 5px; line-height: 1.6; }
+      .auc-note { font-size: 11px; color: var(--ink-3); margin-top: 7px; line-height: 1.55; }
+
+      /* ---------- 中位观察 ---------- */
+      .midwatch { border-color: #34465e; }
+      .mid-logic { font-size: 11px; color: var(--accent); line-height: 1.45; margin-top: 1px; }
+      .sup-line { margin-top: 7px; font-size: 12px; line-height: 1.55; border-radius: 7px; padding: 5px 9px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .sup-line.ok { border-color: rgba(255,77,87,.5); background: var(--up-dim); color: var(--ink); }
+      .sup-line.ok b { color: var(--up); }
+      .sup-line.part { border-color: rgba(245,166,35,.5); color: #ffd88a; }
+      .sup-line.none { color: var(--ink-3); }
+
       /* ---------- 量子观察 ---------- */
       .quantum { border-color: #3d2f4a; }
 
@@ -854,6 +875,13 @@
       <section class="conclusion verify" id="conclusionBar" aria-label="一句话结论">
         <span id="conclusionText">昇腾：判定中｜等待行情与涨停池数据…</span>
         <small>自动生成 · 随行情 1.5 秒与涨停池同步更新 · 颜色：绿=修复 / 黄=分歧验证 / 红=退潮确认</small>
+      </section>
+
+      <!-- 竞价小结：主动抢 / 无溢价（09:25 定格，当日保留） -->
+      <section class="auctionbar" id="auctionBar" aria-label="竞价小结">
+        <div class="auc-head"><span class="auc-title">竞价小结 · 主动抢识别</span><span class="auc-date" id="auctionDate">等待竞价</span></div>
+        <div id="auctionBody"><div class="auc-empty">等待竞价 · 今日 09:15–09:25 页面打开时自动记录竞价快照，09:25 定格；暂无竞价记录，不估算冒充。</div></div>
+        <div class="auc-note">免费源量价估算口径：竞价涨幅 = 竞价价相对昨收；竞价量比 ≈ 竞价成交量 ÷（昨日全天成交量 ÷ 240）。「竞价主动抢」= 涨幅居观察池（8 自选 + 3 中位）前三、量比 ≥1.5、且 09:20 后竞价价继续上抬 ≥0.3 个百分点；「无溢价」= 竞价涨幅 ≤0 或量比 &lt;0.8；「竞价弱」= 低开 ≥1.5% 且量比 &lt;1。页面 09:25 后才打开的按开盘价与首笔量推断并标注「推断」（无上抬数据）；记录存本机 30 天，非交易时段显示最近一次并注明日期。</div>
       </section>
 
       <!-- 推荐池：承接确认锁定 -->
@@ -1025,6 +1053,15 @@
 
         </div>
       </div>
+      <!-- 中位观察（只观察，不进性价比评分、不发布推荐） -->
+      <section class="panel midwatch" aria-label="中位观察">
+        <h2>中位观察 <span class="tag">只观察</span> <span class="note">只观察 · 不进性价比评分 · 不发布推荐 · 不纳入买入信号与推荐池统计 · 价格每 1.5 秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
+        <div class="whead" aria-hidden="true">
+          <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
+        </div>
+        <div id="midList"></div>
+        <div class="rules"><b>口径</b> — 深圳华强（华为计算部件含昇腾 / 鲲鹏总经销商）、云鼎科技（与华为 AI 算力中心合作，首批采用昇腾 950DT）、中国长城（昇腾概念 · 计算产业）为中位承接观察标的，补自选池的中位盲点。每行承接状态复用推荐池同一套量价判定（回踩承接 / 低点抬高 / 量价承接 ≥2 项，或弱转强、回封强确认 = 承接确认），仅作展示：本组不进性价比评分、不触发买入信号、不发布推荐、不进推荐池结算统计。竞价标签与决策页竞价小结同源（09:25 定格记录）。</div>
+      </section>
       <!-- 量子观察（只观察，不进性价比评分） -->
       <section class="panel quantum" aria-label="量子观察">
         <h2>量子观察 <span class="tag">新主线候选</span> <span class="note">只观察不进性价比评分 · 价格每 1.5 秒刷新 · 分离看「盘面」页 · 点任意一行看分时 / 日 K 图</span></h2>
@@ -1151,7 +1188,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn），每 1.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn），每 1.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。中位观察组与竞价主动抢识别同源腾讯公开行情：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -1177,7 +1214,13 @@
           { sym: "sz000555", name: "神州信息", code: "000555" },
           { sym: "sh688027", name: "国盾量子", code: "688027" }
         ];
-        var ALL = INDICES.concat(STOCKS).concat(QUANTUM);
+        var MIDWATCH = [
+          { sym: "sz000062", name: "深圳华强", code: "000062", logic: "华为计算部件含昇腾/鲲鹏总经销商" },
+          { sym: "sz000409", name: "云鼎科技", code: "000409", logic: "与华为 AI 算力中心合作 · 首批采用昇腾 950DT" },
+          { sym: "sz000066", name: "中国长城", code: "000066", logic: "昇腾概念 · 计算产业" }
+        ];
+        var OBSERVE = STOCKS.concat(MIDWATCH); // 竞价观察池：8 只自选 + 3 只中位观察
+        var ALL = INDICES.concat(STOCKS).concat(MIDWATCH).concat(QUANTUM);
         var ZHONGJUN = [STOCKS[1], STOCKS[2], STOCKS[5]]; // 容量中军：神州数码、拓维信息、四川长虹
         var GAOBIAO = STOCKS[0];  // 高标：常山北明
         var XUANJI = STOCKS[6];   // 旋极信息
@@ -1256,6 +1299,7 @@
         var idxBox = document.getElementById("indices");
         var wlBox = document.getElementById("watchlist");
         var qBox = document.getElementById("quantumList");
+        var midBox = document.getElementById("midList");
 
         /* ---------- skeleton ---------- */
         function buildSkeleton() {
@@ -1284,6 +1328,17 @@
                 '<div class="num pc flat">—</div>' +
                 '<div class="num am">—<small>成交额</small></div></div>' +
                 '<div class="tags"></div><div class="levels"></div></div>';
+            }).join("");
+          }
+          if (midBox) {
+            midBox.innerHTML = MIDWATCH.map(function (it) {
+              return '<div class="wrow" id="mrow-' + it.sym + '">' +
+                '<div class="wline">' +
+                '<div><div class="nm">' + it.name + '</div><div class="cd">' + it.code + '</div><div class="mid-logic">' + it.logic + '</div></div>' +
+                '<div class="num pr flat">—</div>' +
+                '<div class="num pc flat">—</div>' +
+                '<div class="num am">—<small>成交额</small></div></div>' +
+                '<div class="tags"></div><div class="sup-line none">承接状态：等待行情</div></div>';
             }).join("");
           }
         }
@@ -1385,6 +1440,204 @@
           var yVol = (last.d === beijingToday() && ser.length >= 2) ? ser[ser.length - 2].v : last.v;
           if (!yVol || yVol <= 0) return null;
           return aVol / (yVol / 240);
+        }
+        /* ---------- 竞价主动抢识别：09:15–09:25 记录快照 → 09:25 定格存 localStorage（30 天） ---------- */
+        var AUC_KEY = "agu_auction_v1";
+        var aucSnaps = {};      // sym -> [{t, mins, pct, vol}] 本页竞价时段快照（内存）
+        var aucSnapLastQt = {}; // sym -> 最后一条快照的行情时间戳 ms（去重）
+        var aucCacheKey = "__none__", aucCacheRec = null, aucCacheCls = null;
+        function loadAucStore() {
+          try {
+            var raw = window.localStorage.getItem(AUC_KEY);
+            var o = raw ? JSON.parse(raw) : {};
+            return (o && typeof o === "object") ? o : {};
+          } catch (e) { return {}; }
+        }
+        function saveAucStore(store) {
+          try {
+            var keys = Object.keys(store).sort();
+            while (keys.length > 30) { delete store[keys.shift()]; }
+            window.localStorage.setItem(AUC_KEY, JSON.stringify(store));
+          } catch (e) {}
+        }
+        function aucYestVol(sym) {
+          var ser = klineData[sym];
+          if (!ser || !ser.length) return null;
+          var last = ser[ser.length - 1];
+          var yv = (last.d === beijingToday() && ser.length >= 2) ? ser[ser.length - 2].v : last.v;
+          return (isFinite(yv) && yv > 0) ? yv : null;
+        }
+        function aucRatioOf(sym, vol) {
+          var yv = aucYestVol(sym);
+          if (!yv || !isFinite(vol) || vol <= 0) return null;
+          return vol / (yv / 240);
+        }
+        function recordAuctionSnap(it, f, qt) {
+          if (OBSERVE.indexOf(it) === -1 || !qt) return;
+          if (quoteDay(qt) !== beijingToday()) return;
+          var mins = qt.getHours() * 60 + qt.getMinutes();
+          if (mins < 555 || mins > 565) return; // 仅 09:15–09:25 竞价窗
+          var prevClose = parseFloat(f[4]);
+          var price = parseFloat(f[3]);
+          var vol = parseFloat(f[6]);
+          if (!isFinite(prevClose) || prevClose <= 0 || !isFinite(price) || price <= 0) return;
+          var tms = qt.getTime();
+          if (aucSnapLastQt[it.sym] === tms) return;
+          aucSnapLastQt[it.sym] = tms;
+          var arr = aucSnaps[it.sym] || (aucSnaps[it.sym] = []);
+          arr.push({ t: tms, mins: mins, pct: (price / prevClose - 1) * 100, vol: isFinite(vol) ? vol : null });
+        }
+        function aucItemsFromSnaps() {
+          var items = {};
+          OBSERVE.forEach(function (it) {
+            var arr = aucSnaps[it.sym];
+            if (!arr || !arr.length) return;
+            var last = arr[arr.length - 1];
+            var base = null;
+            for (var i = 0; i < arr.length; i++) { if (arr[i].mins <= 560) base = arr[i]; }
+            if (!base) base = arr[0];
+            items[it.sym] = { name: it.name, pct: last.pct, vol: last.vol, rise: last.pct - base.pct };
+          });
+          return items;
+        }
+        // 标签判定（免费源量价估算）：grab=主动抢 / noprem=无溢价 / weak=竞价弱 / ""=不打标签
+        function classifyAuction(rec) {
+          var syms = Object.keys(rec.items);
+          var sorted = syms.slice().sort(function (a, b) { return rec.items[b].pct - rec.items[a].pct; });
+          var rank = {};
+          sorted.forEach(function (s, i) { rank[s] = i + 1; });
+          var out = {};
+          syms.forEach(function (sym) {
+            var e = rec.items[sym];
+            var ratio = aucRatioOf(sym, e.vol);
+            var label = "";
+            var weakVol = (ratio === null || ratio < 1.0);
+            if (e.pct <= -1.5 && weakVol) label = "weak";
+            else if (rank[sym] <= 3 && e.pct > 0.5 && ratio !== null && ratio >= 1.5 &&
+                     (rec.inferred || (typeof e.rise === "number" && e.rise >= 0.3))) label = "grab";
+            else if (e.pct <= 0 || (ratio !== null && ratio < 0.8)) label = "noprem";
+            out[sym] = { label: label, ratio: ratio, rank: rank[sym] };
+          });
+          return out;
+        }
+        function latestAucRecord() {
+          var store = loadAucStore();
+          var keys = Object.keys(store).sort();
+          if (!keys.length) return null;
+          var today = beijingToday();
+          if (store[today]) return store[today];
+          return store[keys[keys.length - 1]];
+        }
+        function aucCached() {
+          var raw = null;
+          try { raw = window.localStorage.getItem(AUC_KEY); } catch (e) {}
+          var key = String(raw) + "|" + Object.keys(klineData).length;
+          if (key === aucCacheKey && aucCacheRec) return { rec: aucCacheRec, cls: aucCacheCls };
+          var rec = latestAucRecord();
+          aucCacheKey = key;
+          aucCacheRec = rec;
+          aucCacheCls = rec ? classifyAuction(rec) : null;
+          return { rec: rec, cls: aucCacheCls };
+        }
+        function updateAuctionLifecycle() {
+          var today = beijingToday();
+          var now = shanghaiNow();
+          if (now.day === 0 || now.day === 6) return;
+          if (now.mins < 565) return; // 09:25 前只记录快照，不定格
+          var store = loadAucStore();
+          if (store[today]) return;
+          var items = aucItemsFromSnaps();
+          if (Object.keys(items).length) {
+            store[today] = { date: today, inferred: false, items: items };
+            saveAucStore(store);
+            return;
+          }
+          // 09:25 后才打开页面：只能用开盘价与首笔量（auctionVol）推断，标注「推断」，只建一次
+          var inf = {};
+          OBSERVE.forEach(function (it) {
+            var q = quotes[it.sym];
+            if (!q || !q.qt || quoteDay(q.qt) !== today) return;
+            if (!isFinite(q.open) || q.open <= 0 || !isFinite(q.prevClose) || q.prevClose <= 0) return;
+            inf[it.sym] = { name: it.name, pct: (q.open / q.prevClose - 1) * 100, vol: auctionVol[it.sym] || null, rise: null };
+          });
+          if (Object.keys(inf).length >= 4) {
+            store[today] = { date: today, inferred: true, items: inf };
+            saveAucStore(store);
+          }
+        }
+        function aucTagHtml(it) {
+          if (OBSERVE.indexOf(it) === -1) return "";
+          var c0 = aucCached();
+          var rec = c0.rec;
+          if (!rec || rec.date !== beijingToday() || !c0.cls) return "";
+          var e = rec.items[it.sym];
+          var c = c0.cls[it.sym];
+          if (!e || !c || !c.label) return "";
+          var ratioTxt = (c.ratio !== null && isFinite(c.ratio)) ? " · 量比≈" + c.ratio.toFixed(1) : "";
+          var inf = rec.inferred ? "·推断" : "";
+          if (c.label === "grab") return '<span class="tag2 t-up2">竞价主动抢 ' + fmtSigned(e.pct) + ratioTxt + inf + "</span>";
+          if (c.label === "weak") return '<span class="tag2 t-dn2">竞价弱 ' + fmtSigned(e.pct) + ratioTxt + inf + "</span>";
+          return '<span class="tag2 t-watch">无溢价 ' + fmtSigned(e.pct) + ratioTxt + inf + "</span>";
+        }
+        function renderAuctionBar() {
+          var body = document.getElementById("auctionBody");
+          var dateEl = document.getElementById("auctionDate");
+          if (!body) return;
+          var now = shanghaiNow();
+          var today = beijingToday();
+          var cached = aucCached();
+          var rec = cached.rec;
+          var live = null;
+          if ((!rec || rec.date !== today) && now.mins >= 555 && now.mins < 565 && now.day !== 0 && now.day !== 6) {
+            var items = aucItemsFromSnaps();
+            if (Object.keys(items).length) live = { date: today, inferred: false, live: true, items: items };
+          }
+          var use = live || rec;
+          if (!use) {
+            if (dateEl) dateEl.textContent = today + " · 等待竞价";
+            body.innerHTML = '<div class="auc-empty">等待竞价 · 今日 09:15–09:25 页面打开时自动记录竞价快照，09:25 定格；暂无竞价记录，不估算冒充。</div>';
+            return;
+          }
+          var clsMap = live ? classifyAuction(live) : (cached.cls || {});
+          var grab = [], noprem = [], weak = [];
+          Object.keys(use.items).forEach(function (sym) {
+            var e = use.items[sym];
+            var c = clsMap[sym];
+            if (!c) return;
+            var txt = e.name + " " + fmtSigned(e.pct) + ((c.ratio !== null && isFinite(c.ratio)) ? " · 量比≈" + c.ratio.toFixed(1) : " · 量比待日K");
+            if (c.label === "grab") grab.push(txt);
+            else if (c.label === "noprem") noprem.push(txt);
+            else if (c.label === "weak") weak.push(txt);
+          });
+          if (dateEl) {
+            dateEl.textContent = use.date + (use.live ? " · 竞价进行中（实时估算，09:25 定格）"
+              : use.inferred ? " · 推断（页面 09:25 后打开，按开盘价与首笔量）"
+              : use.date === today ? " · 09:25 已定格" : " · 最近一次竞价记录（非今日）");
+          }
+          var html = "";
+          html += '<div class="auc-group"><b class="auc-grab">竞价主动抢</b>' + (grab.length ? grab.map(function (x) { return escHtml(x); }).join(" ｜ ") : "无") + "</div>";
+          html += '<div class="auc-group"><b>无溢价</b>' + (noprem.length ? noprem.map(function (x) { return escHtml(x); }).join(" ｜ ") : "无") + "</div>";
+          if (weak.length) html += '<div class="auc-group"><b class="auc-weak">竞价弱</b>' + weak.map(function (x) { return escHtml(x); }).join(" ｜ ") + "</div>";
+          if (!grab.length && !noprem.length && !weak.length) html += '<div class="auc-group">已记录竞价，但无个股达到主动抢 / 无溢价 / 竞价弱判定门槛。</div>';
+          body.innerHTML = html;
+        }
+        /* ---------- 中位观察承接状态：复用推荐池承接判定口径，仅展示、不发布推荐 ---------- */
+        function supportLineHtml(it) {
+          var q = quotes[it.sym];
+          if (!q || !isFinite(q.price)) return '<div class="sup-line none">承接状态：等待行情</div>';
+          var openPct = (isFinite(q.open) && q.open > 0 && isFinite(q.prevClose) && q.prevClose > 0) ? (q.open / q.prevClose - 1) * 100 : NaN;
+          var vsOpen = (isFinite(q.open) && q.open > 0) ? (q.price / q.open - 1) * 100 : NaN;
+          var wts = isFinite(openPct) && openPct < 0 &&
+            ((q.pct > 0 && vsOpen > 2) || (isFinite(q.low) && q.low < q.open && q.price >= q.prevClose));
+          var rate = (it.code.indexOf("300") === 0 || it.code.indexOf("301") === 0 || it.code.indexOf("688") === 0) ? 0.20 : 0.10;
+          var limitPrice = (isFinite(q.prevClose) && q.prevClose > 0) ? Math.round(q.prevClose * (1 + rate) * 100) / 100 : NaN;
+          var distLimit = (isFinite(limitPrice) && q.price > 0) ? (limitPrice / q.price - 1) * 100 : NaN;
+          var sup = evalSupport(it, { q: q, weakToStrong: wts, distLimit: distLimit });
+          var labels = sup.items.map(function (x) { return x.label; }).join("、");
+          if (sup.strong) return '<div class="sup-line ok">承接状态：<b>承接确认（强）</b> · ' + escHtml(labels) + " · 只观察不推荐</div>";
+          if (sup.count >= 2) return '<div class="sup-line ok">承接状态：<b>承接确认</b> · ' + escHtml(labels) + " · 只观察不推荐</div>";
+          if (sup.count === 1) return '<div class="sup-line part">承接状态：承接观察 · 已有 1 项（' + escHtml(labels) + "），未达确认（需 ≥2 项或强确认）</div>";
+          return '<div class="sup-line none">承接状态：暂无承接证据（回踩不破 / 低点抬高 / 量价承接均未出现）</div>';
         }
         // 个股三标签：竞价强弱 / 开盘10分钟强弱 / 弱转强·强转弱；数据缺失返回空串，不打标签
         function buildTags(it, f, price, pct, qt) {
@@ -2270,6 +2523,7 @@
             high: parseFloat(f[33]), low: parseFloat(f[34]),
             amtWan: amtWan, vol: volHands, vwap: vwap, qt: qt
           };
+          recordAuctionSnap(it, f, qt);
           if (INDICES.indexOf(it) === -1 && isFinite(price)) {
             var hist = priceHist[it.sym] || (priceHist[it.sym] = []);
             var nowMs = Date.now();
@@ -2277,7 +2531,7 @@
             while (hist.length > 2 && nowMs - hist[0].t > 6 * 60000) hist.shift();
           }
           // 竞价量比原料：9:25–9:31 首笔成交量视为集合竞价量（只抓自选，抓不到就不显示）
-          if (STOCKS.indexOf(it) !== -1 && qt && !auctionVol[it.sym]) {
+          if (OBSERVE.indexOf(it) !== -1 && qt && !auctionVol[it.sym]) {
             var volHands = parseFloat(f[6]);
             var qMins = qt.getHours() * 60 + qt.getMinutes();
             if (quoteDay(qt) === beijingToday() && qMins >= 565 && qMins <= 571 && isFinite(volHands) && volHands > 0) {
@@ -2296,16 +2550,17 @@
               '<div class="amt">成交额 ' + fmtAmt(amtWan) + '</div>';
           } else {
             var isQ = QUANTUM.indexOf(it) !== -1;
-            var row = document.getElementById((isQ ? "qrow-" : "row-") + it.sym);
+            var isMid = MIDWATCH.indexOf(it) !== -1;
+            var row = document.getElementById((isQ ? "qrow-" : isMid ? "mrow-" : "row-") + it.sym);
             if (!row) return;
             row.innerHTML =
               '<div class="wline">' +
-              '<div><div class="nm">' + it.name + '</div><div class="cd">' + it.code + '</div></div>' +
+              '<div><div class="nm">' + it.name + '</div><div class="cd">' + it.code + '</div>' + (isMid ? '<div class="mid-logic">' + it.logic + '</div>' : '') + '</div>' +
               '<div class="num pr ' + cls(pct) + '">' + fmtPrice(price) + '</div>' +
               '<div class="num pc ' + cls(pct) + '">' + fmtPct(pct) + '</div>' +
               '<div class="num am">' + fmtAmt(amtWan) + '<small>成交额</small></div></div>' +
-              '<div class="tags">' + buildTags(it, f, price, pct, qt) + '</div>' +
-              '<div class="levels">' + buildLevels(it, quotes[it.sym]) + '</div>';
+              '<div class="tags">' + buildTags(it, f, price, pct, qt) + aucTagHtml(it) + '</div>' +
+              (isMid ? supportLineHtml(it) : '<div class="levels">' + buildLevels(it, quotes[it.sym]) + '</div>');
             var old = prevPrice[it.sym];
             if (isFinite(old) && isFinite(price) && old !== price) {
               row.classList.remove("flash-up", "flash-down");
@@ -2539,8 +2794,8 @@
           updateStatusSummary();
         }
         function evaluateSignals() {
-          // 推荐池原料跟踪：量价采样（近 12 分钟）+ 日内低点/低点后高点
-          STOCKS.forEach(function (it) {
+          // 推荐池原料跟踪：量价采样（近 12 分钟）+ 日内低点/低点后高点（含中位观察，供其承接状态展示复用同一口径）
+          STOCKS.concat(MIDWATCH).forEach(function (it) {
             var q = quotes[it.sym];
             if (!q || !isFinite(q.price)) return;
             var nowMs = Date.now();
@@ -2576,6 +2831,8 @@
           finalizeReco();
           renderFreshness();
           renderXjBar();
+          updateAuctionLifecycle();
+          renderAuctionBar();
           updateStatusSummary();
         }
 
@@ -3729,6 +3986,7 @@
         }
         function fetchKlinesAll() {
           STOCKS.forEach(function (it) { fetchKline(it.sym, false); });
+          MIDWATCH.forEach(function (it) { fetchKline(it.sym, false); });
           INDICES.forEach(function (it) { fetchKline(it.sym, true); });
         }
 
@@ -4269,6 +4527,7 @@
         bindChartClicks(idxBox, "idx-");
         bindChartClicks(wlBox, "row-");
         bindChartClicks(qBox, "qrow-");
+        bindChartClicks(midBox, "mrow-");
         var chartCloseBtn = document.getElementById("chartCloseBtn");
         if (chartCloseBtn) chartCloseBtn.addEventListener("click", closeChart);
         var chartOv = document.getElementById("chartOverlay");
@@ -4456,6 +4715,7 @@
         setupRulesFolds();
         buildSkeleton();
         buildFailRows();
+        renderAuctionBar();
         renderLadder();
         renderBranches();
         updateAutoReview();
