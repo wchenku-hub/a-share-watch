@@ -860,6 +860,13 @@
       .sup-line.part { border-color: rgba(245,166,35,.5); color: #ffd88a; }
       .sup-line.none { color: var(--ink-3); }
 
+      /* ---------- 盘口承接标签（五档挂单） ---------- */
+      .t-book-strong { background: var(--up); color: #fff; }
+      .t-book-mid { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,.45); }
+      .t-book-weak { background: var(--down-dim); color: var(--down); }
+      .t-book-na { background: var(--panel-2); color: var(--ink-3); border: 1px dashed var(--line); }
+      .reco-book { font-size: 12px; margin-top: 3px; font-family: var(--mono); font-variant-numeric: tabular-nums; opacity: .92; }
+
       /* ---------- 量子观察 ---------- */
       .quantum { border-color: #3d2f4a; }
 
@@ -972,7 +979,7 @@
           <div id="valueList"><div class="value-empty">评分计算中…等待首笔行情</div></div>
         </div>
         <div class="rules">
-          <b>推荐口径</b> — 09:30 开盘起持续监测个股承接：候选须评分 ≥60、未触发个股失效、非退潮确认；在此基础上出现承接确认才发布推荐——回踩承接 / 低点抬高 / 量价承接三项量价证据中至少两项，或弱转强、回封单项强确认。推荐在确认那一刻锁定时间、价格、评分与承接理由记账，不到点硬推。同股同日只记首次推荐；推荐后跌破承接位且放量、或触发个股失效 / 退潮，记失效时间与原因，但盘后仍按推荐价结算到收盘，不删记录美化胜率。15:00 后补记当日收盘价与推荐后涨跌，次一交易日用腾讯日 K 补次日涨跌，汇总胜率在决策页底部「历史推荐」。页面未打开期间不发布、不补造。承接判定用免费量价数据（均价线由成交额 ÷ 成交量推算），无盘口逐笔数据，不冒充大单承接。<br>
+          <b>推荐口径</b> — 09:30 开盘起持续监测个股承接：候选须评分 ≥60、未触发个股失效、非退潮确认；在此基础上出现承接确认才发布推荐——承接证据综合加权：回踩承接（30）/ 低点抬高（25）/ 量价承接（25）/ 盘口承接（0–30，按买卖五档量比、买一托单、现价附近买盘厚度与近约 1 分钟买盘增厚/撤单连续计分）合计满 50，或弱转强、回封单项强确认。盘口是加权参考不是硬门槛：单独盘口再强不触发推荐，盘口弱也不一票否决，量价证据够了照样确认；挂单可撤可假，推荐理由里带数值自己核。推荐在确认那一刻锁定时间、价格、评分与承接理由记账，不到点硬推。同股同日只记首次推荐；推荐后跌破承接位且放量、或触发个股失效 / 退潮，记失效时间与原因，但盘后仍按推荐价结算到收盘，不删记录美化胜率。15:00 后补记当日收盘价与推荐后涨跌，次一交易日用腾讯日 K 补次日涨跌，汇总胜率在决策页底部「历史推荐」。页面未打开期间不发布、不补造。承接判定用免费量价数据（均价线由成交额 ÷ 成交量推算）加腾讯五档挂单盘口（买一至买五 / 卖一至卖五价量）；东财备用源无五档量，走备用源时盘口明确标「无法判定」、不计分也不扣分。五档是挂单不是逐笔成交，不冒充大单承接。<br>
           <b>评分口径（0–100）</b> — 梯队角色（中军 20 / 高标龙头 16 / 300 弹性 14 / 其他 10）+ 竞价与开盘强弱（20）+ 弱转强（10）+ 距涨停空间（15，空间越大分越高）+ 距失效位距离（15，垫越薄扣得越狠）+ 成交额流动性（10）+ 涨幅位置（10，涨幅过高扣分、不追高）。评分只作候选筛选：≥60 且未触发个股失效、非退潮才进候选池等承接；评分高但无承接不算推荐。实时评分列表每 1.5 秒刷新、排序 15 秒才允许重排一次，仅供参考、不是推荐。卡片上的「异动压制 / 接近异动」标签来自腾讯日 K 偏离值计算（口径见自选页），压制中的票冲高受限、低吸更要等回踩。<b>评分与推荐都是盘面证据记录，不承诺收益，最终决策由你自己定。</b>
         </div>
       </section>
@@ -1221,7 +1228,7 @@
           <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
         </div>
         <div id="midList"></div>
-        <div class="rules"><b>口径</b> — 深圳华强（华为计算部件含昇腾 / 鲲鹏总经销商）、云鼎科技（与华为 AI 算力中心合作，首批采用昇腾 950DT）、中国长城（昇腾概念 · 计算产业）为中位承接观察标的，补自选池的中位盲点。每行承接状态复用推荐池同一套量价判定（回踩承接 / 低点抬高 / 量价承接 ≥2 项，或弱转强、回封强确认 = 承接确认），仅作展示：本组不进性价比评分、不触发买入信号、不发布推荐、不进推荐池结算统计。竞价标签与决策页竞价小结同源（09:25 定格记录）。</div>
+        <div class="rules"><b>口径</b> — 深圳华强（华为计算部件含昇腾 / 鲲鹏总经销商）、云鼎科技（与华为 AI 算力中心合作，首批采用昇腾 950DT）、中国长城（昇腾概念 · 计算产业）为中位承接观察标的，补自选池的中位盲点。每行承接状态复用推荐池同一套加权判定（回踩 / 低点抬高 / 量价 / 盘口买盘厚度综合计分满 50，或弱转强、回封强确认 = 承接确认；盘口只加分不否决），仅作展示：本组不进性价比评分、不触发买入信号、不发布推荐、不进推荐池结算统计。竞价标签与决策页竞价小结同源（09:25 定格记录）。</div>
       </section>
       <!-- 量子观察（只观察，不进性价比评分） -->
       <section class="panel quantum" aria-label="量子观察">
@@ -1358,7 +1365,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。盘口承接取腾讯行情字段的五档挂单（买一至买五 / 卖一至卖五价量，2026-12-07 实测可用），东财备用源无五档量时标「盘口无法判定」；挂单可撤可假，只作加权证据、不冒充逐笔大单。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -1469,6 +1476,7 @@
         var valueRefOpen = false;  // 实时评分参考折叠状态
         var recoHistOpen = false;  // 历史推荐折叠状态
         var recoSamples = {};      // sym -> [{t, price, vol}] 近 12 分钟量价采样（承接判定用）
+        var bookHist = {};         // sym -> [{t, bidVol, askVol, bid1Vol, price}] 五档买盘跟踪（增厚/撤单判定用，近 4 分钟）
         var lowTrack = {};         // sym -> {day, low, peak} 日内低点与低点后高点跟踪（低点抬高判定用）
         var WATCH_CODES = {};
         STOCKS.forEach(function (s) { WATCH_CODES[s.code] = s.name; });
@@ -1826,6 +1834,98 @@
           if (!grab.length && !noprem.length && !weak.length) html += '<div class="auc-group">已记录竞价，但无个股达到主动抢 / 无溢价 / 竞价弱判定门槛。</div>';
           body.innerHTML = html;
         }
+        /* ---------- 盘口承接：腾讯五档挂单（字段 9–28） ----------
+           2026-12-07 实测：腾讯 qt.gtimg.cn 个股字段 9/10…17/18 = 买一至买五价/量（手），
+           19/20…27/28 = 卖一至卖五价/量，真实可用；东财 ulist 备用源只有买一/卖一价、
+           无五档量，走备用源时盘口标「无法判定」，不估算。挂单可撤可假：盘口只作
+           加权证据之一（0–30 分连续计分），单独不触发推荐、弱也不一票否决，
+           更不冒充逐笔大单。 */
+        function parseBook(f, price) {
+          if (!f || f.length < 29 || !isFinite(price) || price <= 0) return null;
+          var bids = [], asks = [], i, p, v;
+          for (i = 0; i < 5; i++) {
+            p = parseFloat(f[9 + i * 2]); v = parseFloat(f[10 + i * 2]);
+            bids.push({ p: isFinite(p) ? p : 0, v: isFinite(v) && v > 0 ? v : 0 });
+            p = parseFloat(f[19 + i * 2]); v = parseFloat(f[20 + i * 2]);
+            asks.push({ p: isFinite(p) ? p : 0, v: isFinite(v) && v > 0 ? v : 0 });
+          }
+          var bidVol = 0, askVol = 0;
+          bids.forEach(function (x) { if (x.p > 0) bidVol += x.v; });
+          asks.forEach(function (x) { if (x.p > 0) askVol += x.v; });
+          // 校验：买一/卖一至少一侧有价有量且挂单价与现价同量级（防备用源零填充/字段错位冒充盘口）
+          var bidOk = bids[0].p > 0 && bids[0].v > 0 && Math.abs(bids[0].p / price - 1) < 0.12;
+          var askOk = asks[0].p > 0 && asks[0].v > 0 && Math.abs(asks[0].p / price - 1) < 0.12;
+          if (!bidOk && !askOk) return null;
+          if (bidOk && askOk && bids[0].p > asks[0].p * 1.001) return null; // 买卖价倒挂 = 数据异常
+          return { bids: bids, asks: asks, bidVol: bidVol, askVol: askVol };
+        }
+        function recordBook(sym, book, price) {
+          if (!isTrading()) return; // 非交易时段是收盘快照，不跟踪增厚/撤单
+          var arr = bookHist[sym] || (bookHist[sym] = []);
+          var nowMs = Date.now();
+          if (arr.length && nowMs - arr[arr.length - 1].t < 3000) return;
+          arr.push({ t: nowMs, bidVol: book.bidVol, askVol: book.askVol, bid1Vol: book.bids[0].v, price: price });
+          while (arr.length > 2 && nowMs - arr[0].t > 4 * 60000) arr.shift();
+        }
+        function fmtHands(v) {
+          if (!isFinite(v)) return "—";
+          if (v >= 10000) return (v / 10000).toFixed(2) + "万手";
+          return Math.round(v) + "手";
+        }
+        // 盘口承接评估：买卖五档量比 + 买一托单 + 现价附近买盘厚度 + 近约 1 分钟买盘增厚/撤单。
+        // 连续加权 0–30 分（不设硬门槛）：五档量比 16 + 买一托单 7 + 增厚趋势 7；无历史样本时趋势给中性分、不扣分。
+        function evalBook(it) {
+          var q = quotes[it.sym];
+          if (!q || !q.book) return { ok: false };
+          var b = q.book;
+          var ratio = b.askVol > 0 ? b.bidVol / b.askVol : (b.bidVol > 0 ? 99 : 0);
+          var bid1 = b.bids[0], ask1 = b.asks[0];
+          var bid1Ratio = ask1.v > 0 ? bid1.v / ask1.v : (bid1.v > 0 ? 99 : 0);
+          // 现价附近（±0.5%）厚度：买盘金额 vs 卖盘金额（万元）
+          var nearBidWan = 0, nearAskWan = 0;
+          b.bids.forEach(function (x) { if (x.p > 0 && q.price > 0 && x.p >= q.price * 0.995) nearBidWan += x.p * x.v / 100; });
+          b.asks.forEach(function (x) { if (x.p > 0 && q.price > 0 && x.p <= q.price * 1.005) nearAskWan += x.p * x.v / 100; });
+          // 趋势：与约 45 秒前样本比买五总量（增厚 / 撤单；价格上移时买盘减少是被吃掉，不算撤单）
+          var trendPct = null, trendLabel = "";
+          var arr = bookHist[it.sym] || [];
+          var ref = null;
+          for (var i = arr.length - 1; i >= 0; i--) {
+            if (Date.now() - arr[i].t >= 45000) { ref = arr[i]; break; }
+          }
+          if (ref && ref.bidVol > 0) {
+            trendPct = (b.bidVol / ref.bidVol - 1) * 100;
+            if (trendPct >= 25) trendLabel = "买盘增厚";
+            else if (trendPct <= -30 && !(isFinite(ref.price) && q.price > ref.price * 1.003)) trendLabel = "买盘撤单";
+            else if (trendPct <= -30) trendLabel = "买盘被吃后上移";
+          }
+          function logPts(r, max) {
+            if (!(r > 0)) return 0;
+            return clampN((Math.log(r) / Math.LN2 + 1) / 3, 0, 1) * max; // 量比 0.5→0，1→max/3，2→2max/3，≥4→max
+          }
+          var pts = logPts(Math.min(ratio, 99), 16) + logPts(Math.min(bid1Ratio, 99), 7);
+          if (trendPct === null) pts += 3.5;
+          else pts += clampN(3.5 + trendPct / 30 * 3.5, 0, 7);
+          pts = Math.round(pts * 10) / 10;
+          var label = pts >= 20 ? "强" : pts >= 12 ? "中" : "弱";
+          var detail = "买五共 " + fmtHands(b.bidVol) + " vs 卖五共 " + fmtHands(b.askVol) +
+            "，买卖量比 " + (ratio >= 99 ? "卖盘近乎空" : ratio.toFixed(2)) +
+            "；买一托单 " + fmtHands(bid1.v) + "（" + fmtPrice(bid1.p) + "，约为卖一 " + (bid1Ratio >= 99 ? "—" : bid1Ratio.toFixed(1) + " 倍") + "）" +
+            "；现价 ±0.5% 内买盘约 " + fmtAmt(nearBidWan) + " vs 卖盘约 " + fmtAmt(nearAskWan) +
+            (trendPct !== null ? "；近约1分钟买五总量 " + fmtSigned(trendPct) + (trendLabel ? "（" + trendLabel + "）" : "")
+                               : "；买盘增厚/撤单跟踪中（样本不足）");
+          return { ok: true, pts: pts, label: label, ratio: ratio, bidVol: b.bidVol, askVol: b.askVol,
+                   bid1Vol: bid1.v, ask1Vol: ask1.v, nearBidWan: nearBidWan, nearAskWan: nearAskWan,
+                   trendPct: trendPct, trendLabel: trendLabel, detail: detail };
+        }
+        function bookTagHtml(it) {
+          var bk = evalBook(it);
+          if (!bk.ok) return '<span class="tag2 t-book-na">盘口无法判定</span>';
+          var pre = isTrading() ? "盘口承接" : "收盘盘口";
+          var cls2 = bk.label === "强" ? "t-book-strong" : bk.label === "中" ? "t-book-mid" : "t-book-weak";
+          return '<span class="tag2 ' + cls2 + '" title="' + escHtml(bk.detail) + '">' + pre + " " + bk.label +
+            " · 买卖量比 " + (bk.ratio >= 99 ? "卖盘空" : bk.ratio.toFixed(2)) +
+            (bk.trendLabel ? " · " + bk.trendLabel : "") + "</span>";
+        }
         /* ---------- 中位观察承接状态：复用推荐池承接判定口径，仅展示、不发布推荐 ---------- */
         function supportLineHtml(it) {
           var q = quotes[it.sym];
@@ -1839,10 +1939,14 @@
           var distLimit = (isFinite(limitPrice) && q.price > 0) ? (limitPrice / q.price - 1) * 100 : NaN;
           var sup = evalSupport(it, { q: q, weakToStrong: wts, distLimit: distLimit });
           var labels = sup.items.map(function (x) { return x.label; }).join("、");
-          if (sup.strong) return '<div class="sup-line ok">承接状态：<b>承接确认（强）</b> · ' + escHtml(labels) + " · 只观察不推荐</div>";
-          if (sup.count >= 2) return '<div class="sup-line ok">承接状态：<b>承接确认</b> · ' + escHtml(labels) + " · 只观察不推荐</div>";
-          if (sup.count === 1) return '<div class="sup-line part">承接状态：承接观察 · 已有 1 项（' + escHtml(labels) + "），未达确认（需 ≥2 项或强确认）</div>";
-          return '<div class="sup-line none">承接状态：暂无承接证据（回踩不破 / 低点抬高 / 量价承接均未出现）</div>';
+          var bookIn = sup.items.some(function (x) { return x.key === "book"; });
+          var bookTxt = bookIn ? "" : (sup.book && sup.book.ok
+            ? " · 盘口" + sup.book.label + "（买卖量比 " + (sup.book.ratio >= 99 ? "卖盘空" : sup.book.ratio.toFixed(2)) + (sup.book.trendLabel ? "，" + sup.book.trendLabel : "") + "）"
+            : " · 盘口无法判定");
+          if (sup.strong) return '<div class="sup-line ok">承接状态：<b>承接确认（强）</b> · ' + escHtml(labels) + bookTxt + " · 只观察不推荐</div>";
+          if (sup.confirmed) return '<div class="sup-line ok">承接状态：<b>承接确认</b> · 证据权重 ' + sup.score + "/50（" + escHtml(labels) + "）" + bookTxt + " · 只观察不推荐</div>";
+          if (sup.score > 0) return '<div class="sup-line part">承接状态：承接观察 · 证据权重 ' + sup.score + "/50" + (labels ? "（" + escHtml(labels) + "）" : "") + bookTxt + "，未达确认（加权满 50 或强确认；盘口只加分不否决）</div>";
+          return '<div class="sup-line none">承接状态：暂无承接证据（回踩不破 / 低点抬高 / 量价承接均未出现）' + bookTxt + "</div>";
         }
         // 个股三标签：竞价强弱 / 开盘10分钟强弱 / 弱转强·强转弱；数据缺失返回空串，不打标签
         function buildTags(it, f, price, pct, qt) {
@@ -2827,12 +2931,14 @@
           var volHands = parseFloat(f[36]);
           if (!isFinite(volHands) || volHands <= 0) volHands = parseFloat(f[6]);
           var vwap = (isFinite(amtWan) && amtWan > 0 && isFinite(volHands) && volHands > 0) ? amtWan * 100 / volHands : NaN;
+          var book = (INDICES.indexOf(it) === -1) ? parseBook(f, price) : null;
           quotes[it.sym] = {
             price: price, pct: pct,
             open: parseFloat(f[5]), prevClose: parseFloat(f[4]),
             high: parseFloat(f[33]), low: parseFloat(f[34]),
-            amtWan: amtWan, vol: volHands, vwap: vwap, qt: qt
+            amtWan: amtWan, vol: volHands, vwap: vwap, qt: qt, book: book
           };
+          if (book) recordBook(it.sym, book, price);
           recordAuctionSnap(it, f, qt);
           if (INDICES.indexOf(it) === -1 && isFinite(price)) {
             var hist = priceHist[it.sym] || (priceHist[it.sym] = []);
@@ -2869,7 +2975,7 @@
               '<div class="num pr ' + cls(pct) + '">' + fmtPrice(price) + '</div>' +
               '<div class="num pc ' + cls(pct) + '">' + fmtPct(pct) + '</div>' +
               '<div class="num am">' + fmtAmt(amtWan) + '<small>成交额</small></div></div>' +
-              '<div class="tags">' + buildTags(it, f, price, pct, qt) + aucTagHtml(it) + '</div>' +
+              '<div class="tags">' + buildTags(it, f, price, pct, qt) + aucTagHtml(it) + bookTagHtml(it) + '</div>' +
               (isMid ? supportLineHtml(it) : '<div class="levels">' + buildLevels(it, quotes[it.sym]) + '</div>');
             var old = prevPrice[it.sym];
             if (isFinite(old) && isFinite(price) && old !== price) {
@@ -3363,7 +3469,8 @@
             net: (first && last && first.price > 0) ? (last.price / first.price - 1) * 100 : NaN
           };
         }
-        // 承接证据判定：回踩 / 低点抬高 / 量价 三项 + 弱转强 / 回封强确认；理由带数值
+        // 承接证据判定（综合加权，不卡硬指标）：回踩 30 / 低点抬高 25 / 量价 25 / 盘口 0–30 连续计分，
+        // 合计满 50 确认；弱转强 / 回封为强确认。盘口单独最高 30 分不触发、弱不扣分不否决；理由带数值。
         function evalSupport(it, s) {
           var q = s.q;
           var items = [];
@@ -3376,7 +3483,7 @@
             var L = levels[i];
             if (!isFinite(q.low)) continue;
             if (q.low >= L.v * 0.995 && q.low <= L.v * 1.006 && q.price >= L.v * 1.01) {
-              items.push({ key: "pullback", label: "回踩承接", detail: "回踩" + L.label + " " + fmtPrice(L.v) + " 未有效跌破（日内低 " + fmtPrice(q.low) + "），现价已站上" + L.label + " " + fmtSigned((q.price / L.v - 1) * 100) });
+              items.push({ key: "pullback", weight: 30, label: "回踩承接", detail: "回踩" + L.label + " " + fmtPrice(L.v) + " 未有效跌破（日内低 " + fmtPrice(q.low) + "），现价已站上" + L.label + " " + fmtSigned((q.price / L.v - 1) * 100) });
               basis = { kind: L.kind, label: L.label, value: L.v };
               break;
             }
@@ -3386,12 +3493,17 @@
             var reb = (lt.peak / lt.low - 1) * 100;
             var holdLine = lt.low + 0.5 * (lt.peak - lt.low);
             if (reb >= 2 && q.price >= holdLine) {
-              items.push({ key: "lowraise", label: "低点抬高", detail: "较日内低点 " + fmtPrice(lt.low) + " 反弹 " + fmtSigned(reb) + "（反弹高点 " + fmtPrice(lt.peak) + "），现价守住反弹一半以上（≥ " + fmtPrice(holdLine) + "）" });
+              items.push({ key: "lowraise", weight: 25, label: "低点抬高", detail: "较日内低点 " + fmtPrice(lt.low) + " 反弹 " + fmtSigned(reb) + "（反弹高点 " + fmtPrice(lt.peak) + "），现价守住反弹一半以上（≥ " + fmtPrice(holdLine) + "）" });
             }
           }
           var vs = fiveMinVolSplit(it.sym);
           if (vs.spanOk && vs.up > 0 && vs.up >= vs.down * 1.2 && isFinite(vs.net) && vs.net >= 0) {
-            items.push({ key: "volprice", label: "量价承接", detail: "近 5 分钟下跌缩量、反弹放量：反弹段量 " + Math.round(vs.up) + " 手 > 下跌段量 " + Math.round(vs.down) + " 手" });
+            items.push({ key: "volprice", weight: 25, label: "量价承接", detail: "近 5 分钟下跌缩量、反弹放量：反弹段量 " + Math.round(vs.up) + " 手 > 下跌段量 " + Math.round(vs.down) + " 手" });
+          }
+          var bk = evalBook(it);
+          if (bk.ok && bk.pts >= 10) {
+            items.push({ key: "book", weight: 0, label: "盘口承接（" + bk.label + "）",
+              detail: bk.detail + "（挂单可撤，只作加权证据）" });
           }
           var strong = false;
           if (s.weakToStrong) {
@@ -3403,7 +3515,10 @@
             strong = true;
             items.push({ key: "reseal", label: "回封承接（强确认）", detail: "距涨停仅 " + fmtSigned(s.distLimit) + "，现价贴日内高点 " + fmtPrice(q.high) + " 守住" });
           }
-          return { items: items, strong: strong, basis: basis, count: items.length };
+          var score = items.reduce(function (acc, x) { return acc + (x.weight || 0); }, 0) + (bk.ok ? bk.pts : 0);
+          score = Math.round(score);
+          return { items: items, strong: strong, basis: basis, count: items.length,
+                   score: score, book: bk, confirmed: strong || score >= 50 };
         }
         function processReco(scored, ebb) {
           var box = document.getElementById("recoBox");
@@ -3417,14 +3532,14 @@
           scored.forEach(function (s) { bySymScore[s.it.sym] = s; });
           var changed = false;
           var canPub = recoCanPublish();
-          // 1) 发布：候选（≥60、未失效、非退潮）+ 承接确认（≥2 项或强确认），同股同日只记首次
+          // 1) 发布：候选（≥60、未失效、非退潮）+ 承接加权确认（证据合计满 50 或强确认），同股同日只记首次
           if (canPub && !ebb) {
             scored.forEach(function (s) {
               if (s.total < 60 || s.failed || bySymRec[s.it.sym]) return;
               var q = s.q;
               if (!q || !q.qt || quoteDay(q.qt) !== today) return;
               var sup = evalSupport(s.it, s);
-              if (!(sup.strong || sup.count >= 2)) return;
+              if (!sup.confirmed) return;
               var rec = {
                 ts: Date.now(), time: fmtClock(new Date()), day: today,
                 sym: s.it.sym, name: s.it.name, code: s.it.code,
@@ -3472,7 +3587,7 @@
           var statusTxt, statusWarn = false;
           if (ebb) { statusTxt = "退潮确认：不发布新推荐，已发布推荐按失效处理，盘后照常结算。"; statusWarn = true; }
           else if (!canPub) statusTxt = "当前非交易时段：09:30 开盘起监测承接，页面未打开期间不补造推荐。";
-          else statusTxt = "监测中：候选须评分 ≥60 且未失效，承接确认（≥2 项量价证据或弱转强 / 回封强确认）才发布推荐。";
+          else statusTxt = "监测中：候选须评分 ≥60 且未失效；承接证据综合加权（回踩/低点抬高/量价/盘口买盘厚度）满 50，或弱转强/回封强确认，才发布推荐。盘口只加分、不单独触发、弱不否决。";
           var html = '<div class="reco-status' + (statusWarn ? " warn" : "") + '">' + statusTxt + "</div>";
           if (list.length) {
             var maxTs = 0;
@@ -3507,9 +3622,12 @@
                 return;
               }
               var sup = evalSupport(s.it, s);
+              var bkTxt = sup.book && sup.book.ok
+                ? "盘口" + sup.book.label + "（买卖量比 " + (sup.book.ratio >= 99 ? "卖盘空" : sup.book.ratio.toFixed(2)) + (sup.book.trendLabel ? "，" + sup.book.trendLabel : "") + "）"
+                : "盘口无法判定";
               var miss;
-              if (sup.count === 0) miss = "暂无承接证据 · 差：回踩不破反弹 / 低点抬高 / 下跌缩量反弹放量 任两项，或弱转强、回封强确认";
-              else miss = "已有承接 " + sup.count + " 项（" + sup.items.map(function (x) { return x.label; }).join("、") + "）· 还差 1 项确认";
+              if (!sup.items.length && sup.score < 10) miss = "暂无承接证据 · " + bkTxt + " · 差：回踩不破反弹 / 低点抬高 / 下跌缩量反弹放量 / 盘口买盘增厚 综合加权，或弱转强、回封强确认";
+              else miss = "承接证据权重 " + sup.score + "/50（" + (sup.items.map(function (x) { return x.label; }).join("、") || "量价证据未成形") + "）· " + bkTxt + " · 证据再强一点确认（单项弱不否决）";
               candHtml += '<div class="reco-cand"><span class="reco-rname">' + escHtml(s.it.name) + '</span> <span style="font-family:var(--mono);font-size:12px;color:var(--ink-2);">评分 ' + s.total + '</span> <span class="reco-miss">' + miss + "</span></div>";
             });
           }
@@ -3527,8 +3645,18 @@
             ' · 评分 ' + r.score + '</span>' +
             '<span class="reco-time">锁定 ' + escHtml(r.time) + "</span></div>" +
             '<div class="reco-reason">承接理由：' + r.reasons.map(function (x) { return escHtml(x); }).join("；") + "</div>" +
+            recoBookLineHtml(r) +
             (r.invalidAt ? '<div class="reco-invalid-note">失效 ' + escHtml(r.invalidTime) + "：" + escHtml(r.invalidWhy) + "（记录保留，盘后仍按推荐价结算）</div>" : "") +
             "</div>";
+        }
+        function recoBookLineHtml(r) {
+          var itObj = null;
+          STOCKS.forEach(function (x) { if (x.sym === r.sym) itObj = x; });
+          var bk = itObj ? evalBook(itObj) : { ok: false };
+          if (!bk.ok) return '<div class="reco-book">当前盘口无法判定（备用源无五档或数据异常，不计分也不扣分）</div>';
+          return '<div class="reco-book">当前盘口承接 ' + bk.label + " · 买卖量比 " +
+            (bk.ratio >= 99 ? "卖盘空" : bk.ratio.toFixed(2)) + " · 买五 " + fmtHands(bk.bidVol) +
+            " / 卖五 " + fmtHands(bk.askVol) + (bk.trendLabel ? " · " + bk.trendLabel : "") + "</div>";
         }
         // 15:00 后给今日推荐补记收盘价与推荐后涨跌（用页面最后行情价）
         function finalizeReco() {
