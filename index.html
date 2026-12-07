@@ -798,6 +798,47 @@
       .reco-cand .reco-miss { color: var(--amber); font-size: 12px; }
       .reco-cand .reco-done { color: var(--ink-3); font-size: 12px; font-weight: 700; }
 
+      /* ---------- 明日候选 ---------- */
+      .tomorrow { border-color: rgba(232,177,58,.5); background: linear-gradient(180deg, rgba(232,177,58,.06), var(--panel)); }
+      .tm-verdict { font-size: 14.5px; font-weight: 700; line-height: 1.6; background: rgba(245,166,35,.13); border: 1px solid rgba(245,166,35,.55); color: #ffd88a; border-radius: 9px; padding: 10px 12px; }
+      .tm-verdict b { color: #fff; margin-right: 6px; }
+      .tm-verdict strong { color: #fff; }
+      .tm-list { margin: 4px 0 0; padding: 0; list-style: none; }
+      .tm-row { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+      .tm-rank { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1.2; text-align: center; }
+      .tm-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .tm-name { font-size: 16.5px; font-weight: 800; }
+      .tm-role { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(232,177,58,.13); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+      .tm-close { margin-left: auto; font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .tm-cond { font-size: 13px; line-height: 1.6; margin-top: 3px; color: var(--ink); }
+      .tm-cond .tm-cancel { color: #7be3c3; font-weight: 700; }
+      .tm-hold { margin-top: 11px; border: 1px solid rgba(232,177,58,.4); border-radius: 9px; padding: 10px 12px; font-size: 13px; line-height: 1.65; background: var(--panel-2); }
+      .tm-hold .tm-name { font-size: 15px; }
+      .tm-hold .tm-close { margin-left: 4px; }
+      .tm-hold p { margin: 3px 0 0; }
+      .tm-grid { display: grid; gap: 0 18px; margin-top: 4px; }
+      @media (min-width: 700px) { .tm-grid { grid-template-columns: 1fr 1fr; } }
+      .tm-sub h3, .tm-verify h3 { font-size: 13px; font-weight: 800; margin: 13px 0 6px; }
+      .tm-sub h3 { color: var(--amber); }
+      .tm-sub.avoid h3 { color: var(--ink-2); }
+      .tm-sub ul, .tm-verify ul { margin: 0; padding: 0; list-style: none; }
+      .tm-sub li, .tm-verify li { font-size: 13px; line-height: 1.6; padding: 4px 0 4px 17px; position: relative; border-bottom: 1px dashed var(--line); }
+      .tm-sub li:last-child, .tm-verify li:last-child { border-bottom: none; }
+      .tm-sub li::before, .tm-verify li::before { content: ""; position: absolute; left: 2px; top: 12px; width: 7px; height: 7px; border-radius: 2px; background: var(--amber); }
+      .tm-sub.avoid li::before { background: var(--ink-3); }
+      .tm-sub li b, .tm-verify li b { font-weight: 800; }
+      .tm-sub .tm-warn { color: #ffd88a; font-weight: 700; }
+      .tm-verify { margin-top: 6px; border-top: 1px solid var(--line); }
+      .tm-verify h3 span { font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-left: 6px; }
+      @media (min-width: 700px) {
+        .tm-verify ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+        .tm-verify li:nth-last-child(2) { border-bottom: none; }
+      }
+      @media (max-width: 420px) {
+        .tm-close { margin-left: 0; flex-basis: 100%; }
+        .tm-hold .tm-close { flex-basis: auto; }
+      }
+
       /* ---------- 竞价小结条 ---------- */
       .auctionbar { border: 1px solid rgba(232,177,58,.45); background: linear-gradient(180deg, rgba(232,177,58,.08), var(--panel)); border-radius: 12px; padding: 11px 14px; }
       .auc-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
@@ -933,6 +974,66 @@
         <div class="rules">
           <b>推荐口径</b> — 09:30 开盘起持续监测个股承接：候选须评分 ≥60、未触发个股失效、非退潮确认；在此基础上出现承接确认才发布推荐——回踩承接 / 低点抬高 / 量价承接三项量价证据中至少两项，或弱转强、回封单项强确认。推荐在确认那一刻锁定时间、价格、评分与承接理由记账，不到点硬推。同股同日只记首次推荐；推荐后跌破承接位且放量、或触发个股失效 / 退潮，记失效时间与原因，但盘后仍按推荐价结算到收盘，不删记录美化胜率。15:00 后补记当日收盘价与推荐后涨跌，次一交易日用腾讯日 K 补次日涨跌，汇总胜率在决策页底部「历史推荐」。页面未打开期间不发布、不补造。承接判定用免费量价数据（均价线由成交额 ÷ 成交量推算），无盘口逐笔数据，不冒充大单承接。<br>
           <b>评分口径（0–100）</b> — 梯队角色（中军 20 / 高标龙头 16 / 300 弹性 14 / 其他 10）+ 竞价与开盘强弱（20）+ 弱转强（10）+ 距涨停空间（15，空间越大分越高）+ 距失效位距离（15，垫越薄扣得越狠）+ 成交额流动性（10）+ 涨幅位置（10，涨幅过高扣分、不追高）。评分只作候选筛选：≥60 且未触发个股失效、非退潮才进候选池等承接；评分高但无承接不算推荐。实时评分列表每 1.5 秒刷新、排序 15 秒才允许重排一次，仅供参考、不是推荐。卡片上的「异动压制 / 接近异动」标签来自腾讯日 K 偏离值计算（口径见自选页），压制中的票冲高受限、低吸更要等回踩。<b>评分与推荐都是盘面证据记录，不承诺收益，最终决策由你自己定。</b>
+        </div>
+      </section>
+
+      <!-- 明日候选 · 12月8日（12月7日收盘研判） -->
+      <section class="panel tomorrow" aria-label="明日候选 12月8日">
+        <h2>明日候选 · 12月8日 <span class="tag">先验证后进攻</span> <span class="note">基于 12月7日收盘研判 · 候选不等于推荐，承接确认才进推荐池</span></h2>
+        <div class="tm-verdict"><b>结论</b>昇腾高潮后大分歧延续，二波未确认、退潮未确认，明天先验证后进攻，<strong>无确认不开新仓</strong>。</div>
+        <ol class="tm-list">
+          <li class="tm-row">
+            <span class="tm-rank">1</span>
+            <div>
+              <div class="tm-top"><span class="tm-name">神州数码</span><span class="tm-role">容量首选 · 真订单中军</span><span class="tm-close">12月7日收 29.30 <span class="up">+2.06%</span></span></div>
+              <div class="tm-cond">竞价不集体低开补跌、盘中承接确认才进推荐池；<span class="tm-cancel">中军集群翻绿扩散则取消</span>。</div>
+            </div>
+          </li>
+          <li class="tm-row">
+            <span class="tm-rank">2</span>
+            <div>
+              <div class="tm-top"><span class="tm-name">拓维信息</span><span class="tm-role">容量第二</span><span class="tm-close">12月7日收 33.00 <span class="up">+1.98%</span></span></div>
+              <div class="tm-cond">与神州集群共振才跟，<span class="tm-cancel">单独走强不追</span>。</div>
+            </div>
+          </li>
+          <li class="tm-row">
+            <span class="tm-rank">3</span>
+            <div>
+              <div class="tm-top"><span class="tm-name">四川长虹</span><span class="tm-role">强势中军</span><span class="tm-close">12月7日收 9.26 <span class="up">+7.67%</span></span></div>
+              <div class="tm-cond">只等回踩承接，<span class="tm-cancel">高开冲高不追</span>。</div>
+            </div>
+          </li>
+        </ol>
+        <div class="tm-hold">
+          <span class="tm-role">持仓处理</span> <span class="tm-name">旋极信息</span><span class="tm-close">12月7日收 6.21 <span class="down">−2.51%</span></span>
+          <p>5.9–6.2 止跌承接确认才谈低吸做 T；跌破 <b>5.83</b> 失效不低吸，站上 <b>6.99</b> 才转强。</p>
+        </div>
+        <div class="tm-grid">
+          <div class="tm-sub">
+            <h3>观察温度计</h3>
+            <ul>
+              <li><b>常山北明</b>止跌翻红</li>
+              <li><b>深圳华强</b>涨停后溢价——12月7日晚异动公告称 AI 算力收入占比不到 0.4%，<span class="tm-warn">注意降温</span></li>
+              <li><b>云鼎科技</b>守住 10.48</li>
+            </ul>
+          </div>
+          <div class="tm-sub avoid">
+            <h3>暂不做</h3>
+            <ul>
+              <li><b>华胜天成</b>位置高</li>
+              <li><b>创意信息、荣联科技</b>负反馈</li>
+              <li><b>量子</b>内部分化</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tm-verify">
+          <h3>验证条件<span>四条大体通过才谈二波确认</span></h3>
+          <ul>
+            <li>中军守涨</li>
+            <li>常山止跌</li>
+            <li>新首板或 300 新面孔</li>
+            <li>跌停收敛</li>
+          </ul>
         </div>
       </section>
 
