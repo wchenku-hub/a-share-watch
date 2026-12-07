@@ -854,7 +854,7 @@
         <span class="dot" id="dot" aria-hidden="true"></span>
         <div>
           <div class="status-text" id="statusText">正在连接行情…</div>
-          <div class="status-sub" id="statusSub">来源：腾讯公开行情 qt.gtimg.cn</div>
+          <div class="status-sub" id="statusSub">来源：腾讯公开行情（主源）· 东财备用源自动切换</div>
         </div>
         <div class="spacer"></div>
         <button class="btn icon-btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="暂停刷新" title="暂停刷新">⏸</button>
@@ -862,7 +862,7 @@
       </div>
       <div class="sb-summary" aria-label="常驻状态">
         <span class="sb-chip sb-conclusion" id="sbConclusion">昇腾：判定中</span>
-        <span class="sb-chip" id="sbFail">失效 0/5</span>
+        <span class="sb-chip" id="sbFail">失效 判定中…</span>
         <span class="sb-chip" id="sbSignal">买入信号：无</span>
         <span class="freshness" id="freshnessBar">数据 — · 等待首次行情</span>
       </div>
@@ -879,9 +879,10 @@
 
       <!-- 竞价小结：主动抢 / 无溢价（09:25 定格，当日保留） -->
       <section class="auctionbar" id="auctionBar" aria-label="竞价小结">
-        <div class="auc-head"><span class="auc-title">竞价小结 · 主动抢识别</span><span class="auc-date" id="auctionDate">等待竞价</span></div>
-        <div id="auctionBody"><div class="auc-empty">等待竞价 · 今日 09:15–09:25 页面打开时自动记录竞价快照，09:25 定格；暂无竞价记录，不估算冒充。</div></div>
-        <div class="auc-note">免费源量价估算口径：竞价涨幅 = 竞价价相对昨收；竞价量比 ≈ 竞价成交量 ÷（昨日全天成交量 ÷ 240）。「竞价主动抢」= 涨幅居观察池（8 自选 + 3 中位）前三、量比 ≥1.5、且 09:20 后竞价价继续上抬 ≥0.3 个百分点；「无溢价」= 竞价涨幅 ≤0 或量比 &lt;0.8；「竞价弱」= 低开 ≥1.5% 且量比 &lt;1。页面 09:25 后才打开的按开盘价与首笔量推断并标注「推断」（无上抬数据）；记录存本机 30 天，非交易时段显示最近一次并注明日期。</div>
+        <div class="auc-head"><span class="auc-title">竞价小结 · 主动抢识别</span><span class="auc-date" id="auctionDate">竞价记录读取中</span></div>
+        <div id="auctionBody"><div class="auc-empty">竞价记录读取中…</div></div>
+        <button class="fold-btn" type="button" id="aucNoteBtn" style="margin-top:8px;"><span>竞价口径</span><span class="fold-hint">免费源量价估算口径 · 默认折叠</span></button>
+        <div id="aucNoteBody" style="display:none;"><div class="auc-note">免费源量价估算口径：竞价涨幅 = 竞价价相对昨收；竞价量比 ≈ 竞价成交量 ÷（昨日全天成交量 ÷ 240）。「竞价主动抢」= 涨幅居观察池（8 自选 + 3 中位）前三、量比 ≥1.5、且 09:20 后竞价价继续上抬 ≥0.3 个百分点；「无溢价」= 竞价涨幅 ≤0 或量比 &lt;0.8；「竞价弱」= 低开 ≥1.5% 且量比 &lt;1。页面 09:25 后才打开的按开盘价与首笔量推断并标注「推断」（无上抬数据）；记录存本机 30 天，非交易时段显示最近一次并注明日期。</div></div>
       </section>
 
       <!-- 推荐池：承接确认锁定 -->
@@ -976,43 +977,66 @@
           <section class="panel cycle" aria-label="主线周期">
             <h2>主线周期 <span class="note">阶段人工研判 · 盘中信号已自动判定（见「决策」页）</span></h2>
             <div class="theme">华为昇腾</div>
-            <span class="phase">高潮后第一次大分歧</span>
-            <div class="phase-sub">当前处于二波生死验证窗口：分歧之后能不能走出二波，看下面四条验证，不是看感觉。</div>
+            <span class="phase">高潮后大分歧延续 · 二波未确认、退潮未确认</span>
+            <div class="phase-sub">2026-12-07 收盘研判：尾盘中军集群修复把验证推到次日，资金仍在高低切与中位承接里，未形成高标＋中军＋新首板＋300 新面孔的共振确认。次日逐条看下面验证条件，不是看感觉。</div>
             <div class="checkgrid">
               <div class="checkbox ok">
-                <h3>二波验证条件（要逐条看到）</h3>
+                <h3>次日验证条件（要逐条看到）</h3>
                 <ul>
-                  <li>高标止跌，不再连续补跌</li>
-                  <li>容量中军止跌企稳，放量共振向上</li>
-                  <li>出现承接的新首板，梯队有新面孔补位</li>
-                  <li>创业板 300 出现弹性新面孔带队</li>
+                  <li>中军守住尾盘涨幅、竞价不集体低开补跌，神州数码 / 拓维信息至少不翻绿扩散</li>
+                  <li>常山北明止跌翻红或至少不再补跌，高标反馈转正</li>
+                  <li>出现明确昇腾新首板且有承接，300 出现弹性新面孔</li>
+                  <li>跌停家数明显收敛（46 家往下收），炸板负反馈不扩大</li>
                 </ul>
               </div>
               <div class="checkbox bad">
                 <h3>失效信号（出现即按退潮处理）</h3>
                 <ul>
-                  <li>高标继续补跌，并带动梯队下杀</li>
-                  <li>容量中军放量破位，全天无承接</li>
-                  <li>炸板负反馈扩大，昨日涨停普遍低开闷杀</li>
-                  <li>无新首板接力，梯队断层、无人补位</li>
+                  <li>中军放量补跌、尾盘修复被次日竞价全数吞没</li>
+                  <li>常山北明补跌超 −5% 并带动后排下杀，跌停继续扩散</li>
+                  <li>无新首板、梯队继续断层，中位强势也熄火</li>
+                  <li>旋极信息跌破 5.83 且放量收不回</li>
                 </ul>
               </div>
             </div>
-            <div class="foot">盘前 08:40 按此清单逐项核对：高标补跌 / 容量止跌 / 新首板 / 300 新面孔。</div>
+            <div class="foot">盘前 08:40 按此清单逐项核对：中军竞价与溢价 / 常山北明反馈 / 新首板与 300 新面孔 / 跌停是否收敛。</div>
           </section>
 
           <!-- 主线复盘结论（收盘后） -->
           <section class="panel review" aria-label="主线复盘结论">
             <h2>主线复盘结论 <span class="tag">收盘后</span> <span class="note">结论先行 · 收盘后由 Muse 更新</span></h2>
-            <div class="review-verdict">华为昇腾：<span class="hl">高潮后第一次大分歧</span>，正处二波生死验证窗口，<span class="hl">尚未确认退潮</span>。</div>
-            <div class="review-meta">结论日期 <b>2026-12-04 收盘后</b> · 数据截至 <b>2026-12-04 收盘</b> · 下一交易日收盘后由 Muse 按盘面证据更新本区</div>
+            <div class="review-verdict">华为昇腾：<span class="hl">二波仍未确认成立，也未确认退潮</span>——高潮后大分歧延续，尾盘中军集群修复把验证推到次日。资金仍在高低切与中位承接里，没有形成高标＋中军＋新首板＋300 新面孔的共振确认。<span class="hl">无节点确认不开新仓、不追高。</span></div>
+            <div class="review-meta">结论日期 <b>2026-12-07 收盘后</b> · 数据截至 <b>2026-12-07 收盘</b> · 数据来源 <b>东方财富 / 腾讯行情</b>（15:13–15:15 核对）· 下一交易日收盘后由 Muse 按盘面证据更新本区</div>
 
-            <h3 class="review-h">盘面证据（2026-12-04）</h3>
+            <h3 class="review-h">盘面证据（2026-12-07 收盘）</h3>
             <ul class="review-ev">
-              <li><b>常山北明</b>天量未封板，收涨 <span class="num">+8.18%</span> — 高标放量分歧，未封住说明承接与兑现同时在场，还没到连续补跌。</li>
-              <li><b>华胜天成 / 四川长虹</b>走出 <span class="num">6 天 4 板</span> — 梯队高位仍有活口，分歧日没有直接断层。</li>
-              <li><b>创意信息</b>打出 <span class="num">20cm</span> 弹性 — 创业板弹性没有熄火，二波若来，弹性方向仍有先行信号。</li>
-              <li><b>神州数码 / 拓维信息</b>修复偏慢 — 容量中军没有放量共振向上，这是当前最弱的一环，二波成立必须先补上这一条。</li>
+              <li><b>整体</b> — 上证 <span class="num">−0.50%</span>、深证成指 <span class="num">−0.95%</span>、创业板指 <span class="num">−2.25%</span>，两市成交约 <span class="num">1.57 万亿元</span>（较上一交易日缩量约 4489 亿元）；涨停 <span class="num">53</span> 家、跌停 <span class="num">46</span> 家，上涨 1556 只、下跌 3887 只。负反馈未收敛到可进攻水平。炸板收盘口径未查到，不写具体炸板率。</li>
+              <li><b>中军尾盘集群修复（支持未退潮）</b> — 四川长虹 <span class="num">+7.67%</span>、华胜天成 <span class="num">+3.60%</span>、神州数码 <span class="num">+2.06%</span>（盘中冲高 30.88 后回落收 29.30）、拓维信息 <span class="num">+1.98%</span>。上午修复、午后回落、尾盘再拉，承接在场但不稳定，不是放量共振确认。</li>
+              <li><b>高标与后排仍弱（反证）</b> — 常山北明 <span class="num">−1.94%</span> 未翻红（未触发 −5% 补跌阈值，但全天无主动修复）；创意信息 <span class="num">−9.42%</span>、荣联科技 <span class="num">−2.32%</span>，300 弹性无新面孔带队，弹性方向是负反馈源。</li>
+              <li><b>中位承接成立、高低切未结束</b> — 深圳华强涨停 <span class="num">+10.01%</span>，云鼎科技 <span class="num">+2.86%</span>、中国长城 <span class="num">+2.68%</span>。强的是中位，不是高标梯队晋级。</li>
+              <li><b>量子是分离品种、非新主线确认</b> — 神州信息涨停 <span class="num">+10.00%</span>，但国盾量子 <span class="num">−17.06%</span>，板块内部分化极端，无首板集群扩散证据。</li>
+              <li><b>旋极信息</b>收 <span class="num">6.21 元 −2.51%</span>（日内高 6.76、低 6.18）：未站 6.99 压力，仍在 5.83 失效线上方，收盘贴近 5.9–6.2 低吸区上沿；低吸做 T 承接信号全天未确认，不因收盘贴近区间就追认信号。</li>
+            </ul>
+
+            <h3 class="review-h">次日验证条件（逐条看到才谈二波确认）</h3>
+            <ul class="review-ev">
+              <li>中军守住尾盘涨幅、竞价不集体低开补跌，神州数码 / 拓维信息至少不翻绿扩散。</li>
+              <li>常山北明止跌翻红或至少不再补跌，高标反馈转正。</li>
+              <li>出现明确昇腾新首板且有承接，梯队有新面孔补位；300 出现弹性新面孔。</li>
+              <li>跌停家数明显收敛（46 家往下收），炸板负反馈不扩大。</li>
+            </ul>
+
+            <h3 class="review-h">失效信号（出现按退潮处理）</h3>
+            <ul class="review-ev">
+              <li>中军放量补跌、尾盘修复被次日竞价全数吞没。</li>
+              <li>常山北明补跌超 −5% 并带动后排下杀；跌停继续扩散。</li>
+              <li>无新首板、梯队继续断层，中位强势也熄火。</li>
+              <li>旋极信息跌破 5.83 且放量收不回。</li>
+            </ul>
+
+            <h3 class="review-h">次日观察点</h3>
+            <ul class="review-ev">
+              <li>竞价先看中军与深圳华强溢价、常山北明开盘反馈、跌停是否收敛；旋极看 6.18 日内低点与 5.83 失效线，5.9–6.2 区内止跌承接确认才谈低吸做 T，无承接不动手。</li>
             </ul>
 
             <div class="auto-review" id="autoReviewBox">
@@ -1188,7 +1212,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn），每 1.5 秒刷新一次；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。中位观察组与竞价主动抢识别同源腾讯公开行情：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -1594,8 +1618,14 @@
           }
           var use = live || rec;
           if (!use) {
-            if (dateEl) dateEl.textContent = today + " · 等待竞价";
-            body.innerHTML = '<div class="auc-empty">等待竞价 · 今日 09:15–09:25 页面打开时自动记录竞价快照，09:25 定格；暂无竞价记录，不估算冒充。</div>';
+            var pastAuction = (now.day === 0 || now.day === 6) || now.mins >= 565; // 09:25 已过或周末：今日不会再有竞价
+            if (pastAuction) {
+              if (dateEl) dateEl.textContent = today + " · 今日无竞价记录";
+              body.innerHTML = '<div class="auc-empty">今日无竞价记录（页面未在 09:15–09:25 打开或行情未连通），不估算冒充。</div>';
+            } else {
+              if (dateEl) dateEl.textContent = today + " · 等待竞价";
+              body.innerHTML = '<div class="auc-empty">等待竞价 · 今日 09:15–09:25 页面打开时自动记录竞价快照，09:25 定格；暂无竞价记录，不估算冒充。</div>';
+            }
             return;
           }
           var clsMap = live ? classifyAuction(live) : (cached.cls || {});
@@ -1721,19 +1751,19 @@
           var u = lastOkAt ? fmtClock(lastOkAt) : "—";
           if (isTrading()) {
             setStatus("live", "实时更新中 · " + phase,
-              "数据截至 " + q + " · 更新于 " + u + " · 腾讯公开行情");
+              "数据截至 " + q + " · 更新于 " + u + " · " + lastSrcName);
           } else {
             setStatus("idle", "已连接 · " + phase + "，显示最近收盘数据",
-              "数据截至 " + q + " · 更新于 " + u + " · 腾讯公开行情");
+              "数据截至 " + q + " · 更新于 " + u + " · " + lastSrcName);
           }
         }
         function failStatus() {
           if (lastOkAt) {
             setStatus("dead", "行情连接中断 · 显示最后一次数据",
-              "最后更新 " + fmtClock(lastOkAt) + " · 正在自动重试 · 腾讯公开行情");
+              "最后更新 " + fmtClock(lastOkAt) + " · 正在自动重试 · 主源腾讯 / 备用东财自动切换");
           } else {
             setStatus("dead", "行情连接失败 · 暂无数据",
-              "正在自动重试 · 腾讯公开行情 qt.gtimg.cn");
+              "正在自动重试 · 主源腾讯 qt.gtimg.cn / 备用东财自动切换");
           }
         }
 
@@ -2160,6 +2190,17 @@
         }
 
         /* ---------- 结论条 / 盘面条 / 梯队 ---------- */
+        // 失效计数可判定性：关键个股行情已到且涨停池已连通才给出 X/5；否则明确标注无法判定，不以 0/5 冒充确定结论
+        function failDataReady() {
+          var g = quotes[GAOBIAO.sym];
+          return !!(g && isFinite(g.price)) && zt.state === "ok";
+        }
+        function failOnCount() {
+          return FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
+        }
+        function failCountStr() {
+          return failDataReady() ? ("失效 " + failOnCount() + "/5") : "失效 无法判定（待数据/待确认）";
+        }
         function updateConclusion() {
           var bar = document.getElementById("conclusionBar");
           var txt = document.getElementById("conclusionText");
@@ -2174,7 +2215,7 @@
           else if (zjStable && zt.state === "ok" && zt.first.length > 0 && failOn <= 1) { phase = "修复中"; clsName = "repair"; }
           else { phase = "分歧验证中"; clsName = "verify"; }
           bar.className = "conclusion " + clsName;
-          txt.textContent = "昇腾：" + phase + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜失效 " + failOn + "/5";
+          txt.textContent = "昇腾：" + phase + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜" + failCountStr();
           var sb = document.getElementById("sbConclusion");
           if (sb) { sb.textContent = txt.textContent; sb.className = "sb-chip sb-conclusion " + clsName; }
         }
@@ -2182,7 +2223,7 @@
         function updateStatusSummary() {
           var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
           var fEl = document.getElementById("sbFail");
-          if (fEl) fEl.textContent = "失效 " + failOn + "/5";
+          if (fEl) fEl.textContent = failCountStr();
           var sEl = document.getElementById("sbSignal");
           if (sEl) {
             var act = 0;
@@ -2252,7 +2293,7 @@
           else if (zjStable && zt.state === "ok" && zt.first.length > 0 && failOn <= 1) verdict = "修复成立，二波验证占优";
           else verdict = "分歧验证未决，二波生死仍看次日承接";
           txt.className = "ar-text";
-          txt.textContent = "今日复盘：" + verdict + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜" + face300Txt + "｜失效 " + failOn + "/5｜" + ladderTxt + "。";
+          txt.textContent = "今日复盘：" + verdict + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜" + face300Txt + "｜" + failCountStr() + "｜" + ladderTxt + "。";
           if (sub) {
             sub.textContent = "自动生成 · 基于当日行情与涨停池信号汇总" +
               (zt.at ? " · 涨停池更新 " + fmtClock(zt.at) : "") +
@@ -2769,7 +2810,9 @@
             return failState[d.key] && failState[d.key].state === "on";
           });
           var cnt = document.getElementById("failCount");
-          if (cnt) cnt.textContent = "已触发 " + onDefs.length + " / " + FAIL_DEFS.length + " · 满 4 条确认退潮";
+          if (cnt) cnt.textContent = failDataReady()
+            ? ("已触发 " + onDefs.length + " / " + FAIL_DEFS.length + " · 满 4 条确认退潮")
+            : "无法判定（待数据/待确认）· 行情或涨停池未连通 · 点任意一条看阈值详情";
           var panel = document.getElementById("signalPanel");
           var chip = document.getElementById("ebbChip");
           var nowEbb = onDefs.length >= 4;
@@ -3990,37 +4033,80 @@
           INDICES.forEach(function (it) { fetchKline(it.sym, true); });
         }
 
-        /* ---------- JSONP fetch ---------- */
+        /* ---------- JSONP fetch：腾讯主源 + 东财备用源自动切换 ----------
+           2026-12-07 故障修复：此前只有腾讯单源，腾讯超时/连不上时全页断粮、
+           只能对同一死源指数退避重试，表现为「行情没刷新」。现改为双源：
+           腾讯连续失败 ≥2 次即切东财备用源（ulist 批量行情，字段映射回腾讯
+           字段位，下游渲染/信号/竞价逻辑零改动），备用源期间每 45 秒探测
+           一次腾讯主源，恢复后自动切回。 */
+        var emActive = false;      // 当前是否走东财备用源
+        var txProbeAt = 0;         // 备用源期间下次探测腾讯主源的时间
+        var emHostIdx = 0;
+        var EM_HOSTS = ["82.push2.eastmoney.com", "push2.eastmoney.com", "91.push2.eastmoney.com"];
+        var lastSrcName = "腾讯公开行情";
         function noteQuoteFail() {
           quoteFailStreak++;
           // 指数退避：3s → 6s → 12s → 24s → 30s 封顶，避免打爆接口
           quoteRetryAt = Date.now() + Math.min(1500 * Math.pow(2, quoteFailStreak), 30000);
         }
+        function quoteSuccess(srcName) {
+          lastOkAt = new Date();
+          quoteFailStreak = 0; quoteRetryAt = 0;
+          lastSrcName = srcName;
+          // 源延迟：行情时间戳（字段30）与本机时间之差
+          if (lastQuoteTime) {
+            var sd = Math.round((Date.now() - lastQuoteTime.getTime()) / 1000);
+            if (sd >= 0 && sd < 3600) lastSrcDelaySec = sd;
+          }
+          okStatus();
+          evaluateSignals();
+          // 分时线头跟随 1.5 秒实时行情：每次实时行情更新后，若图表开着且在分时页，立即重绘末端
+          try {
+            if (typeof chart !== "undefined" && chart && chart.open && chart.tab === "minute") {
+              updateChartHead();
+              drawChart();
+            }
+          } catch (e) {}
+        }
         function fetchQuotes() {
           if (inFlight || paused) return;
           if (Date.now() < quoteRetryAt) return; // 退避期内跳过本轮，主计时器不停
+          if (emActive && Date.now() < txProbeAt) { fetchQuotesEm(); return; }
+          fetchQuotesTx(emActive); // emActive 时本次为探测腾讯主源
+        }
+        function fetchQuotesTx(isProbe) {
           inFlight = true;
           var symbols = ALL.map(function (it) { return it.sym; }).join(",");
           var script = document.createElement("script");
           var settled = false;
-          var killer = setTimeout(function () {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            inFlight = false;
-            noteQuoteFail();
-            failStatus();
-          }, TIMEOUT_MS);
-
+          var killer = setTimeout(function () { fail(); }, TIMEOUT_MS);
           function cleanup() {
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
           }
-          script.onload = function () {
+          function fail() {
             if (settled) return;
             settled = true;
             cleanup();
             inFlight = false;
+            if (isProbe) {
+              // 探测主源仍失败：继续走备用源，不拉长退避；备用数据新鲜时不闪断状态
+              txProbeAt = Date.now() + 45000;
+              quoteRetryAt = 0;
+              if (lastOkAt && Date.now() - lastOkAt.getTime() < 20000) okStatus(); else failStatus();
+              return;
+            }
+            noteQuoteFail();
+            if (quoteFailStreak >= 2 && !emActive) {
+              // 腾讯连续失败 ≥2 次：切东财备用源，清除退避让备用源下一轮（1.5 秒内）立即接管
+              emActive = true;
+              txProbeAt = Date.now() + 45000;
+              quoteFailStreak = 0; quoteRetryAt = 0;
+            }
+            failStatus();
+          }
+          script.onload = function () {
+            if (settled) return;
             var got = 0;
             ALL.forEach(function (it) {
               var raw = window["v_" + it.sym];
@@ -4033,36 +4119,87 @@
               }
             });
             if (got > 0) {
-              lastOkAt = new Date();
-              quoteFailStreak = 0; quoteRetryAt = 0;
-              // 源延迟：腾讯行情时间戳（字段30）与本机时间之差
-              if (lastQuoteTime) {
-                var sd = Math.round((Date.now() - lastQuoteTime.getTime()) / 1000);
-                if (sd >= 0 && sd < 3600) lastSrcDelaySec = sd;
-              }
-              okStatus();
-              evaluateSignals();
-              // 分时线头跟随 1.5 秒实时行情：每次实时行情更新后，若图表开着且在分时页，立即重绘末端
-              try {
-                if (typeof chart !== "undefined" && chart && chart.open && chart.tab === "minute") {
-                  updateChartHead();
-                  drawChart();
-                }
-              } catch (e) {}
+              settled = true;
+              cleanup();
+              inFlight = false;
+              emActive = false;
+              quoteSuccess("腾讯公开行情");
             } else {
-              noteQuoteFail();
-              failStatus();
+              fail();
             }
           };
-          script.onerror = function () {
+          script.onerror = function () { fail(); };
+          script.src = "https://qt.gtimg.cn/q=" + symbols + "&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        function emSecid(sym) {
+          return (sym.indexOf("sh") === 0 ? "1." : "0.") + sym.slice(2);
+        }
+        function emTimeStr(sec) {
+          var d = new Date(sec * 1000);
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+        }
+        function fetchQuotesEm() {
+          inFlight = true;
+          var host = EM_HOSTS[emHostIdx % EM_HOSTS.length];
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () { fail(); }, TIMEOUT_MS);
+          function cleanup() {
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window.__quoteEmCb; } catch (e) { window.__quoteEmCb = undefined; }
+          }
+          function fail() {
             if (settled) return;
             settled = true;
             cleanup();
             inFlight = false;
+            emHostIdx++; // 换一个东财节点再试
             noteQuoteFail();
             failStatus();
+          }
+          window.__quoteEmCb = function (resp) {
+            if (settled) return;
+            var diff = resp && resp.data && resp.data.diff;
+            if (!diff || !diff.length) { fail(); return; }
+            var byCode = {};
+            diff.forEach(function (d) { if (d && d.f12) byCode[String(d.f12)] = d; });
+            var got = 0;
+            ALL.forEach(function (it) {
+              var d = byCode[it.code];
+              if (!d || !isFinite(parseFloat(d.f2))) return;
+              // 映射到腾讯字段位，renderQuote / buildTags / 竞价快照共用同一解析
+              var f = [];
+              for (var i = 0; i < 40; i++) f.push("0");
+              f[3] = String(d.f2);                            // 现价
+              f[4] = String(d.f18);                           // 昨收
+              f[5] = String(d.f17);                           // 今开
+              f[6] = String(d.f5);                            // 成交量（手）
+              f[30] = d.f124 ? emTimeStr(d.f124) : "";        // 行情时间 YYYYMMDDHHMMSS
+              f[31] = String(d.f4);                           // 涨跌额
+              f[32] = String(d.f3);                           // 涨跌幅 %
+              f[33] = String(d.f15);                          // 最高
+              f[34] = String(d.f16);                          // 最低
+              f[36] = String(d.f5);                           // 成交量（手）
+              f[37] = String((parseFloat(d.f6) || 0) / 10000); // 成交额 元 → 万元
+              renderQuote(it, f);
+              got++;
+            });
+            if (got > 0) {
+              settled = true;
+              cleanup();
+              inFlight = false;
+              quoteSuccess("东方财富备用行情");
+            } else {
+              fail();
+            }
           };
-          script.src = "https://qt.gtimg.cn/q=" + symbols + "&_=" + Date.now();
+          script.onerror = function () { fail(); };
+          var secids = ALL.map(function (it) { return emSecid(it.sym); }).join(",");
+          script.src = "https://" + host + "/api/qt/ulist.np/get?cb=__quoteEmCb&secids=" + secids +
+            "&fields=f12,f2,f3,f4,f5,f6,f15,f16,f17,f18,f124&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
           document.head.appendChild(script);
         }
 
@@ -4624,7 +4761,7 @@
             stopTimer();
             if (lastOkAt) {
               setStatus("idle", "已暂停自动刷新 · 显示最后一次数据",
-                "最后更新 " + fmtClock(lastOkAt) + " · 腾讯公开行情");
+                "最后更新 " + fmtClock(lastOkAt) + " · " + lastSrcName);
             }
           } else {
             startTimer();
@@ -4640,6 +4777,17 @@
           var vs0 = valueRefBtn.querySelector("span");
           if (vs0) vs0.textContent = valueRefOpen ? "实时评分参考（非推荐）· 点击收起" : "实时评分参考（非推荐）";
           if (valueRefOpen) renderValue();
+        });
+
+        /* ---------- 竞价口径折叠（默认折叠） ---------- */
+        var aucNoteOpen = false;
+        var aucNoteBtn = document.getElementById("aucNoteBtn");
+        if (aucNoteBtn) aucNoteBtn.addEventListener("click", function () {
+          aucNoteOpen = !aucNoteOpen;
+          var ab = document.getElementById("aucNoteBody");
+          if (ab) ab.style.display = aucNoteOpen ? "" : "none";
+          var as0 = aucNoteBtn.querySelector("span");
+          if (as0) as0.textContent = aucNoteOpen ? "竞价口径（点击收起）" : "竞价口径";
         });
 
         /* ---------- 历史推荐折叠 ---------- */
@@ -4706,6 +4854,7 @@
         document.addEventListener("visibilitychange", function () {
           if (document.hidden) { stopTimer(); }
           else if (!paused) {
+            quoteRetryAt = 0; // 回到前台立即重试，不等失败退避走完
             startTimer(); fetchQuotes();
             if (!news.at || Date.now() - news.at.getTime() > 55000) fetchNews();
           }
