@@ -62,6 +62,35 @@
       .sb-chip.sb-buy { background: var(--up); border-color: var(--up); color: #fff; }
       .sb-chip.sb-ebb { background: var(--up); border-color: var(--up); color: #fff; animation: pulse 1.2s ease-in-out infinite; }
       .statusbar .freshness { margin-top: 0; }
+      /* ---------- 数据源健康状态（每路分开显示） ---------- */
+      .sb-health { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; align-items: center; }
+      .hchip {
+        font-size: 11px; font-weight: 700; line-height: 1.5;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px;
+        padding: 2px 7px; white-space: nowrap; color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .hchip .hdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); margin: 0 4px 0 1px; vertical-align: 1px; }
+      .hchip.ok { border-color: rgba(18,185,129,.55); color: #7be3c3; }
+      .hchip.ok .hdot { background: var(--down); }
+      .hchip.warn { border-color: var(--amber); color: #ffd88a; }
+      .hchip.warn .hdot { background: var(--amber); }
+      .hchip.bad { border-color: var(--up); color: #ffb3b8; }
+      .hchip.bad .hdot { background: var(--up); }
+      /* ---------- 个股公告 ---------- */
+      .ann-panel { border-color: #4a2e2e; }
+      .ann-row { border-bottom: 1px solid var(--line); padding: 9px 2px; }
+      .ann-row:last-child { border-bottom: none; }
+      .ann-row.is-new { background: rgba(255,77,87,.08); border-radius: 8px; padding-left: 7px; padding-right: 7px; }
+      .ann-top { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; }
+      .ann-badge { font-size: 10.5px; font-weight: 800; background: var(--up); color: #fff; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+      .ann-stock { font-size: 13.5px; font-weight: 800; }
+      .ann-group { font-size: 10.5px; font-weight: 700; color: var(--accent); background: rgba(232,177,58,.13); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+      .ann-col { font-size: 10.5px; font-weight: 600; color: var(--ink-2); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+      .ann-time { font-size: 11.5px; font-family: var(--mono); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; margin-left: auto; }
+      .ann-title { font-size: 13.5px; font-weight: 600; line-height: 1.55; margin-top: 3px; }
+      .ann-title a { color: var(--ink); text-decoration: none; }
+      .ann-title a:active { color: var(--accent); }
       .icon-btn { min-width: 2.5rem; padding: 0 9px; font-size: 15px; line-height: 1; }
       .dot {
         width: 9px; height: 9px; border-radius: 50%;
@@ -866,6 +895,7 @@
         <span class="sb-chip" id="sbSignal">买入信号：无</span>
         <span class="freshness" id="freshnessBar">数据 — · 等待首次行情</span>
       </div>
+      <div class="sb-health" id="healthBar" aria-label="数据源健康状态"></div>
     </div>
 
     <main class="wrap">
@@ -882,7 +912,7 @@
         <div class="auc-head"><span class="auc-title">竞价小结 · 主动抢识别</span><span class="auc-date" id="auctionDate">竞价记录读取中</span></div>
         <div id="auctionBody"><div class="auc-empty">竞价记录读取中…</div></div>
         <button class="fold-btn" type="button" id="aucNoteBtn" style="margin-top:8px;"><span>竞价口径</span><span class="fold-hint">免费源量价估算口径 · 默认折叠</span></button>
-        <div id="aucNoteBody" style="display:none;"><div class="auc-note">免费源量价估算口径：竞价涨幅 = 竞价价相对昨收；竞价量比 ≈ 竞价成交量 ÷（昨日全天成交量 ÷ 240）。「竞价主动抢」= 涨幅居观察池（8 自选 + 3 中位）前三、量比 ≥1.5、且 09:20 后竞价价继续上抬 ≥0.3 个百分点；「无溢价」= 竞价涨幅 ≤0 或量比 &lt;0.8；「竞价弱」= 低开 ≥1.5% 且量比 &lt;1。页面 09:25 后才打开的按开盘价与首笔量推断并标注「推断」（无上抬数据）；记录存本机 30 天，非交易时段显示最近一次并注明日期。</div></div>
+        <div id="aucNoteBody" style="display:none;"><div class="auc-note">免费源量价估算口径：竞价涨幅 = 竞价价相对昨收；竞价量比 ≈ 竞价成交量 ÷（昨日全天成交量 ÷ 240）。「竞价主动抢」= 涨幅居观察池（8 自选 + 3 中位）前三、量比 ≥1.5、且 09:20 后竞价价继续上抬 ≥0.3 个百分点；「无溢价」= 竞价涨幅 ≤0 或量比 &lt;0.8；「竞价弱」= 低开 ≥1.5% 且量比 &lt;1。页面 09:25 后才打开的按开盘价推断并标注「推断」（无上抬数据；抓不到竞价量时无量比、仅按开盘涨幅排名推断主动抢并标「无量比」）；周末/盘前打开时按最近交易日开盘价推断并注明日期。记录存本机 30 天，非交易时段显示最近一次并注明日期。</div></div>
       </section>
 
       <!-- 推荐池：承接确认锁定 -->
@@ -927,7 +957,7 @@
         <h3 class="fail-h">失效信号 · 状态灯 <span class="cnt" id="failCount">逐条实时判定中 · 点任意一条看阈值详情</span></h3>
         <div id="failList"></div>
         <div class="rules">
-          <b>信号口径</b> — 中军企稳：神州数码 / 拓维信息 / 四川长虹任一低开或盘中下探后收复开盘价或昨收、且较日内低点反弹 &gt;2%，或三只中军中两只翻红，触发时列出是哪几只及各自涨跌幅；新首板 / 300 新面孔：东方财富当日涨停池中连板数 = 1 的为新首板，代码 300 开头单独标「300 新面孔」，接口未连通时明确标注、不造假，并以自选涨停（主板 ≥+9.7%、创业板 ≥+19.5%）作降级提示；失效信号逐条判定（当前值 / 阈值 / 是否触发 / 触发时间见上），满 4 条触发「退潮确认」，横幅变红；「无新首板」「300 无新面孔」在 10:00 后才判定，避免开盘初期误报。非交易时段按最近收盘数据检出，触发时间为本页检出时间。涨停池约每 15 秒同步一次。
+          <b>信号口径</b> — 中军企稳：神州数码 / 拓维信息 / 四川长虹任一低开或盘中下探后收复开盘价或昨收、且较日内低点反弹 &gt;2%，或三只中军中两只翻红，触发时列出是哪几只及各自涨跌幅；新首板 / 300 新面孔：东方财富当日涨停池中连板数 = 1 的为新首板，代码 300 开头单独标「300 新面孔」，东财涨停池未连通或空返回时先切同花顺涨停池备用口径判定首板（状态行标注来源），备用也不可用时明确标「无法判定」、不显示旧数，并以自选涨停（主板 ≥+9.7%、创业板 ≥+19.5%）作降级提示；失效信号逐条判定（当前值 / 阈值 / 是否触发 / 触发时间见上），满 4 条触发「退潮确认」，横幅变红；「无新首板」「300 无新面孔」在 10:00 后才判定，避免开盘初期误报。非交易时段按最近收盘数据检出，触发时间为本页检出时间。涨停池约每 15 秒同步一次。
         </div>
       </section>
 
@@ -1157,6 +1187,14 @@
 
       <!-- PAGE 7: 消息面 -->
       <div class="page" data-page-panel="news" id="page-news">
+      <!-- 个股公告：自选 + 中位观察 -->
+      <section class="panel ann-panel" aria-label="个股公告">
+        <h2>个股公告 · 自选+中位观察 <span class="tag">防漏检</span> <span class="note">东方财富公告接口 · 约 5 分钟刷新 · 今日新公告标红置顶</span></h2>
+        <div class="news-status" id="annStatus">公告：正在连接东方财富公告接口（np-anotice-stock.eastmoney.com）…</div>
+        <div id="annList"><div class="news-empty">公告连接中…等待首批公告返回</div></div>
+        <div class="rules"><b>口径</b> — 监测 8 只自选 + 3 只中位观察（深圳华强 / 云鼎科技 / 中国长城）共 11 只的最新公告，按发布时间倒序；发布时间或公告日期为今天的标「新公告」，页面开着时新到的公告会在决策页信号区提示、底部「消息」页签亮红点。点标题看东方财富公告原文。接口不可用时明确标注未连通、无法判定有无新公告，不造假。公告只作事件提示，利好利空要看内容与盘面承接，不单凭标题下单。</div>
+      </section>
+
       <!-- 华为昇腾相关 -->
       <section class="panel news-main-panel" aria-label="华为昇腾消息">
         <h2>消息面 · 华为昇腾相关 <span class="tag">催化</span> <span class="note">东方财富财经快讯 · 约 60 秒刷新 · 标题/摘要含关键词命中置顶</span></h2>
@@ -1212,7 +1250,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 连板梯队 / 分支聚合来自东方财富公开接口（push2ex.eastmoney.com），「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率来东方财富炸板池（getTopicZBPool），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标注未连通、不造假；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。接口断线时保留最后一次数据并明确标注，不作实时显示。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 5 分钟刷新），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（newsapi.eastmoney.com 7×24 快讯），约每 60 秒同步最新 50 条，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。涨跌家数现有接口未提供，盘面条已明确标注。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -1267,9 +1305,10 @@
         var failState = {};   // 失效条件 key -> {state, at}
         var xjBreak = null;   // 旋极破位跟踪 {amt: 破位时成交额(万)}
         var quoteCycles = 0;  // 行情刷新计数（涨停池约每 8 个周期同步一次）
-        var zt = { state: "pending", pool: [], first: [], first300: [], known: {}, at: null };
+        // 池状态：pending 连接中 / ok 东财主源 / backup 备用口径 / empty 主源空返回 / fail 主源未连通（empty/fail 时不显示旧数，标无法判定）
+        var zt = { state: "pending", pool: [], poolCount: null, first: [], first300: [], known: {}, at: null, source: "", downReason: "", backupFail: false };
         var ztInFlight = false;
-        var dt = { state: "pending", count: null, at: null };
+        var dt = { state: "pending", count: null, at: null, source: "", downReason: "", backupFail: false };
         var dtInFlight = false;
         var emoDates = [];        // 近6个交易日 [{key:'YYYYMMDD', label:'MM-DD', wk:'周一'}] 旧→新
         var emoData = {};         // key -> {ztCount, dtCount, maxBoard, cm20, ztOk, dtOk}
@@ -1287,8 +1326,13 @@
         var klineSeq = 0;     // K线 _var 唯一序号
         var yidong = {};      // sym -> {dev10, dev3, level:'red'|'yellow'|null, idxName}
         var auctionVol = {};  // sym -> 竞价成交量(手)：本页 9:25–9:31 首笔抓到才有
-        var zb = { state: "pending", count: null, at: null };
+        var zb = { state: "pending", count: null, at: null, source: "", downReason: "", backupFail: false };
         var zbInFlight = false;
+        var poolBakInFlight = { zt: false, dt: false, zb: false }; // 备用口径请求在途标记
+        var quoteHealth = { state: "pending", at: null, src: "" }; // 行情源健康（健康条用）
+        var ann = { state: "pending", list: [], at: null, known: {}, seenInit: false, unseenNew: false, todayCount: 0 };
+        var annInFlight = false;
+        var annSeq = 0;
         var promo = { state: "pending", rate: null, hit: 0, base: 0, yKey: "" };
         var promoBaseCodes = null; // 昨日涨停池代码集合 {code:true}
         var fenli = { active: false, moverNames: [], branchNames: [] };
@@ -1537,8 +1581,9 @@
             var label = "";
             var weakVol = (ratio === null || ratio < 1.0);
             if (e.pct <= -1.5 && weakVol) label = "weak";
-            else if (rank[sym] <= 3 && e.pct > 0.5 && ratio !== null && ratio >= 1.5 &&
-                     (rec.inferred || (typeof e.rise === "number" && e.rise >= 0.3))) label = "grab";
+            else if (rank[sym] <= 3 && e.pct > 0.5 &&
+                     ((ratio !== null && ratio >= 1.5 && (rec.inferred || (typeof e.rise === "number" && e.rise >= 0.3))) ||
+                      (rec.inferred && ratio === null))) label = "grab"; // 推断且抓不到竞价量：仅按开盘涨幅排名推断，标签标「无量比」
             else if (e.pct <= 0 || (ratio !== null && ratio < 0.8)) label = "noprem";
             out[sym] = { label: label, ratio: ratio, rank: rank[sym] };
           });
@@ -1563,12 +1608,36 @@
           aucCacheCls = rec ? classifyAuction(rec) : null;
           return { rec: rec, cls: aucCacheCls };
         }
+        // 页面打开太晚（错过 09:15–09:25 快照窗）：用开盘价推断竞价，标注「推断」，只建一次
+        function buildInferredAuction(store, dateStr) {
+          if (store[dateStr]) return false;
+          var inf = {};
+          OBSERVE.forEach(function (it) {
+            var q = quotes[it.sym];
+            if (!q || !q.qt || quoteDay(q.qt) !== dateStr) return;
+            if (!isFinite(q.open) || q.open <= 0 || !isFinite(q.prevClose) || q.prevClose <= 0) return;
+            inf[it.sym] = { name: it.name, pct: (q.open / q.prevClose - 1) * 100, vol: auctionVol[it.sym] || null, rise: null };
+          });
+          if (Object.keys(inf).length >= 4) {
+            store[dateStr] = { date: dateStr, inferred: true, items: inf };
+            saveAucStore(store);
+            return true;
+          }
+          return false;
+        }
         function updateAuctionLifecycle() {
           var today = beijingToday();
           var now = shanghaiNow();
+          var store = loadAucStore();
+          // 周末/盘前打开：行情是最近交易日的，按其开盘价补推断记录（注明日期，不冒充今日竞价）
+          var qd = null;
+          for (var i = 0; i < OBSERVE.length; i++) {
+            var q0 = quotes[OBSERVE[i].sym];
+            if (q0 && q0.qt) { qd = quoteDay(q0.qt); break; }
+          }
+          if (qd && qd < today) buildInferredAuction(store, qd);
           if (now.day === 0 || now.day === 6) return;
           if (now.mins < 565) return; // 09:25 前只记录快照，不定格
-          var store = loadAucStore();
           if (store[today]) return;
           var items = aucItemsFromSnaps();
           if (Object.keys(items).length) {
@@ -1576,18 +1645,7 @@
             saveAucStore(store);
             return;
           }
-          // 09:25 后才打开页面：只能用开盘价与首笔量（auctionVol）推断，标注「推断」，只建一次
-          var inf = {};
-          OBSERVE.forEach(function (it) {
-            var q = quotes[it.sym];
-            if (!q || !q.qt || quoteDay(q.qt) !== today) return;
-            if (!isFinite(q.open) || q.open <= 0 || !isFinite(q.prevClose) || q.prevClose <= 0) return;
-            inf[it.sym] = { name: it.name, pct: (q.open / q.prevClose - 1) * 100, vol: auctionVol[it.sym] || null, rise: null };
-          });
-          if (Object.keys(inf).length >= 4) {
-            store[today] = { date: today, inferred: true, items: inf };
-            saveAucStore(store);
-          }
+          buildInferredAuction(store, today);
         }
         function aucTagHtml(it) {
           if (OBSERVE.indexOf(it) === -1) return "";
@@ -1598,7 +1656,7 @@
           var c = c0.cls[it.sym];
           if (!e || !c || !c.label) return "";
           var ratioTxt = (c.ratio !== null && isFinite(c.ratio)) ? " · 量比≈" + c.ratio.toFixed(1) : "";
-          var inf = rec.inferred ? "·推断" : "";
+          var inf = rec.inferred ? ("·推断" + (c.ratio === null ? "·无量比" : "")) : "";
           if (c.label === "grab") return '<span class="tag2 t-up2">竞价主动抢 ' + fmtSigned(e.pct) + ratioTxt + inf + "</span>";
           if (c.label === "weak") return '<span class="tag2 t-dn2">竞价弱 ' + fmtSigned(e.pct) + ratioTxt + inf + "</span>";
           return '<span class="tag2 t-watch">无溢价 ' + fmtSigned(e.pct) + ratioTxt + inf + "</span>";
@@ -1619,9 +1677,13 @@
           var use = live || rec;
           if (!use) {
             var pastAuction = (now.day === 0 || now.day === 6) || now.mins >= 565; // 09:25 已过或周末：今日不会再有竞价
-            if (pastAuction) {
+            var hasQuotes = OBSERVE.some(function (it) { return quotes[it.sym] && quotes[it.sym].qt; });
+            if (pastAuction && !hasQuotes) {
+              if (dateEl) dateEl.textContent = today + " · 竞价记录读取中";
+              body.innerHTML = '<div class="auc-empty">等待行情到达后，按开盘价自动推断今日竞价并标注「推断」…</div>';
+            } else if (pastAuction) {
               if (dateEl) dateEl.textContent = today + " · 今日无竞价记录";
-              body.innerHTML = '<div class="auc-empty">今日无竞价记录（页面未在 09:15–09:25 打开或行情未连通），不估算冒充。</div>';
+              body.innerHTML = '<div class="auc-empty">今日无竞价记录（行情未连通或开盘价缺失，无法推断），不估算冒充。</div>';
             } else {
               if (dateEl) dateEl.textContent = today + " · 等待竞价";
               body.innerHTML = '<div class="auc-empty">等待竞价 · 今日 09:15–09:25 页面打开时自动记录竞价快照，09:25 定格；暂无竞价记录，不估算冒充。</div>';
@@ -1634,14 +1696,15 @@
             var e = use.items[sym];
             var c = clsMap[sym];
             if (!c) return;
-            var txt = e.name + " " + fmtSigned(e.pct) + ((c.ratio !== null && isFinite(c.ratio)) ? " · 量比≈" + c.ratio.toFixed(1) : " · 量比待日K");
+            var txt = e.name + " " + fmtSigned(e.pct) + ((c.ratio !== null && isFinite(c.ratio)) ? " · 量比≈" + c.ratio.toFixed(1)
+              : (e.vol ? " · 量比待日K" : " · 无量比"));
             if (c.label === "grab") grab.push(txt);
             else if (c.label === "noprem") noprem.push(txt);
             else if (c.label === "weak") weak.push(txt);
           });
           if (dateEl) {
             dateEl.textContent = use.date + (use.live ? " · 竞价进行中（实时估算，09:25 定格）"
-              : use.inferred ? " · 推断（页面 09:25 后打开，按开盘价与首笔量）"
+              : use.inferred ? " · 推断（页面打开太晚，按开盘价推断）"
               : use.date === today ? " · 09:25 已定格" : " · 最近一次竞价记录（非今日）");
           }
           var html = "";
@@ -1758,6 +1821,8 @@
           }
         }
         function failStatus() {
+          quoteHealth.state = "fail";
+          renderHealth();
           if (lastOkAt) {
             setStatus("dead", "行情连接中断 · 显示最后一次数据",
               "最后更新 " + fmtClock(lastOkAt) + " · 正在自动重试 · 主源腾讯 / 备用东财自动切换");
@@ -2041,8 +2106,64 @@
           document.head.appendChild(script);
         }
 
+        /* ---------- 数据源健康状态：每路分开显示，哪路断一眼知道 ---------- */
+        function ztUsable() { return zt.state === "ok" || zt.state === "backup"; }
+        function poolDownTxt(st) { return st === "empty" ? "空返回·无法判定" : "未连通·无法判定"; }
+        function hchip(label, cls, txt, title) {
+          return '<span class="hchip ' + cls + '" title="' + escHtml(title || "") + '">' + label +
+            '<span class="hdot"></span>' + escHtml(txt) + "</span>";
+        }
+        function poolChip(label, o) {
+          var atTxt = o.at ? " · 更新 " + fmtClock(o.at) : "";
+          if (o.state === "ok") {
+            var stale = o.at && isTrading() && (Date.now() - o.at.getTime() > 90000);
+            return hchip(label, stale ? "warn" : "ok", stale ? "延迟" : "正常", label + "：" + (o.source || "东方财富") + atTxt);
+          }
+          if (o.state === "backup") return hchip(label, "warn", "备用口径", label + "：主源" + (o.downReason === "empty" ? "空返回" : "未连通") + "，已切" + (o.source || "备用源") + atTxt);
+          if (o.state === "empty") return hchip(label, "bad", "空返回", label + "：主源空返回，无法判定" + (o.backupFail ? "，备用口径也未连通" : "，备用口径连接中"));
+          if (o.state === "fail") return hchip(label, "bad", "断", label + "：主源未连通，无法判定" + (o.backupFail ? "，备用口径也未连通" : "，备用口径连接中"));
+          return hchip(label, "", "连接中", label + "：连接中");
+        }
+        function renderHealth() {
+          var box = document.getElementById("healthBar");
+          if (!box) return;
+          var chips = [];
+          // 行情（腾讯主源 / 东财备用）
+          if (paused) chips.push(hchip("行情", "warn", "已暂停", "行情：已手动暂停刷新"));
+          else if (quoteHealth.state === "ok") {
+            var qAge = quoteHealth.at ? (Date.now() - quoteHealth.at.getTime()) / 1000 : 999;
+            if (typeof emActive !== "undefined" && emActive) chips.push(hchip("行情", "warn", "备用源", "行情：腾讯主源断，已切东方财富备用源"));
+            else if (isTrading() && qAge > 30) chips.push(hchip("行情", "warn", "延迟", "行情：" + quoteHealth.src + " · " + Math.round(qAge) + " 秒未更新"));
+            else chips.push(hchip("行情", "ok", "正常", "行情：" + quoteHealth.src + (quoteHealth.at ? " · 更新 " + fmtClock(quoteHealth.at) : "")));
+          } else if (quoteHealth.state === "fail") chips.push(hchip("行情", "bad", "断", "行情：腾讯主源与东财备用源均未连通，自动重试中"));
+          else chips.push(hchip("行情", "", "连接中", "行情：连接中"));
+          chips.push(poolChip("涨停池", zt));
+          chips.push(poolChip("跌停池", dt));
+          chips.push(poolChip("炸板池", zb));
+          // 涨速榜
+          if (movers.state === "ok") chips.push(hchip("涨速榜", "ok", "正常", "涨速榜：东方财富全市场" + (movers.at ? " · 更新 " + fmtClock(movers.at) : "")));
+          else if (movers.state === "fail") chips.push(hchip("涨速榜", "warn", "降级自选", "涨速榜：全市场接口未连通，已降级为自选股排序"));
+          else chips.push(hchip("涨速榜", "", "连接中", "涨速榜：连接中"));
+          // 快讯
+          if (news.state === "ok") {
+            var nStale = news.at && (Date.now() - news.at.getTime() > 180000);
+            chips.push(hchip("快讯", nStale ? "warn" : "ok", nStale ? "延迟" : "正常", "快讯：东方财富财经快讯" + (news.at ? " · 更新 " + fmtClock(news.at) : "")));
+          } else if (news.state === "fail") chips.push(hchip("快讯", "bad", "断", "快讯：接口未连通" + (news.list.length ? "，保留最后一次数据" : "")));
+          else chips.push(hchip("快讯", "", "连接中", "快讯：连接中"));
+          // 公告
+          if (ann.state === "ok") {
+            var aStale = ann.at && (Date.now() - ann.at.getTime() > 900000);
+            chips.push(hchip("公告", aStale ? "warn" : "ok",
+              ann.todayCount > 0 ? "新公告" + ann.todayCount + "条" : (aStale ? "延迟" : "正常"),
+              "公告：东方财富公告接口 · 监测自选+中位11只" + (ann.at ? " · 更新 " + fmtClock(ann.at) : "")));
+          } else if (ann.state === "fail") chips.push(hchip("公告", "bad", "断", "公告：接口未连通，无法判定有无新公告"));
+          else chips.push(hchip("公告", "", "连接中", "公告：连接中"));
+          box.innerHTML = chips.join("");
+        }
+
         /* ---------- 数据新鲜度：更新间隔 + 源延迟 ---------- */
         function renderFreshness() {
+          renderHealth();
           var el = document.getElementById("freshnessBar");
           if (!el) return;
           if (!lastOkAt) {
@@ -2103,8 +2224,8 @@
             if (active && (mNames.length || bNames.length)) {
               box.hidden = false;
               box.innerHTML = "<b>分离品种提示</b> — 创业板指 " + fmtPct(cyb.pct) + "（跌超 1%），逆势走强的非主线方向正与指数分离：" +
-                (mNames.length ? "涨速榜逆势 <b>" + mNames.slice(0, 5).join("、") + "</b>；" : "") +
-                (bNames.length ? "涨停逆势板块 <b>" + bNames.slice(0, 4).join("、") + "</b>。" : "") +
+                (mNames.length ? "涨速榜逆势 <b>" + escHtml(mNames.slice(0, 5).join("、")) + "</b>；" : "") +
+                (bNames.length ? "涨停逆势板块 <b>" + escHtml(bNames.slice(0, 4).join("、")) + "</b>。" : "") +
                 "分离只是走强第一步，成不成立看次日梯队承接，不单日追认。";
             } else if (active) {
               box.hidden = false;
@@ -2114,8 +2235,8 @@
           if (active && (mNames.length || bNames.length)) {
             fireSignal("fenli", "face", "分离品种 · 指数大跌逆势走强",
               "创业板指 <b>" + fmtPct(cyb.pct) + "</b>：" +
-              (mNames.length ? "涨速榜逆势 <b>" + mNames.slice(0, 4).join("、") + "</b>" : "") +
-              (bNames.length ? " · 涨停逆势板块 <b>" + bNames.slice(0, 3).join("、") + "</b>" : "") +
+              (mNames.length ? "涨速榜逆势 <b>" + escHtml(mNames.slice(0, 4).join("、")) + "</b>" : "") +
+              (bNames.length ? " · 涨停逆势板块 <b>" + escHtml(bNames.slice(0, 3).join("、")) + "</b>" : "") +
               "。与指数分离，先看梯队承接再定性。", false);
           } else {
             removeSignal("fenli");
@@ -2127,30 +2248,40 @@
         function renderIndicators() {
           var zbEl = document.getElementById("indZB"), zbSub = document.getElementById("indZBSub"), zbItem = document.getElementById("indZBItem");
           if (zbEl) {
-            if (zb.state === "ok" && zt.state === "ok" && (zt.pool.length + zb.count) > 0) {
-              var rate = zb.count / (zt.pool.length + zb.count) * 100;
+            var ztCnt = (zt.poolCount !== null && zt.poolCount !== undefined) ? zt.poolCount : zt.pool.length;
+            if ((zb.state === "ok" || zb.state === "backup") && ztUsable() && (ztCnt + zb.count) > 0) {
+              var rate = zb.count / (ztCnt + zb.count) * 100;
               zbEl.textContent = rate.toFixed(1) + "%";
-              zbSub.textContent = "炸板 " + zb.count + " 只 · 涨停 " + zt.pool.length + " 只 · 更新 " + (zb.at ? fmtClock(zb.at) : "—") + (rate >= 40 ? " · 炸板率偏高，接力意愿差" : "");
+              zbSub.textContent = "炸板 " + zb.count + " 只 · 涨停 " + ztCnt + " 只 · 更新 " + (zb.at ? fmtClock(zb.at) : "—") +
+                ((zb.state === "backup" || zt.state === "backup") ? " · 含备用口径估算" : "") +
+                (rate >= 40 ? " · 炸板率偏高，接力意愿差" : "");
               if (zbItem) zbItem.classList.toggle("hot", rate >= 40);
-            } else if (zb.state === "fail" || zt.state === "fail") {
-              zbEl.textContent = "未连通";
-              zbSub.textContent = "炸板池 / 涨停池接口无响应，不估算不造假";
+            } else if (zb.state === "fail" || zb.state === "empty" || zt.state === "fail" || zt.state === "empty") {
+              zbEl.textContent = "无法判定";
+              var zbWhy = [];
+              if (zb.state === "fail" || zb.state === "empty") zbWhy.push("炸板池" + poolDownTxt(zb.state));
+              if (zt.state === "fail" || zt.state === "empty") zbWhy.push("涨停池" + poolDownTxt(zt.state));
+              zbSub.textContent = zbWhy.join(" · ") +
+                " · 不显示旧数" + (zb.backupFail || zt.backupFail ? " · 备用口径也未连通" : " · 备用口径连接中");
               if (zbItem) zbItem.classList.remove("hot");
             }
           }
           var pEl = document.getElementById("indPromo"), pSub = document.getElementById("indPromoSub");
           if (pEl) {
-            if (promo.state === "ok") {
+            if (promo.state === "ok" && ztUsable()) {
               pEl.textContent = promo.rate.toFixed(1) + "%";
-              pSub.textContent = "昨日（" + promo.yKey + "）涨停 " + promo.base + " 只 → 今日再涨停 " + promo.hit + " 只";
-            } else if (promo.state === "fail") {
-              pEl.textContent = "未连通";
-              pSub.textContent = "昨日涨停池无数据，晋级率不估算";
+              pSub.textContent = "昨日（" + promo.yKey + "）涨停 " + promo.base + " 只 → 今日再涨停 " + promo.hit + " 只" +
+                (zt.state === "backup" ? " · 今日涨停为同花顺备用口径" : "");
+            } else if (promo.state === "fail" || zt.state === "fail" || zt.state === "empty") {
+              pEl.textContent = "无法判定";
+              pSub.textContent = (zt.state === "fail" || zt.state === "empty")
+                ? "今日涨停池" + poolDownTxt(zt.state) + "，晋级率不显示旧数"
+                : "昨日涨停池无数据/空返回，晋级率无法判定";
             }
           }
         }
         function computePromo() {
-          if (!promoBaseCodes || zt.state !== "ok") return;
+          if (!promoBaseCodes || !ztUsable()) return;
           if (emoDates.length && emoDates[emoDates.length - 1].key !== beijingToday().replace(/-/g, "")) return; // 非交易日不比对
           var base = Object.keys(promoBaseCodes).length;
           if (!base) return;
@@ -2190,10 +2321,10 @@
         }
 
         /* ---------- 结论条 / 盘面条 / 梯队 ---------- */
-        // 失效计数可判定性：关键个股行情已到且涨停池已连通才给出 X/5；否则明确标注无法判定，不以 0/5 冒充确定结论
+        // 失效计数可判定性：关键个股行情已到且涨停池可用（主源或备用口径）才给出 X/5；否则明确标注无法判定，不以 0/5 冒充确定结论
         function failDataReady() {
           var g = quotes[GAOBIAO.sym];
-          return !!(g && isFinite(g.price)) && zt.state === "ok";
+          return !!(g && isFinite(g.price)) && ztUsable();
         }
         function failOnCount() {
           return FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
@@ -2208,11 +2339,11 @@
           var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
           var zjStable = !!sigState["zj"];
           var firstTxt, phase, clsName;
-          if (zt.state === "ok") firstTxt = zt.first.length > 0 ? ("新首板 " + zt.first.length + " 只") : "无新首板";
-          else if (zt.state === "fail") firstTxt = "首板待确认（涨停池未连通）";
+          if (ztUsable()) firstTxt = (zt.first.length > 0 ? ("新首板 " + zt.first.length + " 只") : "无新首板") + (zt.state === "backup" ? "（备用口径）" : "");
+          else if (zt.state === "fail" || zt.state === "empty") firstTxt = "首板无法判定（涨停池" + (zt.state === "empty" ? "空返回" : "未连通") + "）";
           else firstTxt = "首板判定中";
           if (failOn >= 4) { phase = "退潮确认"; clsName = "ebb"; }
-          else if (zjStable && zt.state === "ok" && zt.first.length > 0 && failOn <= 1) { phase = "修复中"; clsName = "repair"; }
+          else if (zjStable && ztUsable() && zt.first.length > 0 && failOn <= 1) { phase = "修复中"; clsName = "repair"; }
           else { phase = "分歧验证中"; clsName = "verify"; }
           bar.className = "conclusion " + clsName;
           txt.textContent = "昇腾：" + phase + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜" + failCountStr();
@@ -2279,18 +2410,18 @@
           var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
           var zjStable = !!sigState["zj"];
           var maxBoard = null;
-          if (zt.state === "ok") {
+          if (ztUsable()) {
             zt.pool.forEach(function (it) {
               var n = lbcOfItem(it);
               if (n !== null && (maxBoard === null || n > maxBoard)) maxBoard = n;
             });
           }
-          var firstTxt = zt.state === "ok" ? ("新首板 " + zt.first.length + " 只") : "新首板待确认（涨停池未连通）";
-          var face300Txt = zt.state === "ok" ? ("300 新面孔 " + zt.first300.length + " 只") : "300 新面孔待确认";
-          var ladderTxt = maxBoard !== null ? ("梯队最高 " + maxBoard + " 板") : "梯队最高板待确认";
+          var firstTxt = ztUsable() ? ("新首板 " + zt.first.length + " 只") : "新首板无法判定（涨停池" + (zt.state === "empty" ? "空返回" : "未连通") + "）";
+          var face300Txt = ztUsable() ? ("300 新面孔 " + zt.first300.length + " 只") : "300 新面孔无法判定";
+          var ladderTxt = maxBoard !== null ? ("梯队最高 " + maxBoard + " 板" + (zt.state === "backup" ? "（备用口径）" : "")) : "梯队最高板无法判定";
           var verdict;
           if (failOn >= 4) verdict = "退潮确认，按退潮处理";
-          else if (zjStable && zt.state === "ok" && zt.first.length > 0 && failOn <= 1) verdict = "修复成立，二波验证占优";
+          else if (zjStable && ztUsable() && zt.first.length > 0 && failOn <= 1) verdict = "修复成立，二波验证占优";
           else verdict = "分歧验证未决，二波生死仍看次日承接";
           txt.className = "ar-text";
           txt.textContent = "今日复盘：" + verdict + "｜中军" + (zjStable ? "已企稳" : "未企稳") + "｜" + firstTxt + "｜" + face300Txt + "｜" + failCountStr() + "｜" + ladderTxt + "。";
@@ -2311,12 +2442,14 @@
           var ztEl = document.getElementById("mbZT"), ztSub = document.getElementById("mbZTSub");
           if (ztEl) {
             if (zt.state === "ok") { ztEl.textContent = zt.pool.length + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 东方财富涨停池"; }
-            else if (zt.state === "fail") { ztEl.textContent = "未连通"; if (ztSub) ztSub.textContent = "涨停池接口无响应，不估算"; }
+            else if (zt.state === "backup") { ztEl.textContent = (zt.poolCount !== null ? zt.poolCount : zt.pool.length) + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 同花顺备用口径（东财主源" + (zt.downReason === "empty" ? "空返回" : "未连通") + "）"; }
+            else if (zt.state === "fail" || zt.state === "empty") { ztEl.textContent = "无法判定"; if (ztSub) ztSub.textContent = "涨停池" + poolDownTxt(zt.state) + "，不显示旧数" + (zt.backupFail ? " · 备用也未连通" : " · 备用连接中"); }
           }
           var dtEl = document.getElementById("mbDT"), dtSub = document.getElementById("mbDTSub");
           if (dtEl) {
             if (dt.state === "ok") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "东方财富跌停池"; }
-            else if (dt.state === "fail") { dtEl.textContent = "未连通"; if (dtSub) dtSub.textContent = "跌停池接口无响应，不估算"; }
+            else if (dt.state === "backup") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "新浪涨幅榜扫描备用估算（东财主源" + (dt.downReason === "empty" ? "空返回" : "未连通") + "）"; }
+            else if (dt.state === "fail" || dt.state === "empty") { dtEl.textContent = "无法判定"; if (dtSub) dtSub.textContent = "跌停池" + poolDownTxt(dt.state) + "，不显示旧数" + (dt.backupFail ? " · 备用也未连通" : " · 备用连接中"); }
           }
         }
         function lbcOfItem(it) {
@@ -2327,7 +2460,26 @@
         function renderLadder() {
           var box = document.getElementById("ladderBox");
           if (!box) return;
-          if (zt.state === "fail") { box.innerHTML = '<div class="ladder-empty">涨停池未连通，梯队暂无法分组显示，不造假。</div>'; return; }
+          if (zt.state === "fail" || zt.state === "empty") { box.innerHTML = '<div class="ladder-empty">涨停池' + poolDownTxt(zt.state) + '，梯队无法判定，不显示旧数' + (zt.backupFail ? '（备用口径也未连通）' : '（备用口径连接中）') + '。</div>'; return; }
+          if (zt.state === "backup") {
+            var nonFirst = zt.pool.filter(function (it) { return lbcOfItem(it) !== 1; });
+            var maxB = null;
+            zt.pool.forEach(function (it) { var n = lbcOfItem(it); if (n !== null && (maxB === null || n > maxB)) maxB = n; });
+            function bkRow(label, items) {
+              var names = items.map(function (it) { return it.n || it.c || ""; }).filter(Boolean);
+              var nameTxt = names.length ? (names.slice(0, 8).join("、") + (names.length > 8 ? " 等" : "")) : "— 无 —";
+              var pctW = Math.round(items.length / Math.max(zt.first.length, nonFirst.length, 1) * 100);
+              return '<div class="ladder-row"><div class="ladder-top"><span class="ladder-name">' + label + '</span>' +
+                '<span class="ladder-count">' + items.length + ' 只</span></div>' +
+                '<div class="ladder-track"><div class="ladder-fill" style="width:' + pctW + '%"></div></div>' +
+                '<div class="ladder-names">' + escHtml(nameTxt) + '</div></div>';
+            }
+            box.innerHTML = bkRow("首板（备用口径）", zt.first) + bkRow("非首板（备用口径）", nonFirst) +
+              '<div class="ladder-empty" style="margin-top:8px;">东财主源' + (zt.downReason === "empty" ? "空返回" : "未连通") +
+              '，梯队为同花顺备用口径：只分首板/非首板' + (maxB !== null ? '，最高 ' + maxB + ' 板' : '') +
+              '；严格连板分组无法判定，不冒充主源梯队。</div>';
+            return;
+          }
           if (zt.state !== "ok") { box.innerHTML = '<div class="ladder-empty">梯队数据连接中…等待涨停池返回</div>'; return; }
           var groups = [
             { label: "首板", test: function (n) { return n === 1; } },
@@ -2347,7 +2499,7 @@
             return '<div class="ladder-row"><div class="ladder-top"><span class="ladder-name">' + d.label + '</span>' +
               '<span class="ladder-count">' + d.items.length + ' 只</span></div>' +
               '<div class="ladder-track"><div class="ladder-fill' + (i >= 2 && d.items.length > 0 ? " hi" : "") + '" style="width:' + pctW + '%"></div></div>' +
-              '<div class="ladder-names">' + nameTxt + '</div></div>';
+              '<div class="ladder-names">' + escHtml(nameTxt) + '</div></div>';
           }).join("");
         }
 
@@ -2392,7 +2544,7 @@
           }
           window[cbName] = function (resp) {
             var pool = (resp && resp.data && resp.data.pool) || null;
-            finish(pool);
+            finish(pool && pool.length ? pool : null); // 空返回按无法判定处理，不记 0
           };
           script.onerror = function () { finish(null); };
           var api = kind === "zt" ? "getTopicZTPool" : "getTopicDTPool";
@@ -2418,11 +2570,15 @@
           var last = emoDates[emoDates.length - 1];
           if (last.key !== beijingToday().replace(/-/g, "")) return;
           var d = emoData[last.key] || (emoData[last.key] = {});
-          if (zt.state === "ok") {
+          if (ztUsable()) {
             var s = emoStatsFromPool(zt.pool);
-            d.ztCount = s.ztCount; d.maxBoard = s.maxBoard; d.cm20 = s.cm20; d.ztOk = true;
+            d.ztCount = (zt.poolCount !== null && zt.poolCount !== undefined) ? zt.poolCount : s.ztCount;
+            d.maxBoard = s.maxBoard; d.cm20 = s.cm20; d.ztOk = true;
+          } else if (zt.state === "fail" || zt.state === "empty") {
+            d.ztCount = null; d.maxBoard = null; d.cm20 = null; d.ztOk = false; // 当日池断/空：清旧数，标 —
           }
-          if (dt.state === "ok" && dt.count !== null) { d.dtCount = dt.count; d.dtOk = true; }
+          if ((dt.state === "ok" || dt.state === "backup") && dt.count !== null) { d.dtCount = dt.count; d.dtOk = true; }
+          else if (dt.state === "fail" || dt.state === "empty") { d.dtCount = null; d.dtOk = false; }
         }
         function fetchEmoHistory() {
           emoDates = buildEmoDates();
@@ -2542,8 +2698,9 @@
             }).length;
             status.textContent = "情绪序列：" + emoDates[0].label + " ～ " + emoDates[emoDates.length - 1].label +
               " · 已取到 " + okDays + " / " + emoDates.length + " 个交易日" +
-              (zt.at ? " · 当日随涨停池更新 " + fmtClock(zt.at) : "") +
-              " · 接口无数据的日期标「—」，不造假";
+              (ztUsable() && zt.at ? " · 当日随涨停池" + (zt.state === "backup" ? "（备用口径）" : "") + "更新 " + fmtClock(zt.at)
+                : (zt.state === "fail" || zt.state === "empty") ? " · 当日涨停池" + poolDownTxt(zt.state) + "，当日格标「—」不显示旧数" : "") +
+              " · 接口无数据/空返回的日期标「—」，不造假";
           }
         }
 
@@ -2687,7 +2844,7 @@
         }
         // 涨停池未连通时的降级提示：自选股涨幅接近涨停价
         function evalFallbackLU() {
-          if (zt.state !== "fail") { removeSignal("fallback-lu"); return; }
+          if (zt.state !== "fail" && zt.state !== "empty") { removeSignal("fallback-lu"); return; }
           var hits = [];
           STOCKS.forEach(function (it) {
             var q = quotes[it.sym];
@@ -2697,7 +2854,7 @@
           });
           if (hits.length) {
             fireSignal("fallback-lu", "good", "自选涨停（降级提示）",
-              "涨停池未连通，按自选涨幅近似判定：<b>" + hits.join("、") + "</b>", false);
+              "涨停池" + poolDownTxt(zt.state) + "，按自选涨幅近似判定：<b>" + hits.join("、") + "</b>", false);
           } else {
             removeSignal("fallback-lu");
           }
@@ -2790,20 +2947,21 @@
           // 4) 无新首板 / 300 无新面孔（依赖涨停池，10:00 后判定）
           var now = shanghaiNow();
           var weekend = (now.day === 0 || now.day === 6);
-          if (zt.state === "ok" && !weekend) {
+          if (ztUsable() && !weekend) {
+            var srcTag = zt.state === "backup" ? "（同花顺备用口径）" : "";
             if (now.mins >= 600) {
-              setFail("nofirst", zt.first.length === 0 ? "on" : "off", "当日新首板 " + zt.first.length + " 只");
-              setFail("no300", zt.first300.length === 0 ? "on" : "off", "当日 300 新首板 " + zt.first300.length + " 只");
+              setFail("nofirst", zt.first.length === 0 ? "on" : "off", "当日新首板 " + zt.first.length + " 只" + srcTag);
+              setFail("no300", zt.first300.length === 0 ? "on" : "off", "当日 300 新首板 " + zt.first300.length + " 只" + srcTag);
             } else {
-              setFail("nofirst", "na", "10:00 后判定 · 当前新首板 " + zt.first.length + " 只");
-              setFail("no300", "na", "10:00 后判定 · 当前 300 新首板 " + zt.first300.length + " 只");
+              setFail("nofirst", "na", "10:00 后判定 · 当前新首板 " + zt.first.length + " 只" + srcTag);
+              setFail("no300", "na", "10:00 后判定 · 当前 300 新首板 " + zt.first300.length + " 只" + srcTag);
             }
-          } else if (zt.state === "ok" && weekend) {
+          } else if (ztUsable() && weekend) {
             setFail("nofirst", "na", "周末无当日涨停池数据");
             setFail("no300", "na", "周末无当日涨停池数据");
-          } else if (zt.state === "fail") {
-            setFail("nofirst", "na", "涨停池未连通，无法判定");
-            setFail("no300", "na", "涨停池未连通，无法判定");
+          } else if (zt.state === "fail" || zt.state === "empty") {
+            setFail("nofirst", "na", "涨停池" + poolDownTxt(zt.state) + "，不显示旧数");
+            setFail("no300", "na", "涨停池" + poolDownTxt(zt.state) + "，不显示旧数");
           }
           // 退潮确认：5 条中满 4 条触发
           var onDefs = FAIL_DEFS.filter(function (d) {
@@ -3443,11 +3601,25 @@
           if (names.length > cap) return names.slice(0, cap).join("、") + " 等共 " + names.length + " 只";
           return names.join("、");
         }
-        function ztFail() {
-          zt.state = "fail";
-          ztFailStreak++;
-          ztRetryAt = Date.now() + Math.min(15000 * Math.pow(2, ztFailStreak - 1), 120000); // 慢接口指数退避 15s→30s→60s→120s 封顶
-          setZtStatus("涨停池接口未连通（东方财富公开接口无响应）· 新首板 / 300 新面孔暂无法判定，不造假；已启用自选涨停降级提示", true);
+        /* ---------- 池数据可靠性：主源空/断 → 标无法判定清旧数 → 切备用口径 ----------
+           涨停备用：同花顺涨停池（fetch，含首板判定）；跌停/炸板备用：新浪全市场涨幅榜扫描估算。
+           备用也不可用时保持 fail/empty 状态，各处显示「无法判定」，绝不显示旧数。 */
+        function poolRetryDelay(streak) { return Math.min(15000 * Math.pow(2, streak - 1), 120000); }
+        function fetchJsonTimeout(url, ms) {
+          return new Promise(function (resolve, reject) {
+            var done = false;
+            var killer = setTimeout(function () { if (!done) { done = true; reject(new Error("timeout")); } }, ms);
+            fetch(url, { cache: "no-store" }).then(function (r) {
+              if (!r.ok) throw new Error("http " + r.status);
+              return r.json();
+            }).then(function (data) {
+              if (!done) { done = true; clearTimeout(killer); resolve(data); }
+            }).catch(function (e) {
+              if (!done) { done = true; clearTimeout(killer); reject(e); }
+            });
+          });
+        }
+        function renderPoolDependents() {
           evalFailures();
           evalFallbackLU();
           renderLadder();
@@ -3455,9 +3627,166 @@
           updateConclusion();
           updateMarketBar();
           updateAutoReview();
+          renderEmo();
           renderIndicators();
+          computePromo();
+          renderHealth();
         }
-        /* ---------- 东方财富跌停池（JSONP） ---------- */
+        // 涨停池可用数据统一入口（主源/备用）：pool 元素 {c,n,lbc,hybk}
+        function applyZtPool(pool, state, source, totalCount) {
+          zt.state = state;
+          zt.source = source;
+          zt.at = new Date();
+          zt.pool = pool;
+          zt.poolCount = (typeof totalCount === "number" && totalCount > 0) ? totalCount : pool.length;
+          zt.backupFail = false;
+          zt.first = pool.filter(function (it) { return lbcOfItem(it) === 1; });
+          zt.first300 = zt.first.filter(function (it) { return String(it.c || "").indexOf("300") === 0; });
+          var newFirst = [], new300 = [];
+          zt.first.forEach(function (it) {
+            if (it.c && !zt.known[it.c]) {
+              zt.known[it.c] = true;
+              newFirst.push(it);
+              if (String(it.c).indexOf("300") === 0) new300.push(it);
+            }
+          });
+          var srcTag = state === "backup" ? "（同花顺备用口径）" : "";
+          if (newFirst.length) {
+            fireSignal("newfirst", "face", "新首板出现" + srcTag,
+              "当日新首板共 <b>" + zt.first.length + " 只</b>：<b>" + escHtml(ztNameList(zt.first, 14)) + "</b>", true);
+            logSignal("first", "first:" + newFirst.map(function (it) { return it.c; }).join(","), {
+              stock: newFirst.map(function (it) { return it.n || it.c; }).join("、"),
+              reason: "新首板出现" + srcTag + " · 当日新首板共 " + zt.first.length + " 只，新增：" + ztNameList(newFirst, 14)
+            });
+          }
+          if (new300.length) {
+            fireSignal("new300", "face", "300 新面孔" + srcTag,
+              "创业板新首板：<b>" + escHtml(ztNameList(zt.first300, 10)) + "</b>", true);
+            logSignal("face300", "face300:" + new300.map(function (it) { return it.c; }).join(","), {
+              stock: new300.map(function (it) { return it.n || it.c; }).join("、"),
+              reason: "300 新面孔出现" + srcTag + " · 创业板新首板：" + ztNameList(zt.first300, 10)
+            });
+          }
+          if (state === "backup") {
+            setZtStatus("涨停池：东财主源" + (zt.downReason === "empty" ? "空返回" : "未连通") +
+              "，已切同花顺备用口径 · 当日涨停 " + zt.poolCount + " 只 · 新首板 " + zt.first.length +
+              " 只 · 300 新面孔 " + zt.first300.length + " 只 · 更新 " + fmtClock(zt.at) +
+              " · 分支行业聚合无法判定", true);
+          } else {
+            setZtStatus("涨停池：已连通东方财富 · 当日涨停 " + zt.poolCount + " 只 · 新首板 " +
+              zt.first.length + " 只 · 300 新面孔 " + zt.first300.length + " 只 · 更新 " + fmtClock(zt.at), false);
+          }
+          renderPoolDependents();
+        }
+        function ztDown(state) { // state: fail | empty
+          zt.state = state;
+          zt.downReason = state;
+          zt.pool = []; zt.poolCount = null; zt.first = []; zt.first300 = []; zt.source = "";
+          ztFailStreak++;
+          ztRetryAt = Date.now() + poolRetryDelay(ztFailStreak);
+          setZtStatus("涨停池" + poolDownTxt(state) + "（东方财富" + (state === "empty" ? "返回空池" : "接口无响应") +
+            "）· 新首板 / 300 新面孔无法判定，不显示旧数；正在启用同花顺备用口径，已启用自选涨停降级提示", true);
+          removeSignal("newfirst");
+          removeSignal("new300");
+          branchCache = [];
+          renderPoolDependents();
+          fetchZtBackup();
+        }
+        function fetchZtBackup() {
+          if (poolBakInFlight.zt) return;
+          poolBakInFlight.zt = true;
+          var url = "https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool?page=1&limit=300" +
+            "&field=199112,10,9001,330323,330324,330325,9002,330329,133971,133970,1968584,3475914,9003,9004" +
+            "&filter=HS,GEM2STAR&order_field=330324&order_type=0&date=" + beijingToday().replace(/-/g, "");
+          fetchJsonTimeout(url, 8000).then(function (resp) {
+            poolBakInFlight.zt = false;
+            if (zt.state === "ok") return; // 主源已恢复，不覆盖
+            var info = resp && resp.data && resp.data.info;
+            if (!info || !info.length) { ztBackupFail(); return; }
+            var pool = info.map(function (x) {
+              var boards = null;
+              var m = String(x.high_days || "").match(/(\d+)板/);
+              if (x.high_days === "首板") boards = 1;
+              else if (m) boards = parseInt(m[1], 10);
+              return { c: String(x.code || ""), n: x.name || "", lbc: boards, hybk: null };
+            }).filter(function (it) { return it.c; });
+            if (!pool.length) { ztBackupFail(); return; }
+            var total = resp.data.page && typeof resp.data.page.total === "number" ? resp.data.page.total : pool.length;
+            applyZtPool(pool, "backup", "同花顺涨停池", total);
+          }).catch(function () {
+            poolBakInFlight.zt = false;
+            if (zt.state !== "ok") ztBackupFail();
+          });
+        }
+        function ztBackupFail() {
+          zt.backupFail = true;
+          setZtStatus("涨停池" + poolDownTxt(zt.state) + " · 同花顺备用口径也未连通/空返回 · 新首板 / 300 新面孔无法判定，不显示旧数；已启用自选涨停降级提示", true);
+          renderPoolDependents();
+        }
+        /* ---------- 新浪涨幅榜扫描（跌停/炸板备用口径） ---------- */
+        function sinaScan(asc, pages) {
+          var reqs = [];
+          for (var pg = 1; pg <= pages; pg++) {
+            reqs.push(fetchJsonTimeout(
+              "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=" + pg +
+              "&num=100&sort=changepercent&asc=" + asc + "&node=hs_a&_=" + Date.now(), 8000));
+          }
+          return Promise.all(reqs).then(function (arrs) {
+            var out = [], seen = {};
+            arrs.forEach(function (a) {
+              if (!a || !a.length) return;
+              a.forEach(function (x) {
+                if (x && x.code && !seen[x.code]) { seen[x.code] = true; out.push(x); }
+              });
+            });
+            if (out.length < 50) throw new Error("sina scan empty");
+            return out;
+          });
+        }
+        function sinaPoolUsable(x) {
+          var c = String(x.code || ""), n = String(x.name || "");
+          if (c.indexOf("920") === 0 || c.indexOf("4") === 0 || c.indexOf("8") === 0) return false; // 北交口径不同，剔除
+          if (n.indexOf("C") === 0 || n.indexOf("N") === 0) return false; // 新股无涨跌停限制，剔除
+          if (n.indexOf("ST") !== -1) return false; // 与东财池口径一致，剔除 ST
+          return true;
+        }
+        function sinaLimitPrice(x, up) {
+          var prev = parseFloat(x.settlement);
+          if (!isFinite(prev) || prev <= 0) return null;
+          var c = String(x.code || "");
+          var rate = (c.indexOf("300") === 0 || c.indexOf("301") === 0 || c.indexOf("688") === 0) ? 0.20 : 0.10;
+          return Math.round(prev * (up ? 1 + rate : 1 - rate) * 100) / 100;
+        }
+        /* ---------- 东方财富跌停池（JSONP）+ 新浪扫描备用 ---------- */
+        function dtDown(state) {
+          dt.state = state;
+          dt.downReason = state;
+          dt.count = null; dt.source = "";
+          dtFailStreak++;
+          dtRetryAt = Date.now() + poolRetryDelay(dtFailStreak);
+          updateMarketBar(); renderEmo(); renderHealth();
+          fetchDtBackup();
+        }
+        function fetchDtBackup() {
+          if (poolBakInFlight.dt) return;
+          poolBakInFlight.dt = true;
+          sinaScan(1, 2).then(function (rows) {
+            poolBakInFlight.dt = false;
+            if (dt.state === "ok") return;
+            var hits = rows.filter(function (x) {
+              if (!sinaPoolUsable(x)) return false;
+              var lim = sinaLimitPrice(x, false);
+              var price = parseFloat(x.trade);
+              return lim !== null && isFinite(price) && price <= lim + 0.001;
+            });
+            if (!hits.length) { dt.backupFail = true; updateMarketBar(); renderHealth(); return; }
+            dt.state = "backup"; dt.source = "新浪涨幅榜扫描"; dt.count = hits.length; dt.at = new Date(); dt.backupFail = false;
+            updateMarketBar(); renderEmo(); renderHealth();
+          }).catch(function () {
+            poolBakInFlight.dt = false;
+            if (dt.state !== "ok") { dt.backupFail = true; updateMarketBar(); renderHealth(); }
+          });
+        }
         function fetchDtPool() {
           if (dtInFlight) return;
           if (Date.now() < dtRetryAt) return;
@@ -3467,28 +3796,58 @@
           var killer = setTimeout(function () {
             if (settled) return;
             settled = true; cleanup(); dtInFlight = false;
-            dt.state = "fail"; dtFailStreak++; dtRetryAt = Date.now() + Math.min(15000 * Math.pow(2, dtFailStreak - 1), 120000); updateMarketBar();
+            dtDown("fail");
           }, 8000);
           function cleanup() { clearTimeout(killer); if (script.parentNode) script.parentNode.removeChild(script); }
           window.__dtPoolCb = function (resp) {
             if (settled) return;
             settled = true; cleanup(); dtInFlight = false;
             var pool = (resp && resp.data && resp.data.pool) || null;
-            if (!pool) { dt.state = "fail"; dtFailStreak++; dtRetryAt = Date.now() + Math.min(15000 * Math.pow(2, dtFailStreak - 1), 120000); updateMarketBar(); return; }
-            dt.state = "ok"; dtFailStreak = 0; dtRetryAt = 0; dt.count = pool.length; dt.at = new Date();
-            updateMarketBar();
-            renderEmo();
+            if (!pool) { dtDown("fail"); return; }
+            if (!pool.length) { dtDown("empty"); return; }
+            dt.state = "ok"; dt.source = "东方财富跌停池"; dtFailStreak = 0; dtRetryAt = 0;
+            dt.count = pool.length; dt.at = new Date(); dt.backupFail = false;
+            updateMarketBar(); renderEmo(); renderHealth();
           };
           script.onerror = function () {
             if (settled) return;
             settled = true; cleanup(); dtInFlight = false;
-            dt.state = "fail"; dtFailStreak++; dtRetryAt = Date.now() + Math.min(15000 * Math.pow(2, dtFailStreak - 1), 120000); updateMarketBar();
+            dtDown("fail");
           };
           script.src = "https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=300&sort=fund:asc&date=" +
             beijingToday().replace(/-/g, "") + "&cb=__dtPoolCb&_=" + Date.now();
           document.head.appendChild(script);
         }
-        /* ---------- 东方财富炸板池（JSONP，炸板率用） ---------- */
+        /* ---------- 东方财富炸板池（JSONP）+ 新浪扫描备用 ---------- */
+        function zbDown(state) {
+          zb.state = state;
+          zb.downReason = state;
+          zb.count = null; zb.source = "";
+          zbFailStreak++;
+          zbRetryAt = Date.now() + poolRetryDelay(zbFailStreak);
+          renderIndicators(); renderHealth();
+          fetchZbBackup();
+        }
+        function fetchZbBackup() {
+          if (poolBakInFlight.zb) return;
+          poolBakInFlight.zb = true;
+          sinaScan(0, 4).then(function (rows) {
+            poolBakInFlight.zb = false;
+            if (zb.state === "ok") return;
+            var hits = rows.filter(function (x) {
+              if (!sinaPoolUsable(x)) return false;
+              var lim = sinaLimitPrice(x, true);
+              var high = parseFloat(x.high), price = parseFloat(x.trade);
+              return lim !== null && isFinite(high) && isFinite(price) && high >= lim - 0.001 && price < lim - 0.001;
+            });
+            if (!hits.length) { zb.backupFail = true; renderIndicators(); renderHealth(); return; }
+            zb.state = "backup"; zb.source = "新浪涨幅榜扫描（下限估算）"; zb.count = hits.length; zb.at = new Date(); zb.backupFail = false;
+            renderIndicators(); renderHealth();
+          }).catch(function () {
+            poolBakInFlight.zb = false;
+            if (zb.state !== "ok") { zb.backupFail = true; renderIndicators(); renderHealth(); }
+          });
+        }
         function fetchZbPool() {
           if (zbInFlight) return;
           if (Date.now() < zbRetryAt) return;
@@ -3498,21 +3857,23 @@
           var killer = setTimeout(function () {
             if (settled) return;
             settled = true; cleanup(); zbInFlight = false;
-            zb.state = "fail"; zbFailStreak++; zbRetryAt = Date.now() + Math.min(15000 * Math.pow(2, zbFailStreak - 1), 120000); renderIndicators();
+            zbDown("fail");
           }, 8000);
           function cleanup() { clearTimeout(killer); if (script.parentNode) script.parentNode.removeChild(script); }
           window.__zbPoolCb = function (resp) {
             if (settled) return;
             settled = true; cleanup(); zbInFlight = false;
             var pool = (resp && resp.data && resp.data.pool) || null;
-            if (!pool) { zb.state = "fail"; zbFailStreak++; zbRetryAt = Date.now() + Math.min(15000 * Math.pow(2, zbFailStreak - 1), 120000); renderIndicators(); return; }
-            zb.state = "ok"; zbFailStreak = 0; zbRetryAt = 0; zb.count = pool.length; zb.at = new Date();
-            renderIndicators();
+            if (!pool) { zbDown("fail"); return; }
+            if (!pool.length) { zbDown("empty"); return; }
+            zb.state = "ok"; zb.source = "东方财富炸板池"; zbFailStreak = 0; zbRetryAt = 0;
+            zb.count = pool.length; zb.at = new Date(); zb.backupFail = false;
+            renderIndicators(); renderHealth();
           };
           script.onerror = function () {
             if (settled) return;
             settled = true; cleanup(); zbInFlight = false;
-            zb.state = "fail"; zbFailStreak++; zbRetryAt = Date.now() + Math.min(15000 * Math.pow(2, zbFailStreak - 1), 120000); renderIndicators();
+            zbDown("fail");
           };
           script.src = "https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=300&sort=fbt:asc&date=" +
             beijingToday().replace(/-/g, "") + "&cb=__zbPoolCb&_=" + Date.now();
@@ -3529,7 +3890,7 @@
             settled = true;
             cleanup();
             ztInFlight = false;
-            ztFail();
+            ztDown("fail");
           }, 8000);
           function cleanup() {
             clearTimeout(killer);
@@ -3541,61 +3902,17 @@
             cleanup();
             ztInFlight = false;
             var pool = (resp && resp.data && resp.data.pool) || null;
-            if (!pool) { ztFail(); return; }
-            zt.state = "ok";
+            if (!pool) { ztDown("fail"); return; }
+            if (!pool.length) { ztDown("empty"); return; }
             ztFailStreak = 0; ztRetryAt = 0;
-            zt.at = new Date();
-            zt.pool = pool;
-            function lbcOf(it) {
-              if (typeof it.lbc === "number") return it.lbc;
-              if (it.zttj && typeof it.zttj.ct === "number") return it.zttj.ct;
-              return null;
-            }
-            zt.first = pool.filter(function (it) { return lbcOf(it) === 1; });
-            zt.first300 = zt.first.filter(function (it) { return String(it.c || "").indexOf("300") === 0; });
-            var newFirst = [], new300 = [];
-            zt.first.forEach(function (it) {
-              if (it.c && !zt.known[it.c]) {
-                zt.known[it.c] = true;
-                newFirst.push(it);
-                if (String(it.c).indexOf("300") === 0) new300.push(it);
-              }
-            });
-            if (newFirst.length) {
-              fireSignal("newfirst", "face", "新首板出现",
-                "当日新首板共 <b>" + zt.first.length + " 只</b>：<b>" + ztNameList(zt.first, 14) + "</b>", true);
-              logSignal("first", "first:" + newFirst.map(function (it) { return it.c; }).join(","), {
-                stock: newFirst.map(function (it) { return it.n || it.c; }).join("、"),
-                reason: "新首板出现 · 当日新首板共 " + zt.first.length + " 只，新增：" + ztNameList(newFirst, 14)
-              });
-            }
-            if (new300.length) {
-              fireSignal("new300", "face", "300 新面孔",
-                "创业板新首板：<b>" + ztNameList(zt.first300, 10) + "</b>", true);
-              logSignal("face300", "face300:" + new300.map(function (it) { return it.c; }).join(","), {
-                stock: new300.map(function (it) { return it.n || it.c; }).join("、"),
-                reason: "300 新面孔出现 · 创业板新首板：" + ztNameList(zt.first300, 10)
-              });
-            }
-            setZtStatus("涨停池：已连通东方财富 · 当日涨停 " + pool.length + " 只 · 新首板 " +
-              zt.first.length + " 只 · 300 新面孔 " + zt.first300.length + " 只 · 更新 " + fmtClock(zt.at), false);
-            evalFailures();
-            evalFallbackLU();
-            renderLadder();
-            renderBranches();
-            updateConclusion();
-            updateMarketBar();
-            updateAutoReview();
-            renderEmo();
-            renderIndicators();
-            computePromo();
+            applyZtPool(pool, "ok", "东方财富涨停池", pool.length);
           };
           script.onerror = function () {
             if (settled) return;
             settled = true;
             cleanup();
             ztInFlight = false;
-            ztFail();
+            ztDown("fail");
           };
           script.src = "https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=300&sort=fbt:asc&date=" +
             beijingToday().replace(/-/g, "") + "&cb=__ztPoolCb&_=" + Date.now();
@@ -3612,8 +3929,8 @@
         function moverRowHtml(rank, name, code, pct, speed, amtTxt, isMain, isFenli) {
           return '<div class="mover-row' + (isMain ? " hot" : "") + '">' +
             '<span class="mover-rank">' + rank + '</span>' +
-            '<span><span class="mover-nm">' + name + '</span>' + (isMain ? '<span class="pill-main">主线自选</span>' : "") + (isFenli ? '<span class="pill-fenli">分离品种</span>' : "") +
-            '<div class="mover-cd">' + code + '</div></span>' +
+            '<span><span class="mover-nm">' + escHtml(name) + '</span>' + (isMain ? '<span class="pill-main">主线自选</span>' : "") + (isFenli ? '<span class="pill-fenli">分离品种</span>' : "") +
+            '<div class="mover-cd">' + escHtml(code) + '</div></span>' +
             '<span class="mnum ' + cls(pct) + '">' + fmtPct(pct) + '</span>' +
             '<span class="mnum ' + cls(speed) + '">' + fmtSigned(speed) + '</span>' +
             '<span class="mnum mamt">' + amtTxt + '</span></div>';
@@ -3720,9 +4037,16 @@
           var box = document.getElementById("branchList");
           var verdict = document.getElementById("branchVerdict");
           if (!box) return;
-          if (zt.state === "fail") {
-            box.innerHTML = '<div class="branch-empty">涨停池未连通，分支聚合暂无法计算，不造假。</div>';
-            if (verdict) { verdict.className = "branch-verdict"; verdict.textContent = "分支判定：涨停池未连通，暂无法判断资金在主线内轮动还是向外切换。"; }
+          if (zt.state === "fail" || zt.state === "empty") {
+            branchCache = [];
+            box.innerHTML = '<div class="branch-empty">涨停池' + poolDownTxt(zt.state) + '，分支聚合无法判定，不显示旧数。</div>';
+            if (verdict) { verdict.className = "branch-verdict"; verdict.textContent = "分支判定：涨停池" + poolDownTxt(zt.state) + "，无法判断资金在主线内轮动还是向外切换。"; }
+            return;
+          }
+          if (zt.state === "backup") {
+            branchCache = [];
+            box.innerHTML = '<div class="branch-empty">同花顺备用口径无行业字段，分支聚合无法判定，不冒充主源分支。</div>';
+            if (verdict) { verdict.className = "branch-verdict"; verdict.textContent = "分支判定：涨停池走同花顺备用口径（首板可判），但无行业聚合，资金轮动方向无法判定。"; }
             return;
           }
           if (zt.state !== "ok") {
@@ -3756,13 +4080,13 @@
             var nameTxt = names.length ? (names.slice(0, 6).join("、") + (names.length > 6 ? " 等" : "")) : "—";
             var pctW = Math.round(g.items.length / Math.max(maxCount, 1) * 100);
             return '<div class="branch-row' + (isCand ? " candidate" : "") + (isFenli ? " fenli" : "") + '">' +
-              '<div class="branch-top"><span class="branch-name">' + g.name +
+              '<div class="branch-top"><span class="branch-name">' + escHtml(g.name) +
               (g.hasWatch ? '<span class="pill-main">含主线自选</span>' : "") +
               (isCand ? '<span class="cand-badge">新主线候选</span>' : "") +
               (isFenli ? '<span class="pill-fenli">分离品种</span>' : "") + '</span>' +
               '<span class="branch-count">涨停 ' + g.items.length + ' 只 · 首板 ' + g.first + ' 只</span></div>' +
               '<div class="branch-track"><div class="branch-fill" style="width:' + pctW + '%"></div></div>' +
-              '<div class="branch-names">' + nameTxt + '</div>' +
+              '<div class="branch-names">' + escHtml(nameTxt) + '</div>' +
               '<div class="branch-meta">最高 ' + (g.maxBoard || "—") + ' 板 · 占全场涨停 ' + Math.round(g.items.length / Math.max(zt.pool.length, 1) * 100) + '%</div></div>';
           }).join("") || '<div class="branch-empty">当日涨停池为空，暂无分支可聚合。</div>';
           if (verdict) {
@@ -3771,7 +4095,7 @@
               verdict.className = "branch-verdict switch";
               verdict.textContent = "⚠ 出现新主线候选：" + candidates.map(function (g) { return g.name + "（涨停 " + g.items.length + " 只、首板 " + g.first + " 只）"; }).join("；") + "。资金有向外切换迹象，明日看晋级与容量确认，不能单日追认。";
               fireSignal("branch-cand", "face", "新主线候选 · " + candidates[0].name,
-                "非主线板块 <b>" + candidates[0].name + "</b> 涨停 <b>" + candidates[0].items.length + " 只</b>、首板 <b>" + candidates[0].first + " 只</b> 形成首板集群，资金可能向外切换，明日看晋级确认。", false);
+                "非主线板块 <b>" + escHtml(candidates[0].name) + "</b> 涨停 <b>" + candidates[0].items.length + " 只</b>、首板 <b>" + candidates[0].first + " 只</b> 形成首板集群，资金可能向外切换，明日看晋级确认。", false);
             } else if (topG && topG.hasWatch) {
               verdict.className = "branch-verdict inside";
               verdict.textContent = "资金在主线内轮动：涨停最集中的「" + topG.name + "」（" + topG.items.length + " 只）含昇腾自选，分支扩散仍围绕主线，暂未向外切换。";
@@ -3787,6 +4111,136 @@
             }
           }
           evalFenli();
+        }
+
+        /* ---------- 个股公告：自选 + 中位观察（东方财富公告接口 JSONP） ---------- */
+        function annIsToday(it) {
+          var today = beijingToday();
+          return it.displayDate === today || it.noticeDate === today;
+        }
+        function renderAnnouncements() {
+          var st = document.getElementById("annStatus");
+          var box = document.getElementById("annList");
+          if (!box) return;
+          ann.todayCount = ann.list.filter(annIsToday).length;
+          if (st) {
+            if (ann.state === "ok") {
+              st.className = "news-status";
+              st.textContent = "公告：已连通东方财富公告接口 · 监测自选 8 + 中位观察 3 共 11 只 · 今日新公告 " +
+                ann.todayCount + " 条 · 更新 " + (ann.at ? fmtClock(ann.at) : "—") + " · 约 5 分钟刷新";
+            } else if (ann.state === "fail") {
+              st.className = "news-status warn";
+              st.textContent = "公告接口未连通（东方财富公告接口无响应）· 无法判定有无新公告，不造假；将自动重试。" +
+                (ann.list.length ? "以下为最后一次数据（" + (ann.at ? fmtClock(ann.at) : "—") + "）。" : "");
+            }
+          }
+          if (!ann.list.length) {
+            box.innerHTML = ann.state === "fail"
+              ? '<div class="news-empty">公告未连通，自选+中位观察公告暂无法显示，无法判定有无新公告，不造假。</div>'
+              : '<div class="news-empty">接口已连通，监测的 11 只近期暂无公告记录。</div>';
+            return;
+          }
+          var groupOf = {};
+          STOCKS.forEach(function (it) { groupOf[it.code] = "自选"; });
+          MIDWATCH.forEach(function (it) { groupOf[it.code] = "中位观察"; });
+          box.innerHTML = ann.list.map(function (it) {
+            var isNew = annIsToday(it);
+            var timeTxt = it.displayDate ? (it.displayDate.slice(5) + " " + it.displayTime) : "—";
+            if (it.noticeDate && it.noticeDate !== it.displayDate) timeTxt += " · 公告日 " + it.noticeDate.slice(5);
+            var titleHtml = it.url
+              ? '<a href="' + escHtml(it.url) + '" target="_blank" rel="noopener">' + escHtml(it.title) + "</a>"
+              : escHtml(it.title);
+            return '<div class="ann-row' + (isNew ? " is-new" : "") + '">' +
+              '<div class="ann-top">' + (isNew ? '<span class="ann-badge">新公告</span>' : "") +
+              '<span class="ann-stock">' + escHtml(it.name) + " " + escHtml(it.code) + "</span>" +
+              '<span class="ann-group">' + (groupOf[it.code] || "") + "</span>" +
+              (it.column ? '<span class="ann-col">' + escHtml(it.column) + "</span>" : "") +
+              '<span class="ann-time">' + escHtml(timeTxt) + "</span></div>" +
+              '<div class="ann-title">' + titleHtml + "</div></div>";
+          }).join("");
+        }
+        function annFail() {
+          ann.state = "fail";
+          renderAnnouncements();
+          renderHealth();
+          if (typeof updateNavBadges === "function") updateNavBadges();
+        }
+        function fetchAnnouncements() {
+          if (annInFlight) return;
+          annInFlight = true;
+          var cbName = "__annCb_" + (++annSeq);
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () { finish(null); }, 8000);
+          function cleanup() {
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          }
+          function finish(resp) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            annInFlight = false;
+            var list = resp && resp.data && resp.data.list;
+            if (!list || Object.prototype.toString.call(list) !== "[object Array]") { annFail(); return; }
+            var watch = {};
+            OBSERVE.forEach(function (it) { watch[it.code] = it; });
+            var seen = {};
+            var items = [];
+            list.forEach(function (d) {
+              var codes = d.codes && d.codes.length ? d.codes : [{}];
+              var code = String(codes[0].stock_code || "");
+              if (!watch[code]) return;
+              var art = String(d.art_code || "");
+              if (art && seen[art]) return;
+              if (art) seen[art] = true;
+              var name = watch[code].name;
+              var title = String(d.title || d.title_ch || "");
+              if (title.indexOf(name + ":") === 0) title = title.slice(name.length + 1);
+              if (title.indexOf(name + "：") === 0) title = title.slice(name.length + 1);
+              var disp = String(d.display_time || "");
+              var dm = disp.match(/(\d{4}-\d{2}-\d{2})[ ](\d{2}:\d{2})/);
+              var nd = String(d.notice_date || "").slice(0, 10);
+              items.push({
+                art: art, code: code, name: name, title: title,
+                displayDate: dm ? dm[1] : "", displayTime: dm ? dm[2] : "",
+                noticeDate: /^\d{4}-\d{2}-\d{2}$/.test(nd) ? nd : "",
+                column: d.columns && d.columns.length ? String(d.columns[0].column_name || "") : "",
+                url: art ? "https://data.eastmoney.com/notices/detail/" + code + "/" + art + ".html" : ""
+              });
+            });
+            items.sort(function (a, b) {
+              var ka = a.displayDate + a.displayTime, kb = b.displayDate + b.displayTime;
+              return ka < kb ? 1 : ka > kb ? -1 : 0;
+            });
+            items = items.slice(0, 20);
+            var fresh = items.filter(function (it) { return it.art && !ann.known[it.art]; });
+            items.forEach(function (it) { if (it.art) ann.known[it.art] = true; });
+            ann.state = "ok";
+            ann.list = items;
+            ann.at = new Date();
+            renderAnnouncements();
+            if (!ann.seenInit && ann.todayCount > 0) ann.unseenNew = true; // 打开页面时已有今日公告：消息页签亮点提醒去看
+            if (ann.seenInit && fresh.length) {
+              ann.unseenNew = true;
+              fireSignal("ann-new", "face", "个股新公告 · " + fresh[0].name,
+                "<b>" + escHtml(fresh[0].name) + "</b> 新公告：" + escHtml(fresh[0].title) +
+                "（" + escHtml(fresh[0].displayDate.slice(5) + " " + fresh[0].displayTime) +
+                "）。去「消息」页看全文，利好利空看内容与盘面承接。", true);
+            }
+            ann.seenInit = true;
+            renderHealth();
+            if (typeof updateNavBadges === "function") updateNavBadges();
+          }
+          window[cbName] = function (resp) { finish(resp); };
+          script.onerror = function () { finish(null); };
+          script.onload = function () { if (!settled) finish(null); }; // 加载了但没走回调 = 接口形态异常，按未连通处理
+          var codes = OBSERVE.map(function (it) { return it.code; }).join(",");
+          script.src = "https://np-anotice-stock.eastmoney.com/api/security/ann?cb=" + cbName +
+            "&sr=-1&page_size=50&page_index=1&ann_type=A&client_source=web&stock_list=" + codes +
+            "&f_node=0&s_node=0&_=" + Date.now();
+          document.head.appendChild(script);
         }
 
         /* ---------- 消息面：东方财富财经快讯（脚本标签加载 ajaxResult） ---------- */
@@ -4051,6 +4505,7 @@
         }
         function quoteSuccess(srcName) {
           lastOkAt = new Date();
+          quoteHealth.state = "ok"; quoteHealth.at = lastOkAt; quoteHealth.src = srcName;
           quoteFailStreak = 0; quoteRetryAt = 0;
           lastSrcName = srcName;
           // 源延迟：行情时间戳（字段30）与本机时间之差
@@ -4727,7 +5182,7 @@
             var alert = false;
             if (t === "decision" && (hasBuy || ebb)) alert = true;
             if (t === "market" && typeof fenli !== "undefined" && fenli.active && (fenli.moverNames.length || fenli.branchNames.length)) alert = true;
-            if (t === "news" && typeof newsHot !== "undefined" && newsHot.length) alert = true;
+            if (t === "news" && ((typeof newsHot !== "undefined" && newsHot.length) || (typeof ann !== "undefined" && ann.unseenNew))) alert = true;
             // don't flash the page you're already looking at
             if (t === currentPage) alert = false;
             btn.classList.toggle("has-alert", alert);
@@ -4735,6 +5190,7 @@
         }
         function switchPage(name) {
           currentPage = name;
+          if (name === "news" && typeof ann !== "undefined") ann.unseenNew = false;
           document.querySelectorAll(".page").forEach(function (p) {
             p.classList.toggle("active", p.getAttribute("data-page-panel") === name);
           });
@@ -4849,7 +5305,9 @@
           }
           inFlight = false;
           quoteRetryAt = 0; quoteFailStreak = 0; // 手动刷新绕过退避
+          ztRetryAt = 0; dtRetryAt = 0; zbRetryAt = 0; moverRetryAt = 0;
           fetchQuotes();
+          fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchNews(); fetchAnnouncements();
         });
         document.addEventListener("visibilitychange", function () {
           if (document.hidden) { stopTimer(); }
@@ -4857,6 +5315,7 @@
             quoteRetryAt = 0; // 回到前台立即重试，不等失败退避走完
             startTimer(); fetchQuotes();
             if (!news.at || Date.now() - news.at.getTime() > 55000) fetchNews();
+            if (!ann.at || Date.now() - ann.at.getTime() > 300000) fetchAnnouncements();
           }
         });
 
@@ -4879,7 +5338,10 @@
         fetchZbPool();
         fetchMovers();
         fetchNews();
+        fetchAnnouncements();
+        renderHealth();
         setInterval(function () { if (!document.hidden) fetchNews(); }, 60000);
+        setInterval(function () { if (!document.hidden) fetchAnnouncements(); }, 300000);
         // 慢接口独立 15 秒轮询：与 1.5 秒快行情并行、互不阻塞，各自带失败指数退避
         setInterval(function () {
           if (document.hidden) return;
