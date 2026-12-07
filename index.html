@@ -829,6 +829,50 @@
         .tm-hold .tm-close { flex-basis: auto; }
       }
 
+      /* ---------- 环境量能条 + 抱团定性（板块风云思路量化） ---------- */
+      .envbar { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 11px 14px; }
+      .env-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+      .env-title { font-size: 14px; font-weight: 800; }
+      .env-badge { margin-left: auto; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 2px 9px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+      .env-badge.shrink { background: var(--amber); border-color: var(--amber); color: #171106; }
+      .env-badge.soft { border-color: var(--amber); color: #ffd88a; }
+      .env-badge.expand { background: var(--up); border-color: var(--up); color: #fff; }
+      .env-badge.na { border-style: dashed; color: var(--ink-3); }
+      .env-line { font-size: 13px; color: var(--ink-2); margin-top: 5px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+      .env-line b { color: var(--ink); font-family: var(--mono); font-weight: 800; }
+      .env-baotuan { margin-top: 8px; border-radius: 9px; padding: 8px 10px; font-size: 13px; line-height: 1.65; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .env-baotuan b { font-weight: 800; color: var(--ink); }
+      .env-baotuan.on { background: rgba(245,166,35,.14); border-color: var(--amber); color: #ffd88a; }
+      .env-baotuan.on b { color: #fff; }
+      .env-baotuan.na { border-style: dashed; color: var(--ink-3); }
+
+      /* ---------- 辨识度 / 逻辑容量属性标签与对照 ---------- */
+      .tm-attr { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 4px; padding: 1px 6px; margin: 0 3px; vertical-align: 1px; white-space: nowrap; line-height: 1.5; }
+      .tm-attr.spec { color: #ffd88a; background: var(--amber-dim); border: 1px solid rgba(245,166,35,.5); }
+      .tm-attr.logic { color: #9fd0f5; background: rgba(110,168,216,.14); border: 1px solid rgba(110,168,216,.5); }
+      .attr-box { margin-top: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); padding: 10px 12px; }
+      .attr-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .attr-title { font-size: 13.5px; font-weight: 800; }
+      .attr-sub { font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+      .attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .attr-cell { border: 1px solid var(--line); border-radius: 9px; padding: 8px 9px; min-width: 0; background: var(--panel); }
+      .attr-cell.spec { border-color: rgba(245,166,35,.55); }
+      .attr-cell.logic { border-color: rgba(110,168,216,.55); }
+      .attr-label { font-size: 12px; font-weight: 800; line-height: 1.45; }
+      .attr-cell.spec .attr-label { color: #ffd88a; }
+      .attr-cell.logic .attr-label { color: #9fd0f5; }
+      .attr-avg { font-family: var(--mono); font-size: 20px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+      .attr-avg small { font-size: 11px; font-weight: 600; color: var(--ink-3); font-family: var(--sans); }
+      .attr-members { font-size: 11.5px; color: var(--ink-2); line-height: 1.75; font-variant-numeric: tabular-nums; }
+      .attr-members span { display: inline-block; margin-right: 7px; white-space: nowrap; }
+      .attr-verdict { font-size: 12.5px; margin-top: 8px; line-height: 1.65; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .attr-verdict b { color: var(--ink); font-weight: 800; }
+      @media (max-width: 420px) {
+        .attr-members { font-size: 11px; }
+        .attr-avg { font-size: 18px; }
+        .env-badge { margin-left: 0; }
+      }
+
       /* ---------- 竞价小结条 ---------- */
       .auctionbar { border: 1px solid rgba(232,177,58,.45); background: linear-gradient(180deg, rgba(232,177,58,.08), var(--panel)); border-radius: 12px; padding: 11px 14px; }
       .auc-head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
@@ -943,13 +987,14 @@
         .hchip { font-size: 10.5px; padding: 1px 6px; }
         .wrap { padding: 10px 10px 8px; gap: 10px; }
         .page.active { gap: 10px; }
-        /* 决策页首屏顺序：结论 → 推荐池 → 旋极位置 → 竞价 → 明日候选 */
+        /* 决策页首屏顺序：结论 → 环境量能/抱团定性 → 推荐池 → 旋极位置 → 竞价 → 明日候选 */
         #page-value .conclusion { order: 1; }
-        #page-value #valuePanel { order: 2; }
-        #page-value #xjBar { order: 3; }
-        #page-value #auctionBar { order: 4; }
-        #page-value #tomorrowPanel { order: 5; }
-        .panel, .auctionbar, .xjbar { padding: 12px; border-radius: 14px; }
+        #page-value #envBar { order: 2; }
+        #page-value #valuePanel { order: 3; }
+        #page-value #xjBar { order: 4; }
+        #page-value #auctionBar { order: 5; }
+        #page-value #tomorrowPanel { order: 6; }
+        .panel, .auctionbar, .xjbar, .envbar { padding: 12px; border-radius: 14px; }
         .panel h2 { font-size: 14.5px; margin-bottom: 8px; }
         .panel h2 .note { flex-basis: 100%; font-size: 11px; line-height: 1.45; }
         .conclusion { font-size: 15px; padding: 11px 12px; border-radius: 14px; }
@@ -1025,6 +1070,13 @@
         <small>自动生成 · 随行情 1.5 秒与涨停池同步更新 · 颜色：绿=修复 / 黄=分歧验证 / 红=退潮确认</small>
       </section>
 
+      <!-- 环境量能 + 抱团定性：板块风云思路量化（只作环境提示，不改推荐触发） -->
+      <section class="envbar" id="envBar" aria-label="环境量能与抱团定性">
+        <div class="env-head"><span class="env-title">环境量能</span><span class="env-badge na" id="envBadge">判定中</span></div>
+        <div class="env-line" id="envLine">两市成交额读取中…</div>
+        <div class="env-baotuan na" id="baotuanLine"><b>抱团定性判定中</b> · 等待行情与涨停池数据</div>
+      </section>
+
       <!-- 竞价小结：主动抢 / 无溢价（09:25 定格，当日保留） -->
       <section class="auctionbar" id="auctionBar" aria-label="竞价小结">
         <div class="auc-head"><span class="auc-title">竞价小结 · 主动抢识别</span><span class="auc-date" id="auctionDate">竞价记录读取中</span></div>
@@ -1057,14 +1109,14 @@
           <li class="tm-row">
             <span class="tm-rank">1</span>
             <div>
-              <div class="tm-top"><span class="tm-name">神州数码</span><span class="tm-role">容量首选 · 真订单中军</span><span class="tm-close">12月7日收 29.30 <span class="up">+2.06%</span></span></div>
+              <div class="tm-top"><span class="tm-name">神州数码</span><span class="tm-role">容量首选 · 真订单中军</span><span class="tm-attr logic">逻辑容量</span><span class="tm-close">12月7日收 29.30 <span class="up">+2.06%</span></span></div>
               <div class="tm-cond">竞价不集体低开补跌、盘中承接确认才进推荐池；<span class="tm-cancel">中军集群翻绿扩散则取消</span>。</div>
             </div>
           </li>
           <li class="tm-row">
             <span class="tm-rank">2</span>
             <div>
-              <div class="tm-top"><span class="tm-name">拓维信息</span><span class="tm-role">容量第二</span><span class="tm-close">12月7日收 33.00 <span class="up">+1.98%</span></span></div>
+              <div class="tm-top"><span class="tm-name">拓维信息</span><span class="tm-role">容量第二</span><span class="tm-attr logic">逻辑容量</span><span class="tm-close">12月7日收 33.00 <span class="up">+1.98%</span></span></div>
               <div class="tm-cond">与神州集群共振才跟，<span class="tm-cancel">单独走强不追</span>。</div>
             </div>
           </li>
@@ -1080,15 +1132,19 @@
           <span class="tm-role">持仓处理</span> <span class="tm-name">旋极信息</span><span class="tm-close">12月7日收 6.21 <span class="down">−2.51%</span></span>
           <p>5.9–6.2 止跌承接确认才谈低吸做 T；跌破 <b>5.83</b> 失效不低吸，站上 <b>6.99</b> 才转强。</p>
         </div>
+        <div class="attr-box" aria-label="辨识度与逻辑容量对照">
+          <div class="attr-head"><span class="attr-title">辨识度 vs 逻辑容量</span><span class="attr-sub">当日平均涨跌对照 · 竞价谁主动抢看上方竞价小结，由盘面裁决</span></div>
+          <div id="attrContrastBody"><div class="attr-verdict">两组平均涨跌判定中…等待行情</div></div>
+        </div>
         <div class="tm-grid">
           <div class="tm-sub">
             <h3>观察温度计</h3>
             <ul>
-              <li><b>常山北明</b>止跌翻红</li>
-              <li><b>深圳华强</b>涨停后溢价——12月7日晚异动公告称 AI 算力收入占比不到 0.4%，<span class="tm-warn">注意降温</span></li>
-              <li><b>云鼎科技</b>守住 10.48</li>
-              <li><b>华胜天成</b>尾盘修复强——12月7日收 28.49 <span class="up">+3.60%</span>、成交 126.50 亿元；但一个月涨 131%、换手 41.36%、龙虎榜净卖约 1.23 亿元，<span class="tm-warn">只当强度温度计</span>，明天高开不追、回踩承接且中军集群共振才考虑升级候选</li>
-              <li><b>荣联科技</b>盘中深跌后尾盘修复——12月7日收 13.45 <span class="down">−2.32%</span>，负反馈收敛信号；但位置高、龙虎榜净卖约 1.20 亿元，<span class="tm-warn">只看后排修复是否延续，不进候选</span></li>
+              <li><b>常山北明</b><span class="tm-attr spec">辨识度/投机抱团</span>止跌翻红</li>
+              <li><b>深圳华强</b><span class="tm-attr spec">辨识度/投机抱团</span>涨停后溢价——12月7日晚异动公告称 AI 算力收入占比不到 0.4%，<span class="tm-warn">注意降温</span></li>
+              <li><b>云鼎科技</b><span class="tm-attr spec">辨识度/投机抱团</span>守住 10.48</li>
+              <li><b>华胜天成</b><span class="tm-attr spec">辨识度/投机抱团</span>尾盘修复强——12月7日收 28.49 <span class="up">+3.60%</span>、成交 126.50 亿元；但一个月涨 131%、换手 41.36%、龙虎榜净卖约 1.23 亿元，<span class="tm-warn">只当强度温度计</span>，明天高开不追、回踩承接且中军集群共振才考虑升级候选</li>
+              <li><b>荣联科技</b><span class="tm-attr spec">辨识度/投机抱团</span>盘中深跌后尾盘修复——12月7日收 13.45 <span class="down">−2.32%</span>，负反馈收敛信号；但位置高、龙虎榜净卖约 1.20 亿元，<span class="tm-warn">只看后排修复是否延续，不进候选</span></li>
             </ul>
           </div>
           <div class="tm-sub avoid">
@@ -1426,7 +1482,7 @@
     </nav>
 
     <footer>
-      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。盘口承接取腾讯行情字段的五档挂单（买一至买五 / 卖一至卖五价量，2026-12-07 实测可用），东财备用源无五档量时标「盘口无法判定」；挂单可撤可假，只作加权证据、不冒充逐笔大单。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，每 1.5 秒刷新一次；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速），均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 盘中 5 秒刷新、线头 1.5 秒同步现价 / 分时数据 1 分钟粒度、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。盘口承接取腾讯行情字段的五档挂单（买一至买五 / 卖一至卖五价量，2026-12-07 实测可用），东财备用源无五档量时标「盘口无法判定」；挂单可撤可假，只作加权证据、不冒充逐笔大单。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。环境量能：今日两市成交额为沪+深指数成交额累计，上一交易日全天成交额取东方财富指数日 K（上证+深证成交额，push2his/push2 节点互备）；盘中按日内量能分布折算全天预估再与上一交易日对比（开盘初期预估波动大），收盘后按全天直比，折算预估较上一交易日缩量 ≥15% 标「缩量抱团环境·不新开仓」，任一数据不可用标「无法判定」。辨识度/投机抱团（常山北明、华胜天成、荣联科技、深圳华强、云鼎科技）与逻辑容量（神州数码、拓维信息）为属性分组对照，显示两组当日平均涨跌；抱团定性在主线观察池逆势走强（平均为正、跑赢创业板指 ≥1.5pp 且创业板指 ≤+0.5%）、自选无连板晋级且无首板（10:00 后判定）时标「抱团投机·非二波确认」，涨停池不可用标无法判定。以上均为展示与判定提示，不改推荐触发逻辑。本页仅作盯盘观察，不构成投资建议。
     </footer>
 
     <script>
@@ -1460,6 +1516,13 @@
         var OBSERVE = STOCKS.concat(MIDWATCH); // 竞价观察池：8 只自选 + 3 只中位观察
         var ALL = INDICES.concat(STOCKS).concat(MIDWATCH).concat(QUANTUM);
         var ZHONGJUN = [STOCKS[1], STOCKS[2], STOCKS[5]]; // 容量中军：神州数码、拓维信息、四川长虹
+        // 属性分组（板块风云思路量化）：辨识度/投机抱团 vs 逻辑容量，只作展示对照，不改推荐触发
+        function itemBySym(sym) {
+          for (var i = 0; i < OBSERVE.length; i++) if (OBSERVE[i].sym === sym) return OBSERVE[i];
+          return null;
+        }
+        var ATTR_SPEC = ["sz000158", "sh600410", "sz002642", "sz000062", "sz000409"].map(itemBySym).filter(Boolean); // 常山北明、华胜天成、荣联科技、深圳华强、云鼎科技
+        var ATTR_LOGIC = ["sz000034", "sz002261"].map(itemBySym).filter(Boolean); // 神州数码、拓维信息
         var GAOBIAO = STOCKS[0];  // 高标：常山北明
         var XUANJI = STOCKS[6];   // 旋极信息
         var XJ_KEY = 5.83;        // 旋极关键位
@@ -2102,7 +2165,7 @@
           auctionVol = {}; priceHist = {}; recoSamples = {}; bookHist = {}; lowTrack = {};
           aucSnaps = {}; aucSnapLastQt = {}; prevPrice = {};
           buildFailRows(); renderSignalLog(); renderRecoHistory(); updateTomorrowStale();
-          fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase();
+          fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(); fetchPrevAmount();
         }
         function updateTomorrowStale() {
           var panel = document.getElementById("tomorrowPanel");
@@ -2781,6 +2844,260 @@
             else if (dt.state === "fail" || dt.state === "empty") { dtEl.textContent = "无法判定"; if (dtSub) dtSub.textContent = "跌停池" + poolDownTxt(dt.state) + "，不显示旧数" + (dt.backupFail ? " · 备用也未连通" : " · 备用连接中"); }
           }
         }
+        /* ---------- 环境量能：两市成交额 vs 上一交易日（板块风云思路量化） ----------
+           今日累计取沪+深指数成交额（与盘面条同口径）；上一交易日全天取东方财富指数日K成交额
+           （上证 1.000001 + 深证 0.399001，f57）。盘中按日内量能分布折算全天预估再对比，
+           收盘后/非交易日按全天直比；任一数据不可用明确标无法判定，不拿旧数冒充。
+           只作环境提示，不改推荐触发逻辑。 */
+        var prevAmt = { state: "pending", byDate: {}, at: null, hostIdx: 0, inFlight: false };
+        var PREV_AMT_HOSTS = ["push2his.eastmoney.com", "push2.eastmoney.com", "82.push2.eastmoney.com"];
+        var prevAmtSeq = 0;
+        function fetchPrevAmtOne(host, secid, done) {
+          var cbName = "__prevAmtCb_" + (++prevAmtSeq);
+          var settled = false;
+          var script = document.createElement("script");
+          var killer = setTimeout(function () { finish(null); }, 8000);
+          function finish(rows) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            done(rows);
+          }
+          window[cbName] = function (resp) {
+            var lines = resp && resp.data && resp.data.klines;
+            if (!lines || !lines.length) { finish(null); return; }
+            var map = {};
+            lines.forEach(function (ln) {
+              var parts = String(ln).split(",");
+              var amtYuan = parseFloat(parts[6]); // f57 成交额（元）
+              if (parts[0] && isFinite(amtYuan) && amtYuan > 0) map[parts[0]] = amtYuan / 10000; // 转万元，与 quotes.amtWan 同单位
+            });
+            finish(Object.keys(map).length ? map : null);
+          };
+          script.onerror = function () { finish(null); };
+          script.src = "https://" + host + "/api/qt/stock/kline/get?cb=" + cbName + "&secid=" + secid +
+            "&ut=bd1d9ddb04089700cf9c27f6f7426281&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57" +
+            "&klt=101&fqt=0&end=20500101&lmt=6&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        function fetchPrevAmount() {
+          if (prevAmt.inFlight) return;
+          prevAmt.inFlight = true;
+          var host = PREV_AMT_HOSTS[Math.min(prevAmt.hostIdx, PREV_AMT_HOSTS.length - 1)];
+          var got = {}, pending = 2, failed = false;
+          ["1.000001", "0.399001"].forEach(function (secid) {
+            fetchPrevAmtOne(host, secid, function (map) {
+              if (map) got[secid] = map; else failed = true;
+              if (--pending > 0) return;
+              prevAmt.inFlight = false;
+              if (!failed && got["1.000001"] && got["0.399001"]) {
+                var merged = {};
+                Object.keys(got["1.000001"]).forEach(function (d) {
+                  if (got["0.399001"][d]) merged[d] = got["1.000001"][d] + got["0.399001"][d];
+                });
+                if (Object.keys(merged).length) {
+                  prevAmt.byDate = merged;
+                  prevAmt.state = "ok";
+                  prevAmt.at = new Date();
+                  renderEnvBar();
+                  return;
+                }
+              }
+              // 当前节点失败：换下一个东财节点重试，全部失败才标无法判定（已有成功数据保留并按日期校验）
+              if (prevAmt.hostIdx < PREV_AMT_HOSTS.length - 1) {
+                prevAmt.hostIdx++;
+                fetchPrevAmount();
+              } else {
+                prevAmt.hostIdx = 0;
+                if (prevAmt.state !== "ok") prevAmt.state = "fail";
+                renderEnvBar();
+              }
+            });
+          });
+        }
+        function fmtYi(wan) {
+          if (!isFinite(wan)) return "—";
+          var yi = wan / 10000;
+          return (yi >= 10000 ? (yi / 10000).toFixed(2) + "万亿" : yi.toFixed(0) + "亿");
+        }
+        // 日内累计量能占比（经验分布：开盘与尾盘重、午后轻），盘中折算全天预估用
+        function intradayAmtShare(elapsedMins) {
+          var pts = [[0, 0], [15, 0.11], [30, 0.19], [60, 0.32], [90, 0.43], [120, 0.55], [150, 0.65], [180, 0.75], [210, 0.86], [240, 1]];
+          if (elapsedMins <= 0) return 0;
+          if (elapsedMins >= 240) return 1;
+          for (var i = 1; i < pts.length; i++) {
+            if (elapsedMins <= pts[i][0]) {
+              var a = pts[i - 1], b = pts[i];
+              return a[1] + (b[1] - a[1]) * (elapsedMins - a[0]) / (b[0] - a[0]);
+            }
+          }
+          return 1;
+        }
+        function avgPctOf(list) {
+          var sum = 0, n = 0;
+          list.forEach(function (it) {
+            var q = quotes[it.sym];
+            if (q && isFinite(q.pct)) { sum += q.pct; n++; }
+          });
+          return { avg: n ? sum / n : null, n: n, total: list.length };
+        }
+        function renderEnvBar() {
+          var badge = document.getElementById("envBadge");
+          var line = document.getElementById("envLine");
+          if (!badge || !line) return;
+          var sh = quotes["sh000001"], sz = quotes["sz399001"];
+          var todayAmt = (sh && sz && isFinite(sh.amtWan) && isFinite(sz.amtWan) && sh.amtWan + sz.amtWan > 0)
+            ? sh.amtWan + sz.amtWan : null;
+          var qDay = (sh && sh.qt) ? quoteDay(sh.qt) : beijingToday();
+          var prevDate = null, prevAmtWan = null;
+          Object.keys(prevAmt.byDate).sort().forEach(function (d) {
+            if (d < qDay) { prevDate = d; prevAmtWan = prevAmt.byDate[d]; }
+          });
+          if (todayAmt === null) {
+            badge.textContent = "无法判定";
+            badge.className = "env-badge na";
+            line.textContent = "两市成交额无法判定（指数行情未连通）" +
+              (prevAmtWan ? " · 上一交易日全天 " + fmtYi(prevAmtWan) : "");
+          } else if (!prevAmtWan) {
+            badge.textContent = "无法判定";
+            badge.className = "env-badge na";
+            line.innerHTML = "两市成交额 <b>" + fmtYi(todayAmt) + "</b> · 上一交易日成交额无法判定（东财指数日K" +
+              (prevAmt.state === "fail" ? "未连通" : "读取中") + "），量能环境不下结论";
+          } else {
+            var isPastDay = qDay < beijingToday();
+            var elapsed = 240;
+            if (!isPastDay && sh && sh.qt) {
+              var mins = sh.qt.getHours() * 60 + sh.qt.getMinutes();
+              if (mins < 570) elapsed = 0;
+              else if (mins <= 690) elapsed = mins - 570;
+              else if (mins < 780) elapsed = 120;
+              else if (mins <= 900) elapsed = 120 + mins - 780;
+              else elapsed = 240;
+            }
+            var share = intradayAmtShare(elapsed);
+            if (share <= 0) {
+              badge.textContent = "待开盘判定";
+              badge.className = "env-badge na";
+              line.innerHTML = "今日待开盘 · 上一交易日（" + prevDate.slice(5) + "）两市全天 <b>" + fmtYi(prevAmtWan) + "</b>，开盘后按累计量能折算对比";
+            } else {
+              var projected = todayAmt / share;
+              var ratio = projected / prevAmtWan;
+              var diffPct = (ratio - 1) * 100;
+              if (ratio <= 0.85) { badge.textContent = "缩量抱团环境·不新开仓"; badge.className = "env-badge shrink"; }
+              else if (ratio <= 0.95) { badge.textContent = "偏缩量环境"; badge.className = "env-badge soft"; }
+              else if (ratio <= 1.05) { badge.textContent = "量能平稳"; badge.className = "env-badge"; }
+              else { badge.textContent = "放量环境"; badge.className = "env-badge expand"; }
+              if (share >= 1) {
+                line.innerHTML = (isPastDay ? "最近交易日（" + qDay.slice(5) + "）" : "今日") +
+                  "两市成交额 <b>" + fmtYi(todayAmt) + "</b> · 上一交易日全天 <b>" + fmtYi(prevAmtWan) +
+                  "</b> · 较上一交易日 <b>" + fmtSigned(diffPct) + "</b>" +
+                  (ratio <= 0.85 ? " · 缩量明显，抱团环境不新开仓" : "");
+              } else {
+                line.innerHTML = "今日累计 <b>" + fmtYi(todayAmt) + "</b> · 上一交易日全天 <b>" + fmtYi(prevAmtWan) +
+                  "</b> · 按日内量能分布折算全天预估 <b>" + fmtYi(projected) + "</b>（较上一交易日 " + fmtSigned(diffPct) + "）" +
+                  (elapsed < 30 ? " · 开盘初期预估波动大" : "") +
+                  (ratio <= 0.85 ? " · 缩量明显，抱团环境不新开仓" : "");
+              }
+            }
+          }
+          renderBaotuan();
+        }
+        /* ---------- 抱团定性：主线逆势走强 + 梯队无晋级 + 新首板缺席 ----------
+           逆势走强 = 主线观察池（8 自选 + 3 中位）平均涨幅为正、跑赢创业板指 ≥1.5pp 且创业板指不强（≤+0.5%）；
+           梯队无晋级 = 自选 8 只中无连板（≥2板）涨停；新首板缺席 = 自选 8 只中无首板涨停（10:00 后判定）。
+           涨停池不可用时标无法判定。只作定性提示，不改推荐触发。 */
+        function renderBaotuan() {
+          var el = document.getElementById("baotuanLine");
+          if (!el) return;
+          var pool = avgPctOf(OBSERVE);
+          var cyb = quotes["sz399006"];
+          var now = shanghaiNow();
+          var weekend = (now.day === 0 || now.day === 6);
+          var strong = null, strongTxt;
+          if (pool.avg !== null && pool.n >= 6 && cyb && isFinite(cyb.pct)) {
+            var diff = pool.avg - cyb.pct;
+            strong = pool.avg > 0 && diff >= 1.5 && cyb.pct <= 0.5;
+            strongTxt = "主线观察池平均 " + fmtPct(pool.avg) + "、创业板指 " + fmtPct(cyb.pct) +
+              "（跑赢 " + diff.toFixed(1) + "pp）" + (strong ? "，逆势走强" : "，未逆势走强");
+          } else {
+            strongTxt = "主线观察池/创业板指行情未齐，逆势与否无法判定";
+          }
+          var ladder = null, ladderTxt;
+          if (ztUsable() && !weekend) {
+            var watchFirst = zt.first.filter(function (it) { return it.c && WATCH_CODES[String(it.c)]; });
+            var watchLadder = zt.pool.filter(function (it) {
+              var n = lbcOfItem(it);
+              return it.c && WATCH_CODES[String(it.c)] && n !== null && n >= 2;
+            });
+            if (watchFirst.length || watchLadder.length) {
+              ladder = false;
+              ladderTxt = "自选已有" +
+                (watchLadder.length ? "连板晋级 " + watchLadder.length + " 只（" + watchLadder.map(function (it) { return it.n || it.c; }).join("、") + "）" : "") +
+                (watchFirst.length ? (watchLadder.length ? "、" : "") + "首板 " + watchFirst.length + " 只（" + watchFirst.map(function (it) { return it.n || it.c; }).join("、") + "）" : "");
+            } else if (now.mins < 600) {
+              ladderTxt = "自选暂无首板/连板涨停，10:00 后再判定梯队与首板是否缺席";
+            } else {
+              ladder = true;
+              ladderTxt = "自选梯队无晋级（无连板涨停）、主线新首板缺席（自选无首板）" +
+                (zt.state === "backup" ? "（同花顺备用口径）" : "");
+            }
+          } else {
+            ladderTxt = weekend ? "周末无当日涨停池，梯队/首板无法判定"
+              : zt.state === "pending" ? "涨停池连接中，梯队/首板判定中"
+              : "涨停池" + poolDownTxt(zt.state) + "，梯队/首板无法判定，不显示旧数";
+          }
+          if (strong === true && ladder === true) {
+            el.className = "env-baotuan on";
+            el.innerHTML = "<b>抱团投机·非二波确认</b> · " + escHtml(strongTxt) + "；" + escHtml(ladderTxt) +
+              "。活口强在辨识度、梯队未扩散，只看不追，等首板/晋级确认再谈二波。";
+          } else if (strong === null || ladder === null) {
+            el.className = "env-baotuan na";
+            el.innerHTML = "<b>抱团定性无法判定</b> · " + escHtml(strongTxt) + "；" + escHtml(ladderTxt) + "。";
+          } else {
+            el.className = "env-baotuan";
+            el.innerHTML = "<b>未触发抱团定性</b> · " + escHtml(strongTxt) + "；" + escHtml(ladderTxt) + "。";
+          }
+        }
+        /* ---------- 辨识度 vs 逻辑容量：当日平均涨跌对照 ---------- */
+        var attrContrastSig = "";
+        function renderAttrContrast() {
+          var box = document.getElementById("attrContrastBody");
+          if (!box) return;
+          function cell(list, clsName, label) {
+            var a = avgPctOf(list);
+            var members = list.map(function (it) {
+              var q = quotes[it.sym];
+              var pct = (q && isFinite(q.pct)) ? q.pct : null;
+              return "<span>" + escHtml(it.name) + ' <b class="' + (pct === null ? "flat" : cls(pct)) + '">' +
+                (pct === null ? "—" : fmtPct(pct)) + "</b></span>";
+            }).join("");
+            return '<div class="attr-cell ' + clsName + '"><div class="attr-label">' + label + "</div>" +
+              '<div class="attr-avg ' + (a.avg === null ? "flat" : cls(a.avg)) + '">' +
+              (a.avg === null ? "无法判定" : fmtPct(a.avg)) +
+              " <small>平均 · " + a.n + "/" + a.total + " 只</small></div>" +
+              '<div class="attr-members">' + members + "</div></div>";
+          }
+          var spec = avgPctOf(ATTR_SPEC), logic = avgPctOf(ATTR_LOGIC);
+          var verdict;
+          if (spec.avg === null || logic.avg === null) {
+            verdict = "两组平均涨跌无法判定（行情未连通），不下结论。";
+          } else {
+            var diff = spec.avg - logic.avg;
+            if (diff >= 0.5) verdict = "<b>辨识度组领先逻辑组 " + diff.toFixed(1) + "pp</b> · 投机抱团占优、逻辑容量未跟上，强在辨识度不在逻辑。";
+            else if (diff <= -0.5) verdict = "<b>逻辑组领先辨识度组 " + Math.abs(diff).toFixed(1) + "pp</b> · 逻辑容量占优，资金在往真订单容量走。";
+            else verdict = "<b>两组接近</b>（差 " + Math.abs(diff).toFixed(1) + "pp）· 辨识度与逻辑未分出强弱，看竞价与承接裁决。";
+          }
+          var html = '<div class="attr-grid">' +
+            cell(ATTR_SPEC, "spec", "辨识度/投机抱团") +
+            cell(ATTR_LOGIC, "logic", "逻辑容量") +
+            '</div><div class="attr-verdict">' + verdict + "</div>";
+          if (html !== attrContrastSig) {
+            attrContrastSig = html;
+            box.innerHTML = html;
+          }
+        }
         function lbcOfItem(it) {
           if (typeof it.lbc === "number") return it.lbc;
           if (it.zttj && typeof it.zttj.ct === "number") return it.zttj.ct;
@@ -3358,6 +3675,8 @@
           updateReviewFold();
           updateConclusion();
           updateMarketBar();
+          renderEnvBar();
+          renderAttrContrast();
           updateAutoReview();
           if (typeof updateNavBadges === "function") updateNavBadges();
           // 信号判定在每次行情到达后立即执行（本函数即由 fetchQuotes 成功回调直接调用），不等慢接口
@@ -3990,6 +4309,7 @@
           renderBranches();
           updateConclusion();
           updateMarketBar();
+          renderEnvBar();
           updateAutoReview();
           renderEmo();
           renderIndicators();
@@ -5755,6 +6075,7 @@
           ztRetryAt = 0; dtRetryAt = 0; zbRetryAt = 0; moverRetryAt = 0;
           fetchQuotes();
           fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchNews(); fetchAnnouncements();
+          prevAmt.hostIdx = 0; fetchPrevAmount();
         });
         document.addEventListener("visibilitychange", function () {
           if (document.hidden) { stopTimer(); }
@@ -5779,6 +6100,9 @@
         fetchEmoHistory();
         fetchKlinesAll();
         fetchPromoBase();
+        fetchPrevAmount();
+        renderEnvBar();
+        renderAttrContrast();
         fetchQuotes();
         fetchZtPool();
         fetchDtPool();
@@ -5798,7 +6122,7 @@
         setInterval(renderFreshness, 1000); // 新鲜度计数每秒走字
         renderSignalLog();
         renderRecoHistory();
-        setInterval(function () { if (!document.hidden && !paused) { fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(); } }, 300000);
+        setInterval(function () { if (!document.hidden && !paused) { fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(); fetchPrevAmount(); } }, 300000);
         startTimer();
       })();
     </script>
