@@ -758,7 +758,7 @@
       .wrow.xj-row .cd::after { content: " · 重点跟踪"; color: var(--accent); font-weight: 700; font-family: var(--sans); }
       .vtop3-rank { font-size: 11px; font-weight: 800; background: var(--accent); color: var(--on-amber); border-radius: 5px; padding: 2px 8px; white-space: nowrap; }
 
-      /* ---------- 推荐池（承接确认锁定） ---------- */
+      /* ---------- 推荐池（三重确认锁定） ---------- */
       .reco-status { font-size: 12.5px; color: var(--ink-2); font-family: var(--mono); line-height: 1.6; margin-bottom: 9px; }
       .reco-status.warn { color: var(--amber); }
       .reco-h { font-size: 13px; font-weight: 800; margin: 12px 0 7px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -1514,17 +1514,17 @@
       <section class="nmain" id="nmWrap" aria-label="新主线挖掘">
         <div class="nm-head"><span class="nm-title">新主线挖掘</span><span class="nm-sub">竞价 · 涨速 · 快讯三路，两路同亮才报</span><span class="nm-badge na" id="nmBadge">判定中</span></div>
         <div id="nmBody"><div class="nm-verdict na">三路信号判定中…等待涨幅榜、涨速榜与快讯数据</div></div>
-        <div class="rules"><b>挖掘口径</b> — 三路信号按题材（东财行业归类，雷达主题按行业关键词归并）聚合：①竞价异动集群：全市场涨幅榜前 100 样本内，同题材 ≥3 只竞价开盘涨幅达标（主板 ≥+3%、创业板/科创板 ≥+5%，开盘价即竞价结果）；②涨速同拉：全市场涨速榜前 60 内，同题材 ≥3 只涨速 ≥0.5；③快讯突增：同主题快讯本批 ≥3 条且近 90 分钟 ≥2 条（或本批 ≥5 条）。<b>至少两路同时亮才报新主线候选，一路亮不报、信号不足明确显示未发现</b>；任一路接口未连通或样本无行业字段，该路标无法判定、不造假。含昇腾自选的题材属主线内轮动，不算新主线。报出时自动选股：龙头候选（连板/涨幅最高）、容量中军（流通市值/成交额最大）、300 弹性（300 标的涨幅最高），三角色优先选不同股票、同一只不占两个角色，确实没有其他符合条件者时该角色显示暂无候选、不重复凑数，带现价、涨跌幅与入选理由，<b>锁定进观察池只观察、不直接推荐</b>；观察池个股接入实时行情与五档采样，承接确认（与推荐池同一套加权判定）且评分 ≥60、非退潮，才进推荐池锁定记账。同题材同日只报一次，观察池记录存本机浏览器，跨日重置；非竞价/交易时段不新报候选。样本为涨幅榜/涨速榜前列，不是全市场逐只扫描，题材归类按行业近似，候选成立与否还要看次日晋级与容量确认。</div>
+        <div class="rules"><b>挖掘口径</b> — 三路信号按题材（东财行业归类，雷达主题按行业关键词归并）聚合：①竞价异动集群：全市场涨幅榜前 100 样本内，同题材 ≥3 只竞价开盘涨幅达标（主板 ≥+3%、创业板/科创板 ≥+5%，开盘价即竞价结果）；②涨速同拉：全市场涨速榜前 60 内，同题材 ≥3 只涨速 ≥0.5；③快讯突增：同主题快讯本批 ≥3 条且近 90 分钟 ≥2 条（或本批 ≥5 条）。<b>至少两路同时亮才报新主线候选，一路亮不报、信号不足明确显示未发现</b>；任一路接口未连通或样本无行业字段，该路标无法判定、不造假。含昇腾自选的题材属主线内轮动，不算新主线。报出时自动选股：龙头候选（连板/涨幅最高）、容量中军（流通市值/成交额最大）、300 弹性（300 标的涨幅最高），三角色优先选不同股票、同一只不占两个角色，确实没有其他符合条件者时该角色显示暂无候选、不重复凑数，带现价、涨跌幅与入选理由，<b>锁定进观察池只观察、不直接推荐</b>；观察池个股接入实时行情与五档采样，背离+联动+扫盘三重确认（与推荐池同一套判定，联动按题材龙头/跟随）且评分 ≥60、非退潮，才进推荐池锁定记账。同题材同日只报一次，观察池记录存本机浏览器，跨日重置；非竞价/交易时段不新报候选。样本为涨幅榜/涨速榜前列，不是全市场逐只扫描，题材归类按行业近似，候选成立与否还要看次日晋级与容量确认。</div>
       </section>
 
-      <!-- 推荐低吸：首屏大卡 + 候选小列表（展示排序，触发仍按推荐池承接确认逻辑） -->
+      <!-- 推荐低吸：首屏大卡 + 候选小列表（背离+联动+扫盘三重确认才触发） -->
       <section class="dipwrap" id="dipWrap" aria-label="推荐低吸">
         <div id="dipCard"><div class="dip-card off"><div class="dip-top"><span class="dip-label">推荐低吸 · 未推荐候选</span><span class="dip-status off">判定中</span></div><div class="dip-empty">等待首笔行情，判定当前最优低吸候选…</div></div></div>
         <div id="todayRecoList"><div class="today-reco empty-state"><div class="today-reco-h"><b>今日已推荐 · 锁定列表</b><span>同股同日只推一次</span></div><div class="today-reco-empty">读取今日锁定记录…</div></div></div>
         <!-- 荣联科技监控：突破位 12.65 / 失效位 12.11，随行情 0.3–0.5秒刷新，点开看分时日K -->
         <div id="rlMonitor"><div class="rl-card off" data-dip-sym="sz002642" role="button" tabindex="0" aria-label="荣联科技监控，点开看分时日K"><div class="rl-top"><span class="rl-label">荣联科技监控</span><span class="rl-status off">判定中</span><span class="rl-meta">002642 ›</span></div><div class="dip-empty">等待首笔行情…</div></div></div>
         <div id="dipList"></div>
-        <div class="dip-note">布档待量（推断·胜率待验证）：卖档加档也可能是抛压，只观察不触发；放量扫吃＋跳档＋卖档消退三件套才推荐，缺量不推，被压跌标抛压失效。免费五档看不到500档；判定毫秒级、行情源秒级延迟。低吸区旋极 5.90–6.20，其余均价线 −0.5%～+1%。点卡/行看图。</div>
+        <div class="dip-note">低吸三重确认：分时背离下潜反拉＋板块联动（龙头先动跟随确认，独拉/首个跳水/龙头跳水降级不推）＋盘口扫卖档，三者齐才推荐，单看分时不推。布档只观察不触发。低吸区旋极 5.90–6.20，其余均价线 −0.5%～+1%。点卡/行看图。</div>
       </section>
 
       <!-- 抱团思路：定性与辨识度观察（对齐边界见板块内，不改推荐触发） -->
@@ -1533,24 +1533,24 @@
         <div class="baotuan-row"><span class="baotuan-k">定性</span><p>成交量骤降、海外链拖累，国产华为线逆势抱团，但活口多为<b>投机品种</b>而非逻辑品种。</p></div>
         <div class="baotuan-row"><span class="baotuan-k">辨识度</span><p>核心辨识度聚焦<b>常山北明、华胜天成</b>。</p></div>
         <div class="baotuan-row"><span class="baotuan-k">策略</span><p>继续做T华为线核心、<b>暂不新开仓</b>；荣联科技低吸做T，云鼎科技不冲板则走人，华胜天成找水下低吸。</p></div>
-        <div class="baotuan-boundary"><b>我们的对齐边界</b>借其抱团定性与辨识度观察，不照搬做T下单节奏，推荐仍按承接与盘口确认。</div>
+        <div class="baotuan-boundary"><b>我们的对齐边界</b>借其抱团定性与辨识度观察，不照搬做T下单节奏，推荐仍按背离+联动+扫盘三重确认。</div>
         </details>
       </section>
 
       <button class="fold-btn dip-fold-btn" type="button" data-fold-target="valuePanel" data-fold-name="推荐池详情"><span>推荐池详情</span><span class="fold-hint" id="valueFoldHint">锁定记录 · 评分 · 折叠</span></button>
-      <!-- 推荐池：承接确认锁定 -->
+      <!-- 推荐池：三重确认锁定 -->
       <section class="panel value" id="valuePanel" aria-label="推荐池" style="display:none;">
-        <h2>推荐池 · 承接确认 <span class="tag">盯盘落点</span> <span class="note">09:30 起看承接推荐 · 无承接不推荐 · 锁定时间与价格记账，盘后结算</span></h2>
+        <h2>推荐池 · 三重确认 <span class="tag">盯盘落点</span> <span class="note">09:30 起背离+联动+扫盘三者齐才推荐 · 锁定时间与价格记账，盘后结算</span></h2>
         <div id="valueEbb" class="value-ebb" hidden>退潮确认（失效 ≥4 条）：退潮期不发布新推荐，先降风险。下方评分仅作排序参考。</div>
-        <div id="buySigBox"><div class="buysig-none">暂无买入信号 · 09:30 开盘起按承接确认判定</div></div>
+        <div id="buySigBox"><div class="buysig-none">暂无买入信号 · 09:30 开盘起按背离+联动+扫盘三重确认判定</div></div>
         <div id="recoBox"><div class="value-empty">推荐池监测中…等待首笔行情</div></div>
         <button class="fold-btn" type="button" id="valueRefBtn" style="margin-top:4px;"><span>实时评分参考（非推荐）</span><span class="fold-hint">评分随行情跳动 · 仅作候选筛选参考 · 默认折叠</span></button>
         <div id="valueRefBody" style="display:none; margin-top:10px;">
           <div id="valueList"><div class="value-empty">评分计算中…等待首笔行情</div></div>
         </div>
         <div class="rules">
-          <b>推荐口径</b> — 09:30 开盘起持续监测个股承接：候选须评分 ≥60、未触发个股失效、非退潮确认；在此基础上出现承接确认才发布推荐——承接证据综合加权：回踩承接（30）/ 低点抬高（25）/ 量价承接（25）/ 盘口档位（0–30，灵活加权不卡硬指标：连续采样五档挂单与成交量并留存近 5 分钟，无逐笔源，扫盘按放量＋跳档＋卖档消退三件套推断并标注推断、作承接强证据加分；买档厚托单突然撤单、放量下砸吃买档、买档快速消退标「托单撤退警惕」扣分；静态挂单厚薄本身不判定，前提是成交量；位置决定性质，低位压单被吃与高位托单诱多同形态按位置修正权重）合计满 50，或弱转强、回封单项强确认；预判低吸四层框架（推断·胜率待验证）：①周期门控——退潮确认/个股失效不推荐，布档也不推；②候选与位置——评分≥60且在低吸区附近、非高位追扫；③布档待量只观察——卖五近约15秒突然加档≥35%且≥300手、近三档同步加档、价格守住，标「布档待量」并记账跟踪，不触发推荐（加档也可能是真抛压/压单诱多）；④成交量确认才触发——放量扫吃卖档＋跳档＋卖档消退三件套齐才按承接确认发布推荐，缺量不推。加档后价格被压跌（较标记价跌≥0.8%）或量来砸买档/托单撤退，标记抛压失效；布档标记同股同日只记首次，盘后在历史推荐区统计命中/失效/过期与命中率，样本不足不下结论。盘口弱不一票否决，量价证据够了照样确认；挂单可撤可假，推荐理由里带数值自己核。推荐在确认那一刻锁定时间、价格、评分与承接理由记账，不到点硬推。同股同日只推荐一次：触发后锁定进首屏「今日已推荐」列表（时间、推荐价、理由、推荐后涨跌、跟踪/失效状态），分时反复触动不再重复推送、重复高亮或重复记账，大卡只显示未推荐过的最优候选，跨日重置；推荐后跌破承接位且放量、或触发个股失效 / 退潮，记失效时间与原因，但盘后仍按推荐价结算到收盘，不删记录美化胜率。15:00 后补记当日收盘价与推荐后涨跌，次一交易日用腾讯日 K 补次日涨跌，汇总胜率在决策页底部「历史推荐」。页面未打开期间不发布、不补造。承接判定用免费量价数据（均价线由成交额 ÷ 成交量推算）加腾讯五档挂单盘口（买一至买五 / 卖一至卖五价量）；东财备用源无五档量，走备用源时盘口明确标「无法判定」、分归零中性且禁止沿用旧档位；后台断采样恢复后首分钟同样无法判定。五档是挂单不是逐笔成交，免费源看不到500档/十档，布档与扫盘均为五档连续采样推断、不冒充逐笔大单。今日已推荐个股的分时图上红点加横线标注推荐时间与推荐价、蓝圈加横线标注布档标记点位（仅与分时同一天的锁定记录）；收盘后（15:00 后）推荐列表每只增加盘口与分时解读——推荐时盘口取锁定记录的盘口快照（旧记录从承接理由提取、没有标无法判定），推荐后走势与最高/最低/收盘相对推荐价涨跌取当日腾讯分时（1 分钟粒度、推荐分钟起算），分时取不到或日期不一致标无法判定、不估算，判定对错按收盘相对推荐价、盘中最高与失效情况一句话说明。响应链路：交易时段行情300–500ms自适应轮询（请求不重叠防限流，失败指数退避并标注限流降速、恢复立即提速至300ms），五档采样与布档/扫盘/承接及板块联动判定随每批到达立即同步执行无节流，渲染只更新变化部分；新鲜度条显示实际轮询间隔与数据年龄。顶部走马灯只滚今日已推荐与候选（现价涨跌与状态，可暂停）；板块联动双向判定随每批行情立即执行——同板块≥3只同拉（1分钟涨≥0.7%或30秒涨≥0.5%且站均价）标联动走强、仅1只拉升标独拉待联动分辨真拉升与独拉，板块内首个跳水（1分钟跌≥1%或30秒跌≥0.8%或跌破均价）立即在走马灯与板块状态警示、不等其他股跟跌；判定响应毫秒级，但免费行情源本身有秒级延迟，不是交易所逐笔毫秒源，锁定记录带到秒时间与源延迟/判定耗时。<br>
-          <b>评分口径（0–100）</b> — 梯队角色（中军 20 / 高标龙头 16 / 300 弹性 14 / 其他 10）+ 竞价与开盘强弱（20）+ 弱转强（10）+ 距涨停空间（15，空间越大分越高）+ 距失效位距离（15，垫越薄扣得越狠）+ 成交额流动性（10）+ 涨幅位置（10，涨幅过高扣分、不追高）。评分只作候选筛选：≥60 且未触发个股失效、非退潮才进候选池等承接；评分高但无承接不算推荐。实时评分列表每 0.3–0.5秒刷新、排序 15 秒才允许重排一次，仅供参考、不是推荐。卡片上的「异动压制 / 接近异动」标签来自腾讯日 K 偏离值计算（口径见自选页），压制中的票冲高受限、低吸更要等回踩。<b>评分与推荐都是盘面证据记录，不承诺收益，最终决策由你自己定。</b>
+          <b>推荐口径</b> — 09:30 开盘起监测低吸三重确认，候选须评分 ≥60、未触发个股失效、非退潮，且三者齐才发布推荐：①<b>分时背离下潜反拉</b>——价格下潜创新低但量能/动能不跟（跌速放缓、临低点量速不放大或反拉放量），或下潜至均价下方后反拉站回均价；已拉离均价超 1.2% 视为追高不确认。②<b>板块联动</b>——龙头（常山北明、华胜天成；新主线按题材龙头候选）先动、跟随股再确认；跟随股独拉无龙头响应降级，龙头候选须另一龙头响应或跟随同拉确认，<b>板块首个跳水或龙头跳水全板块低吸降级不推</b>，等收复/响应后再判定。③<b>盘口扫卖档</b>——放量＋跳档吃穿卖档＋卖档消退三件套（五档连续采样推断，无逐笔源）；盘口无法判定（备用源无五档/采样中断恢复首分钟）不确认。单看分时、布档待量、弱转强、回封均不单独触发；布档只观察记账。推荐理由写明背离深度/反拉/距均价与联动证据。同股同日只推一次并锁定列表，页面未开期间不补造；推荐后跌破均价承接位且放量、触发个股失效或退潮记失效，盘后仍按推荐价结算。15:00 后补记收盘涨跌、次日补次日涨跌。响应链路：行情 300–500ms 轮询，背离/联动/盘口判定随每批同步执行，免费源本身秒级延迟。走马灯只滚已推荐与候选，首个跳水立即警示。<br>
+          <b>评分口径（0–100）</b> — 基础分（梯队角色/竞价开盘强弱/弱转强/距涨停空间/距失效位/流动性/涨幅位置，满分 100）按 75% 折算 + <b>背离分 15</b>（下潜深度 4 + 反拉强度 6 + 距均价空间 5：均价下方适度下潜空间最大，拉离均价追高扣分）+ <b>联动分 10</b>（龙头先动跟随确认/同拉 breadth 给高分，独拉 1 分，首个跳水/龙头跳水 0 分）。评分只作候选筛选：≥60 且未失效、非退潮才进候选等三重确认，评分高但三重不齐不算推荐。<b>评分与推荐都是盘面证据记录，不承诺收益，最终决策由你自己定。</b>
         </div>
       </section>
 
@@ -1797,7 +1797,7 @@
           <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
         </div>
         <div id="midList"></div>
-        <div class="rules"><b>口径</b> — 深圳华强（华为计算部件含昇腾 / 鲲鹏总经销商）、云鼎科技（与华为 AI 算力中心合作，首批采用昇腾 950DT）、中国长城（昇腾概念 · 计算产业）为中位承接观察标的，补自选池的中位盲点。每行承接状态复用推荐池同一套加权判定（回踩 / 低点抬高 / 量价 / 盘口档位综合计分满 50（连续采样五档与成交量：扫盘拉升按三件套推断加分、托单撤退警惕扣分，静态挂单厚薄不判定、按位置修正），或弱转强、回封强确认 = 承接确认；盘口只加分不否决），仅作展示：本组不进性价比评分、不触发买入信号、不发布推荐、不进推荐池结算统计。竞价标签与决策页竞价小结同源（09:25 定格记录）。</div>
+        <div class="rules"><b>口径</b> — 深圳华强（华为计算部件含昇腾 / 鲲鹏总经销商）、云鼎科技（与华为 AI 算力中心合作，首批采用昇腾 950DT）、中国长城（昇腾概念 · 计算产业）为中位承接观察标的，补自选池的中位盲点。每行低吸状态复用推荐池三重判定（分时背离下潜反拉 + 板块联动：龙头先动跟随确认、独拉/首个跳水/龙头跳水降级 + 盘口扫卖档三件套，缺一不确认），仅作展示：本组不进性价比评分、不触发买入信号、不发布推荐、不进推荐池结算统计。竞价标签与决策页竞价小结同源（09:25 定格记录）。</div>
       </section>
       <!-- 量子观察（只观察，不进性价比评分） -->
       <section class="panel quantum" aria-label="量子观察">
@@ -1853,7 +1853,7 @@
           <button class="fold-btn" type="button" id="recoHistFoldBtn"><span>历史推荐 · 盘后结算</span><span class="fold-hint" id="recoHistFoldHint">最近 30 天 · 点开看胜率与每条结算</span></button>
           <div class="fold-body" id="recoHistBody" style="display:none;">
             <div class="hist-summary" id="recoHistSummary"></div>
-            <div id="recoHistList"><div class="log-empty">暂无历史推荐，09:30 起承接确认后自动记录</div></div>
+            <div id="recoHistList"><div class="log-empty">暂无历史推荐，09:30 起三重确认后自动记录</div></div>
             <div id="setupStats" style="margin-top:10px;"></div>
             <div class="rules"><b>结算口径</b> — 每条推荐锁定推荐时间、推荐价、当时评分与承接理由；15:00 收盘后补记当日收盘价与推荐后涨跌（当日用页面行情、往日用腾讯日 K 收盘价），次日涨跌 = 次一交易日收盘相对推荐当日收盘的涨跌，取日 K。推荐后失效的记录不删除，照常结算。日 K 取不到的标「待补」，不估算。记录存本机浏览器（localStorage），保留最近 30 天，换设备或清浏览器数据会丢失；页面未打开期间不补造推荐。布档标记同口径记账：命中=标记后出现放量扫吃＋跳档＋卖档消退三件套，失效=被压跌/砸买档/周期门控，过期=30 分钟或收盘未等到量确认；命中率样本不足时只作验证、不下结论。</div>
           </div>
@@ -1934,7 +1934,7 @@
 
     <footer>
       <details class="note-fold footer-fold"><summary>数据来源与口径</summary><div class="footer-body">
-      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，交易时段300–500ms自适应轮询（请求不重叠防限流，失败指数退避并标注限流降速、恢复立即提速至300ms；五档采样与布档/扫盘及板块联动判定每批同步执行无节流，渲染只更新变化部分，新鲜度条显示实际轮询间隔与数据年龄。顶部走马灯只滚今日已推荐与候选（现价涨跌与状态，可暂停）；板块联动双向判定随每批行情立即执行——同板块≥3只同拉（1分钟涨≥0.7%或30秒涨≥0.5%且站均价）标联动走强、仅1只拉升标独拉待联动分辨真拉升与独拉，板块内首个跳水（1分钟跌≥1%或30秒跌≥0.8%或跌破均价）立即在走马灯与板块状态警示、不等其他股跟跌；判定响应毫秒级，但免费源本身秒级延迟、不是交易所逐笔毫秒源）；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速，取前60、前10展示），新主线挖掘另取同源涨幅榜前100（fid=f3，开盘价为竞价结果）作竞价异动集群样本，与涨速同题材同拉、快讯关键词突增三路聚合，至少两路同亮才报新主线候选并自动选股（龙头/容量中军/300弹性）锁定进观察池只观察，承接确认且评分≥60、非退潮才进推荐池，信号不足明确显示未发现、任一路未连通或无行业字段标无法判定不造假，均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 线身 1 分钟粒度约 5 秒拉取、线头接实时行情 1 秒一刷新且图下方带每分钟成交量柱（累计量差分、红绿随该分钟涨跌）、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。盘口档位取腾讯行情字段的五档挂单（买一至买五 / 卖一至卖五价量，2026-12-07 实测可用），随 0.3–0.5秒行情连续采样五档价量与累计成交量（留存近 5 分钟）：无逐笔源，扫盘只能按放量＋跳档（吃穿原卖档）＋卖档快速消退三件套推断并标注「扫盘拉升（推断）」加分；买档厚托单突然撤单（买档大减无成交对应）、放量下砸吃买档、买档快速消退标「托单撤退警惕」扣分；静态挂单厚薄本身不判定，前提是成交量，位置决定性质（低位压单被吃偏承接、高位托单撤退偏诱多出货，同形态按涨幅/日内位置/距均价修正权重），标签带消退比例、吃穿/砸穿档数、扫档/砸档步数、量速倍数与位置等数值依据。预判低吸（推断·胜率待验证）：卖档突然加档不等于拉升、也可能是真抛压/压单诱多，低吸区附近加档且价格守住只标布档待量观察记账不触发，放量扫吃＋跳档＋卖档消退三件套量确认才触发推荐，退潮/失效周期门控不推，加档后被压跌/砸买档标抛压失效，盘后统计布档命中率；免费源只有五档、看不到500档。后台断采样恢复后首分钟标无法判定；东财备用源无五档量时标「盘口无法判定」、盘口分归零中性且禁止沿用旧档位；挂单可撤可假，只作灵活加权证据、不冒充逐笔大单。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。环境量能：今日两市成交额为沪+深指数成交额累计，上一交易日全天成交额取东方财富指数日 K（上证+深证成交额，push2his/push2 节点互备）；盘中按日内量能分布折算全天预估再与上一交易日对比（开盘初期预估波动大），收盘后按全天直比，折算预估较上一交易日缩量 ≥15% 标「缩量抱团环境·不新开仓」，任一数据不可用标「无法判定」。辨识度/投机抱团（常山北明、华胜天成、荣联科技、深圳华强、云鼎科技）与逻辑容量（神州数码、拓维信息）为属性分组对照，显示两组当日平均涨跌；抱团定性在主线观察池逆势走强（平均为正、跑赢创业板指 ≥1.5pp 且创业板指 ≤+0.5%）、自选无连板晋级且无首板（10:00 后判定）时标「抱团投机·非二波确认」，涨停池不可用标无法判定。决策页首屏「推荐低吸」大卡只显示今日未推荐过的最优候选（按承接证据接近确认的程度排，并写明等回踩还是等承接）；同股同日只推荐一次，已推荐的锁定进「今日已推荐」列表跟踪时间、推荐价、理由与推荐后涨跌，分时反复触动不再重复推送/高亮/记账，跨日重置；低吸区旋极信息为 5.90–6.20 研判区、其余为均价线附近 −0.5%～+1%（无均价时按昨收），距区距离按区上/下沿计算，区内不等于推荐。荣联科技监控条突破位 12.65、失效位 12.11 为 2026-12-08 单日研判，次日自动标过期、不再按旧价位判定（图表亦不标线）；当日随行情 0.3–0.5秒刷新：触及/跌破 12.11 标失效，跌破当日均价线（成交额 ÷ 成交量）标转弱，放量站稳 12.65 标主动转强——放量为近 3 分钟量速达此前约 9 分钟均速 1.5 倍以上、站稳为连续约 1 分钟不低于 12.65，量能采样不足或非交易时段只标待确认；盘口档位同连续采样口径（扫盘拉升加分、托单撤退警惕扣分，静态厚薄不判定），备用源无五档时标无法判定。以上均为展示与判定提示，不改推荐触发逻辑。本页仅作盯盘观察，不构成投资建议。
+      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，交易时段300–500ms自适应轮询（请求不重叠防限流，失败指数退避并标注限流降速、恢复立即提速至300ms；五档采样与布档/扫盘及板块联动判定每批同步执行无节流，渲染只更新变化部分，新鲜度条显示实际轮询间隔与数据年龄。顶部走马灯只滚今日已推荐与候选（现价涨跌与状态，可暂停）；板块联动双向判定随每批行情立即执行——同板块≥3只同拉（1分钟涨≥0.7%或30秒涨≥0.5%且站均价）标联动走强、仅1只拉升标独拉待联动分辨真拉升与独拉，板块内首个跳水（1分钟跌≥1%或30秒跌≥0.8%或跌破均价）立即在走马灯与板块状态警示、不等其他股跟跌；判定响应毫秒级，但免费源本身秒级延迟、不是交易所逐笔毫秒源）；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。顶部状态栏分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，哪路断、哪路走备用一眼可见。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选+中位观察 11 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速，取前60、前10展示），新主线挖掘另取同源涨幅榜前100（fid=f3，开盘价为竞价结果）作竞价异动集群样本，与涨速同题材同拉、快讯关键词突增三路聚合，至少两路同亮才报新主线候选并自动选股（龙头/容量中军/300弹性）锁定进观察池只观察，背离+联动+扫盘三重确认且评分≥60、非退潮才进推荐池，信号不足明确显示未发现、任一路未连通或无行业字段标无法判定不造假，均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 线身 1 分钟粒度约 5 秒拉取、线头接实时行情 1 秒一刷新且图下方带每分钟成交量柱（累计量差分、红绿随该分钟涨跌）、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。盘口档位取腾讯行情字段的五档挂单（买一至买五 / 卖一至卖五价量，2026-12-07 实测可用），随 0.3–0.5秒行情连续采样五档价量与累计成交量（留存近 5 分钟）：无逐笔源，扫盘只能按放量＋跳档（吃穿原卖档）＋卖档快速消退三件套推断并标注「扫盘拉升（推断）」加分；买档厚托单突然撤单（买档大减无成交对应）、放量下砸吃买档、买档快速消退标「托单撤退警惕」扣分；静态挂单厚薄本身不判定，前提是成交量，位置决定性质（低位压单被吃偏承接、高位托单撤退偏诱多出货，同形态按涨幅/日内位置/距均价修正权重），标签带消退比例、吃穿/砸穿档数、扫档/砸档步数、量速倍数与位置等数值依据。低吸三重确认：分时背离下潜反拉（创新低量能/动能不跟，或反拉站回均价）+ 板块联动（龙头常山北明/华胜天成先动跟随确认，跟随独拉无龙头响应、板块首个跳水、龙头跳水降级不推）+ 盘口扫卖档三件套，三者齐才推荐，单看分时不推；性价比评分含背离深度/反拉强度/距均价空间（15）与联动（10）。布档待量只观察记账不触发；免费源只有五档、看不到500档。后台断采样恢复后首分钟标无法判定；东财备用源无五档量时标「盘口无法判定」、盘口分归零中性且禁止沿用旧档位；挂单可撤可假，只作灵活加权证据、不冒充逐笔大单。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。环境量能：今日两市成交额为沪+深指数成交额累计，上一交易日全天成交额取东方财富指数日 K（上证+深证成交额，push2his/push2 节点互备）；盘中按日内量能分布折算全天预估再与上一交易日对比（开盘初期预估波动大），收盘后按全天直比，折算预估较上一交易日缩量 ≥15% 标「缩量抱团环境·不新开仓」，任一数据不可用标「无法判定」。辨识度/投机抱团（常山北明、华胜天成、荣联科技、深圳华强、云鼎科技）与逻辑容量（神州数码、拓维信息）为属性分组对照，显示两组当日平均涨跌；抱团定性在主线观察池逆势走强（平均为正、跑赢创业板指 ≥1.5pp 且创业板指 ≤+0.5%）、自选无连板晋级且无首板（10:00 后判定）时标「抱团投机·非二波确认」，涨停池不可用标无法判定。决策页首屏「推荐低吸」大卡只显示今日未推荐过的最优候选（按三重确认接近程度排，降级沉底，并写明缺哪一项）；同股同日只推荐一次，已推荐的锁定进「今日已推荐」列表跟踪时间、推荐价、理由与推荐后涨跌，分时反复触动不再重复推送/高亮/记账，跨日重置；低吸区旋极信息为 5.90–6.20 研判区、其余为均价线附近 −0.5%～+1%（无均价时按昨收），距区距离按区上/下沿计算，区内不等于推荐。荣联科技监控条突破位 12.65、失效位 12.11 为 2026-12-08 单日研判，次日自动标过期、不再按旧价位判定（图表亦不标线）；当日随行情 0.3–0.5秒刷新：触及/跌破 12.11 标失效，跌破当日均价线（成交额 ÷ 成交量）标转弱，放量站稳 12.65 标主动转强——放量为近 3 分钟量速达此前约 9 分钟均速 1.5 倍以上、站稳为连续约 1 分钟不低于 12.65，量能采样不足或非交易时段只标待确认；盘口档位同连续采样口径（扫盘拉升加分、托单撤退警惕扣分，静态厚薄不判定），备用源无五档时标无法判定。荣联监控条为展示提示，不单独触发推荐。本页仅作盯盘观察，不构成投资建议。
       </div></details>
     </footer>
 
@@ -2844,7 +2844,7 @@
             " · 权重 " + bk.pts + "/30" +
             (bk.trendLabel ? " · " + bk.trendLabel : "") + "</span>";
         }
-        /* ---------- 中位观察承接状态：复用推荐池承接判定口径，仅展示、不发布推荐 ---------- */
+        /* ---------- 中位观察低吸状态：复用推荐池三重判定口径，仅展示、不发布推荐 ---------- */
         function supportLineHtml(it) {
           var q = quotes[it.sym];
           if (!q || !isFinite(q.price)) return '<div class="sup-line none">承接状态：等待行情</div>';
@@ -2856,15 +2856,10 @@
           var limitPrice = (isFinite(q.prevClose) && q.prevClose > 0) ? Math.round(q.prevClose * (1 + rate) * 100) / 100 : NaN;
           var distLimit = (isFinite(limitPrice) && q.price > 0) ? (limitPrice / q.price - 1) * 100 : NaN;
           var sup = evalSupport(it, { q: q, weakToStrong: wts, distLimit: distLimit });
-          var labels = sup.items.map(function (x) { return x.label; }).join("、");
-          var bookIn = sup.items.some(function (x) { return x.key === "book"; });
-          var bookTxt = bookIn ? "" : (sup.book && sup.book.ok
-            ? " · 盘口" + sup.book.verdict + " +" + sup.book.pts + (sup.book.trendLabel ? "（" + sup.book.trendLabel + "）" : "")
-            : " · 盘口无法判定（" + (sup.book && sup.book.reason ? sup.book.reason : "无五档") + "·分归零）");
-          if (sup.strong) return '<div class="sup-line ok">承接状态：<b>承接确认（强）</b> · ' + escHtml(labels) + bookTxt + " · 只观察不推荐</div>";
-          if (sup.confirmed) return '<div class="sup-line ok">承接状态：<b>承接确认</b> · 证据权重 ' + sup.score + "/50（" + escHtml(labels) + "）" + bookTxt + " · 只观察不推荐</div>";
-          if (sup.score > 0) return '<div class="sup-line part">承接状态：承接观察 · 证据权重 ' + sup.score + "/50" + (labels ? "（" + escHtml(labels) + "）" : "") + bookTxt + "，未达确认（加权满 50 或强确认；盘口只加分不否决）</div>";
-          return '<div class="sup-line none">承接状态：暂无承接证据（回踩不破 / 低点抬高 / 量价承接均未出现）' + bookTxt + "</div>";
+          if (sup.confirmed) return '<div class="sup-line ok">低吸状态：<b>三重确认</b>（背离+联动+扫盘）· ' + escHtml(sup.div.detail) + " · " + escHtml(sup.link.detail) + " · 只观察不推荐</div>";
+          if (sup.downgrade) return '<div class="sup-line none">低吸状态：<b>降级不推</b> · ' + escHtml(sup.downgradeWhy) + " · 只观察不推荐</div>";
+          return '<div class="sup-line part">低吸状态：等三重确认 ' + sup.gateCount + "/3，缺：" +
+            escHtml(sup.missList.join("；")) + " · 只观察不推荐</div>";
         }
         // 个股三标签：竞价强弱 / 开盘10分钟强弱 / 弱转强·强转弱；数据缺失返回空串，不打标签
         function buildTags(it, f, price, pct, qt) {
@@ -3483,6 +3478,272 @@
           sectorState.pull = pullMap;
           done();
         }
+        /* ---------- 低吸三重门控：分时背离下潜反拉 + 板块联动 + 盘口扫卖档 ----------
+           单看分时不推：背离（下潜创新低但量能/动能不跟，或下潜后反拉站回
+           均价）、联动（龙头先动跟随确认；跟随独拉无龙头响应降级；龙头跳水
+           全板块降级；板块首个跳水降级）、扫卖档（放量＋跳档＋卖档消退）
+           三者齐才确认。样本不足/盘口无法判定一律不确认、不补造。 */
+        function peerStat(it) {
+          var q = quotes[it.sym];
+          var arr = recoSamples[it.sym] || [];
+          if (!q || !isFinite(q.price) || arr.length < 2) return null;
+          var nowMs = Date.now();
+          var s60 = sampleAgo(arr, nowMs - 55000, 110000);
+          var s30 = sampleAgo(arr, nowMs - 25000, 65000);
+          var s15 = sampleAgo(arr, nowMs - 12000, 40000);
+          var move60 = s60 && s60.price > 0 ? (q.price / s60.price - 1) * 100 : null;
+          var move30 = s30 && s30.price > 0 ? (q.price / s30.price - 1) * 100 : null;
+          var vwapOk = isFinite(q.vwap) && q.vwap > 0;
+          var pull = (move60 !== null && move60 >= 0.7) ||
+            (move30 !== null && move30 >= 0.5 && vwapOk && q.price >= q.vwap);
+          var why = [];
+          if (move60 !== null && move60 <= -1.0) why.push("1分钟" + fmtSigned(move60));
+          else if (move30 !== null && move30 <= -0.8) why.push("30秒" + fmtSigned(move30));
+          if (s15 && isFinite(s15.vwap) && s15.vwap > 0 && s15.price >= s15.vwap &&
+              vwapOk && q.price < q.vwap * 0.998 && move30 !== null && move30 <= -0.3) why.push("跌破均价");
+          // 已反拉站回均价且近30秒不再下行：跳水视为收复，不再按跳水降级
+          if (vwapOk && q.price >= q.vwap && move30 !== null && move30 >= 0) why = [];
+          var responding = pull ||
+            (vwapOk && q.price >= q.vwap && move60 !== null && move60 >= 0.25) ||
+            (move30 !== null && move30 >= 0.35 && (!vwapOk || q.price >= q.vwap * 0.998));
+          return { it: it, q: q, move60: move60, move30: move30, pull: pull,
+                   diveWhy: why.join("·"), responding: responding,
+                   aboveVwap: vwapOk && q.price >= q.vwap };
+        }
+        function sampleAtTime(arr, targetMs) {
+          var s = null;
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i].t <= targetMs) s = arr[i]; else break;
+          }
+          return s;
+        }
+        function evalLinkageFor(it, div) {
+          var inObserve = OBSERVE.some(function (x) { return x.sym === it.sym; });
+          var peers, leaders, isLeader;
+          if (inObserve) {
+            peers = OBSERVE;
+            leaders = [STOCKS[0], STOCKS[4]]; // 辨识度龙头：常山北明、华胜天成
+            isLeader = leaders.some(function (x) { return x.sym === it.sym; });
+          } else {
+            peers = nmWatchItems().filter(function (x) { return it.theme && x.theme === it.theme; });
+            if (!peers.some(function (x) { return x.sym === it.sym; })) peers = peers.concat([it]);
+            leaders = peers.filter(function (x) { return x.role === "龙头候选"; });
+            isLeader = it.role === "龙头候选";
+          }
+          var base = { ok: false, downgrade: false, downgradeWhy: "", score: 0,
+                       leaderFirst: false, solo: false, pullCount: 0,
+                       detail: "联动判定中", miss: "联动判定中" };
+          if (!isTrading()) {
+            base.detail = "非交易时段联动不判定";
+            base.miss = "联动（非交易时段不判定）";
+            return base;
+          }
+          var stats = peers.map(peerStat).filter(Boolean);
+          var cand = null;
+          stats.forEach(function (r) { if (r.it.sym === it.sym) cand = r; });
+          var minPeers = inObserve ? 4 : 2;
+          if (!cand || stats.length < minPeers) {
+            base.detail = "联动样本不足（同板块可判定 " + stats.length + " 只），无法判定";
+            base.miss = "联动（样本不足无法判定）";
+            return base;
+          }
+          var pullers = stats.filter(function (r) { return r.pull; });
+          var divers = stats.filter(function (r) { return r.diveWhy; });
+          var leaderStats = stats.filter(function (r) {
+            return leaders.some(function (x) { return x.sym === r.it.sym; });
+          });
+          var leaderDive = leaderStats.filter(function (r) { return r.diveWhy; })[0] || null;
+          if (!leaderDive && inObserve && sectorState.mode === "dive" &&
+              leaders.some(function (x) { return x.sym === sectorState.diveSym; })) {
+            leaderStats.forEach(function (r) { if (r.it.sym === sectorState.diveSym) leaderDive = r; });
+          }
+          var firstDive = divers[0] || null;
+          if (!firstDive && inObserve && sectorState.mode === "dive" && sectorState.diveSym) {
+            stats.forEach(function (r) { if (r.it.sym === sectorState.diveSym) firstDive = r; });
+          }
+          var leaderResp = leaderStats.filter(function (r) {
+            return r.it.sym !== it.sym && r.responding && !r.diveWhy;
+          });
+          var followerPull = stats.filter(function (r) {
+            return r.it.sym !== it.sym && r.pull;
+          });
+          // 龙头先动：候选下潜低点时龙头已站均价/已上行，而非候选独拉后才跟
+          var leaderFirst = false;
+          if (div && div.troughAt && leaderResp.length) {
+            leaderResp.forEach(function (r) {
+              var arr = recoSamples[r.it.sym] || [];
+              var atTrough = sampleAtTime(arr, div.troughAt);
+              var before = sampleAtTime(arr, div.troughAt - 120000);
+              if (!atTrough || !before || before.price <= 0) return;
+              var moveBefore = (atTrough.price / before.price - 1) * 100;
+              var aboveThen = isFinite(atTrough.vwap) && atTrough.vwap > 0 && atTrough.price >= atTrough.vwap;
+              if (moveBefore >= 0.35 || (aboveThen && moveBefore >= 0)) leaderFirst = true;
+            });
+          }
+          var candActive = cand.pull || (div && div.reboundPct >= 0.4);
+          var solo = false, soloWhy = "";
+          if (isLeader && candActive && followerPull.length === 0 && leaderResp.length === 0) {
+            solo = true; soloWhy = "龙头独拉无跟随确认";
+          } else if (!isLeader && candActive && leaderResp.length === 0 && pullers.length <= 1) {
+            solo = true; soloWhy = "跟随股独拉无龙头响应";
+          }
+          var downgradeWhy = "";
+          if (leaderDive) downgradeWhy = "龙头跳水（" + leaderDive.it.name +
+            (leaderDive.diveWhy ? " " + leaderDive.diveWhy : "") + "），全板块低吸降级";
+          else if (firstDive) downgradeWhy = "板块首个跳水（" + firstDive.it.name +
+            (firstDive.diveWhy ? " " + firstDive.diveWhy : "") + "），低吸降级不推";
+          else if (solo) downgradeWhy = soloWhy + "，低吸降级不推";
+          var ok = false;
+          if (!downgradeWhy) {
+            // 龙头候选：另一龙头响应或跟随同拉确认（新主线题材样本小，1只跟随即可）
+            ok = isLeader
+              ? (leaderResp.length >= 1 || followerPull.length >= (inObserve ? 2 : 1))
+              : leaderResp.length >= 1;
+          }
+          var score;
+          if (leaderDive || firstDive) score = 0;
+          else if (solo) score = 1;
+          else if (ok) score = clampN(7 + (pullers.length >= 3 ? 2 : pullers.length >= 2 ? 1 : 0) +
+            (leaderFirst || followerPull.length >= 2 ? 1 : 0), 0, 10);
+          else if (leaderResp.length || followerPull.length === 1) score = 4;
+          else score = 3; // 板块平稳未跳水，但龙头/跟随未确认
+          var pullNames = pullers.slice(0, 3).map(function (r) { return r.it.name; }).join("、");
+          var detail;
+          if (downgradeWhy) detail = downgradeWhy + "；同拉 " + pullers.length + " 只";
+          else if (isLeader) {
+            detail = (leaderResp.length
+              ? (leaderFirst ? "龙头先动确认：" : "另一龙头已响应：") +
+                leaderResp.map(function (r) { return r.it.name; }).join("、") + "；"
+              : "") +
+              (followerPull.length
+                ? (ok ? "跟随确认：" : "跟随同拉：") + "同板块同拉 " + pullers.length + " 只，跟随拉升 " +
+                  followerPull.slice(0, 3).map(function (r) { return r.it.name; }).join("、") + "，无首个跳水"
+                : "跟随未同拉：同拉 " + pullers.length + " 只，无首个跳水");
+          } else if (leaderResp.length) {
+            detail = (leaderFirst ? "龙头先动、跟随确认：" : "龙头已响应：") +
+              leaderResp.map(function (r) {
+                return r.it.name + " 1分钟" + (r.move60 === null ? "—" : fmtSigned(r.move60)) +
+                  (r.aboveVwap ? "·站均价" : "");
+              }).join("、") + "；同拉 " + pullers.length + " 只" +
+              (pullNames ? "（" + pullNames + "）" : "") + "，无首个跳水";
+          } else {
+            detail = "板块未跳水但龙头未响应（同拉 " + pullers.length + " 只），等龙头先动确认";
+          }
+          var miss = "";
+          if (!ok) {
+            miss = downgradeWhy || (isLeader
+              ? "联动（另一龙头未响应且跟随同拉仅 " + followerPull.length + " 只）"
+              : "联动（龙头未响应，等龙头先动）");
+          }
+          return { ok: ok, downgrade: !!downgradeWhy, downgradeWhy: downgradeWhy,
+                   score: score, leaderFirst: leaderFirst, solo: solo,
+                   pullCount: pullers.length, detail: detail, miss: miss };
+        }
+        function evalDivergence(it, q) {
+          var vsVwapPct = (q && isFinite(q.vwap) && q.vwap > 0 && isFinite(q.price))
+            ? (q.price / q.vwap - 1) * 100 : null;
+          // 距均价空间（0–5）：均价下方适度下潜空间最大，拉离均价追高无空间
+          var vwapPts = 0;
+          if (vsVwapPct !== null) {
+            if (vsVwapPct >= -2 && vsVwapPct <= 0.2) vwapPts = 5 - Math.abs(vsVwapPct + 0.6) * 0.5;
+            else if (vsVwapPct > 0.2) vwapPts = clampN(4.6 - (vsVwapPct - 0.2) * 2.8, 0, 4.6);
+            else vwapPts = clampN(4.3 + (vsVwapPct + 2) * 1.6, 0, 4.3);
+            vwapPts = clampN(vwapPts, 0, 5);
+          }
+          var out = { ok: false, type: "", depthPct: 0, reboundPct: 0, recovery: 0,
+                      vsVwapPct: vsVwapPct, troughAt: 0, troughPrice: null,
+                      score: Math.round(vwapPts * 10) / 10,
+                      detail: "分时背离样本不足", miss: "背离（分时样本不足，页面未开期间不补造）" };
+          if (!q || !isFinite(q.price)) return out;
+          var nowMs = Date.now();
+          var raw = recoSamples[it.sym] || [];
+          var pts = [];
+          raw.forEach(function (x) {
+            if (nowMs - x.t > 10 * 60000 || !isFinite(x.price) || x.price <= 0) return;
+            if (!pts.length || x.t - pts[pts.length - 1].t >= 4000) pts.push(x);
+            else pts[pts.length - 1] = x;
+          });
+          if (!pts.length || nowMs - pts[pts.length - 1].t > 4000) {
+            pts.push({ t: nowMs, price: q.price, vol: q.vol, vwap: q.vwap });
+          } else {
+            pts[pts.length - 1] = { t: nowMs, price: q.price, vol: q.vol, vwap: q.vwap };
+          }
+          if (pts.length < 12 || pts[pts.length - 1].t - pts[0].t < 90000) return out;
+          var troughIdx = 0;
+          pts.forEach(function (x, i) { if (x.price < pts[troughIdx].price) troughIdx = i; });
+          var trough = pts[troughIdx];
+          var preHighIdx = 0;
+          for (var i = 0; i <= troughIdx; i++) if (pts[i].price > pts[preHighIdx].price) preHighIdx = i;
+          var preHigh = pts[preHighIdx];
+          var depthPct = preHigh.price > trough.price
+            ? (preHigh.price - trough.price) / preHigh.price * 100 : 0;
+          var reboundPct = (q.price / trough.price - 1) * 100;
+          var recovery = preHigh.price > trough.price
+            ? (q.price - trough.price) / (preHigh.price - trough.price) : 0;
+          var priorLow = null;
+          for (var j = 0; j < preHighIdx; j++) {
+            if (priorLow === null || pts[j].price < priorLow) priorLow = pts[j].price;
+          }
+          var newLow = (priorLow !== null && trough.price <= priorLow * 0.999) ||
+            (isFinite(q.low) && q.low > 0 && trough.price <= q.low * 1.0015);
+          function atTime(target) { return sampleAtTime(pts, target); }
+          function volRate(a, b) {
+            if (!a || !b || b.t <= a.t || !isFinite(a.vol) || !isFinite(b.vol) || b.vol < a.vol) return null;
+            return (b.vol - a.vol) / ((b.t - a.t) / 60000);
+          }
+          // 动能不跟：下潜后半段跌速较前半段明显放缓
+          var momRatio = null;
+          var mid = atTime((preHigh.t + trough.t) / 2);
+          if (mid && mid.t - preHigh.t >= 20000 && trough.t - mid.t >= 20000 && mid.price < preHigh.price) {
+            var speed1 = (preHigh.price - mid.price) / preHigh.price * 100 / ((mid.t - preHigh.t) / 60000);
+            var speed2 = Math.max(0, (mid.price - trough.price) / mid.price * 100) / ((trough.t - mid.t) / 60000);
+            if (speed1 > 0) momRatio = speed2 / speed1;
+          }
+          // 量能不跟：临低点量速不放大，或反拉量速明显大于下潜量速
+          var diveVolRate = volRate(preHigh, trough);
+          var reboundVolRate = volRate(trough, pts[pts.length - 1]);
+          var lateDiveRate = volRate(atTime(trough.t - 60000), trough);
+          var earlyDiveRate = volRate(preHigh, atTime(trough.t - 60000));
+          var volNotFollow = (lateDiveRate !== null && earlyDiveRate !== null && earlyDiveRate > 0 &&
+              lateDiveRate <= earlyDiveRate * 0.85) ||
+            (reboundVolRate !== null && diveVolRate !== null && diveVolRate > 0 &&
+              reboundVolRate >= diveVolRate * 1.2 && reboundPct >= 0.4);
+          var momNotFollow = momRatio !== null && momRatio <= 0.7;
+          var troughBelowVwap = isFinite(trough.vwap) && trough.vwap > 0
+            ? (trough.vwap - trough.price) / trough.vwap * 100 : null;
+          var troughAgeMin = (nowMs - trough.t) / 60000;
+          var notChased = vsVwapPct === null || vsVwapPct <= 1.2;
+          var typeA = newLow && depthPct >= 0.7 && reboundPct >= 0.4 && recovery >= 0.3 &&
+            (volNotFollow || momNotFollow) && troughAgeMin <= 6 && notChased;
+          var typeB = troughBelowVwap !== null && troughBelowVwap >= 0.15 && depthPct >= 0.5 &&
+            reboundPct >= 0.5 && recovery >= 0.35 && vsVwapPct !== null && vsVwapPct >= -0.05 &&
+            troughAgeMin <= 6 && notChased;
+          var depthPts = clampN((depthPct - 0.5) / 1.5, 0, 1) * 4 * (reboundPct >= 0.3 ? 1 : 0.5);
+          var reboundPts = clampN(reboundPct / 1.2, 0, 1) * 4 + clampN(recovery, 0, 1) * 2;
+          if (troughAgeMin > 6) { depthPts *= 0.4; reboundPts *= 0.4; }
+          out.ok = !!(typeA || typeB);
+          out.type = typeB ? "下潜反拉站回均价" : typeA ? "下潜创新低量能/动能背离" : "";
+          out.depthPct = depthPct; out.reboundPct = reboundPct; out.recovery = recovery;
+          out.troughAt = trough.t; out.troughPrice = trough.price;
+          out.score = Math.round(clampN(depthPts + reboundPts + vwapPts, 0, 15) * 10) / 10;
+          var evidence = [];
+          if (momNotFollow) evidence.push("跌速放缓至前段 " + Math.round(momRatio * 100) + "%");
+          if (volNotFollow) evidence.push("下潜量能不跟/反拉放量");
+          out.detail = "下潜深度 " + fmtSigned(-depthPct) + "（" + fmtPrice(preHigh.price) + "→低点 " +
+            fmtPrice(trough.price) + (newLow ? "·创新低" : "") + "），反拉 " + fmtSigned(reboundPct) +
+            "（收复下潜 " + Math.round(clampN(recovery, 0, 1.5) * 100) + "%）" +
+            (evidence.length ? "，" + evidence.join("、") : "") +
+            (troughBelowVwap !== null && troughBelowVwap > 0 ? "，低点低于均价 " + fmtSigned(-troughBelowVwap) : "") +
+            "，现距均价 " + (vsVwapPct === null ? "无法判定" : fmtSigned(vsVwapPct));
+          if (!out.ok) {
+            out.miss = depthPct < 0.5 ? "背离（未见下潜，深度仅 " + fmtSigned(-depthPct) + "）"
+              : troughAgeMin > 6 ? "背离（下潜低点已过 " + Math.round(troughAgeMin) + " 分钟，等新一轮下潜反拉）"
+              : !notChased ? "背离（已拉离均价 " + fmtSigned(vsVwapPct) + "，追高无性价比）"
+              : reboundPct < 0.4 ? "背离（已下潜 " + fmtSigned(-depthPct) + "，等反拉确认，现反拉 " + fmtSigned(reboundPct) + "）"
+              : "背离（量能/动能仍跟跌且未站回均价）";
+          }
+          return out;
+        }
         function tickerRecoItem(r) {
           return { sym: r.sym, name: r.name, kind: "reco", recoPrice: r.price,
                    status: r.invalidAt ? "已推荐·已失效" : "已推荐·锁定跟踪" };
@@ -3502,7 +3763,7 @@
                 ? tickerItems.map(function (x) {
                     return '<span class="ticker-item" data-tk-sym="' + escHtml(x.sym) + '"></span>';
                   }).join("")
-                : '<span class="ticker-item">暂无已推荐/候选 · 等承接确认</span>');
+                : '<span class="ticker-item">暂无已推荐/候选 · 等三重确认</span>');
             tickerGroups.forEach(function (g) { g.innerHTML = inner; g._lastHtml = null; });
           }
           tickerGroups.forEach(function (g) {
@@ -4697,7 +4958,13 @@
           else if (q.pct > 7) sPos = 1;
           else if (q.pct >= -5) sPos = 6;
           else sPos = 2;
-          var total = Math.round(sRole + sTrend + sTurn + sSpace + sCushion + sLiq + sPos);
+          // 8) 背离深度/反拉强度/距均价空间（15）+ 板块联动（10）：基础分按 75%
+          // 折算后叠加，总分仍 0–100；无背离、无联动确认的票性价比自动降档，
+          // 独拉/跳水降级直接体现在联动分上，不再只看个股分时。
+          var div = evalDivergence(it, q);
+          var link = evalLinkageFor(it, div);
+          var baseScore = sRole + sTrend + sTurn + sSpace + sCushion + sLiq + sPos;
+          var total = Math.round(clampN(baseScore * 0.75 + div.score + link.score, 0, 100));
           // 个股失效触发：直接判回避
           var failed = false, failWhy = "";
           if (it.sym === XUANJI.sym && q.price < XJ_KEY) { failed = true; failWhy = "已跌破 5.83 失效位"; }
@@ -4705,8 +4972,14 @@
           var isZj = ZHONGJUN.some(function (z) { return z.sym === it.sym; });
           if (isZj && failState["zjweak"] && failState["zjweak"].state === "on" && q.pct < -3) { failed = true; failWhy = "中军集群走弱且自身跌超 3%"; }
           if (isFinite(q.low) && q.price <= q.low && q.pct < -3) { failed = true; failWhy = "现价贴日内低点且跌幅超 3%，无承接"; }
-          // 入选理由一句话：挑贡献最大的两项
+          // 入选理由一句话：背离与联动证据优先，其余挑贡献最大的项
           var parts = [];
+          if (div.ok) parts.push("分时背离下潜反拉（深度 " + fmtSigned(-div.depthPct) +
+            "、反拉 " + fmtSigned(div.reboundPct) + "、距均价 " +
+            (div.vsVwapPct === null ? "—" : fmtSigned(div.vsVwapPct)) + "）");
+          else if (div.depthPct >= 0.5) parts.push("背离未确认：" + div.miss.replace(/^背离（|）$/g, ""));
+          if (link.ok) parts.push("联动确认（" + link.detail + "）");
+          else if (link.downgrade) parts.push("联动降级：" + link.downgradeWhy);
           if (weakToStrong) parts.push("弱转强已确认");
           if (isFinite(vsOpen) && vsOpen > 2) parts.push("站上开盘价 " + fmtSigned(vsOpen));
           if (role.pts >= 16) parts.push(role.name + "角色权重高");
@@ -4721,10 +4994,11 @@
             it: it, q: q, role: role, total: total, failed: failed, failWhy: failWhy,
             reason: parts.slice(0, 3).join("；"),
             distLimit: distLimit, cushion: cushion, failLevel: failLevel,
-            weakToStrong: weakToStrong, recapture: recapture
+            weakToStrong: weakToStrong, recapture: recapture,
+            div: div, link: link, baseScore: Math.round(baseScore)
           };
         }
-        /* ---------- 买入信号：评分≥70 + 未触发个股失效 + 非退潮 + 承接确认之一 ----------
+        /* ---------- 买入信号：评分≥70 + 未失效 + 非退潮 + 背离/联动/扫盘三重确认 ----------
            同股同日只触发一次并锁定：熄灭后分时再触动不重复推送/高亮/记账；
            今日已推荐的股票不再新发买入信号（只在锁定列表跟踪）；刷新页面后
            从今日信号日志恢复锁定状态，跨日重置。 */
@@ -4755,11 +5029,9 @@
                 };
               }
             }
-            var confs = [];
-            if (s.weakToStrong) confs.push("弱转强确认");
-            if (sigState["zj"]) confs.push("中军企稳");
-            if (s.recapture) confs.push("回踩开盘价/昨收后收复站上");
-            var qualifies = canPub && !ebb && !s.failed && s.total >= 70 && confs.length > 0;
+            // 买入信号同受三重门控：背离+联动+扫卖档缺一不触发，单看分时不推
+            var sup = evalSupport(s.it, s);
+            var qualifies = canPub && !ebb && !s.failed && s.total >= 70 && sup.confirmed;
             if (qualifies && st && !st.active && st.deadAt) {
               // 今日已触发并熄灭：锁定，不再重复触发
               st.name = s.it.name;
@@ -4772,12 +5044,12 @@
                 st = buySigState[s.it.sym] = { active: true, at: new Date(), deadAt: null, deadWhy: "" };
               }
               st.name = s.it.name; st.price = s.q.price; st.total = s.total;
-              st.reason = confs.join(" + ");
+              st.reason = "背离+联动+扫卖档三重确认｜" + sup.div.detail + "｜" + sup.link.detail;
               if (wasInactive) {
                 logSignal("buy_on", "buy_on:" + s.it.sym, {
                   stock: s.it.name, sym: s.it.sym,
                   price: s.q.price, score: s.total,
-                  reason: "买入信号触发：" + confs.join(" + ") + "｜" + s.reason
+                  reason: "买入信号触发：" + st.reason
                 });
               }
               actives.push({ sym: s.it.sym, st: st });
@@ -4786,6 +5058,7 @@
               if (!canPub) why = "非交易时段，信号结束";
               else if (s.failed) why = "触发个股失效：" + s.failWhy;
               else if (ebb) why = "退潮确认，信号关闭";
+              else if (sup.downgrade) why = "低吸降级：" + sup.downgradeWhy;
               else if (s.total < 60) why = "评分跌破 60（现 " + s.total + " 分）";
               if (why) {
                 st.active = false; st.deadAt = new Date(); st.deadWhy = why;
@@ -4797,7 +5070,7 @@
                 });
                 deads.push({ sym: s.it.sym, st: st });
               } else {
-                // 评分 60–70 之间或承接确认暂缺：按口径不熄灭，保持锁定跟踪（滞回，不重复触发）
+                // 评分 60–70 之间或三重确认暂缺（未降级）：不熄灭，保持锁定跟踪（滞回，不重复触发）
                 st.name = s.it.name; st.price = s.q.price; st.total = s.total;
                 actives.push({ sym: s.it.sym, st: st });
               }
@@ -4820,7 +5093,7 @@
                 '<div class="buysig-reason">触发理由：<span class="bs-reason">' + a.st.reason + '</span></div></div>';
             });
             if (!actives.length) {
-              html += '<div class="buysig-none">' + (canPub ? "暂无买入信号，等承接确认（需评分 ≥70、未触发个股失效、非退潮，且出现弱转强 / 中军企稳 / 回踩收复之一）" : "非交易时段不发布买入信号 · 09:30 开盘起按承接确认判定") + '</div>';
+              html += '<div class="buysig-none">' + (canPub ? "暂无买入信号，等三重确认（评分 ≥70、未失效、非退潮，且分时背离下潜反拉+板块联动+盘口扫卖档三者齐；独拉/首个跳水/龙头跳水降级不推）" : "非交易时段不发布买入信号 · 09:30 开盘起按背离+联动+扫盘三重确认判定") + '</div>';
             }
             deads.forEach(function (d) {
               html += '<div class="buysig-card dead">' +
@@ -4843,7 +5116,7 @@
             });
           }
         }
-        /* ---------- 推荐池：承接确认才推荐，锁定记账、盘后结算（localStorage 30 天） ---------- */
+        /* ---------- 推荐池：背离+联动+扫盘三重确认才推荐，锁定记账、盘后结算（localStorage 30 天） ---------- */
         var RECO_KEY = "agu_reco_v1";
         function loadRecoStore() {
           try {
@@ -5030,10 +5303,10 @@
             net: (first && last && first.price > 0) ? (last.price / first.price - 1) * 100 : NaN
           };
         }
-        // 承接证据判定（综合加权，不卡硬指标）：回踩 30 / 低点抬高 25 / 量价 25 / 盘口 0–30 连续计分，
-        // 合计满 50 确认；弱转强 / 回封为强确认。盘口看连续采样档位成交：扫盘拉升
-        // 作承接强证据加分、托单撤退警惕扣分，静态挂单厚薄不判定；单独最高 30 分
-        // 不触发、弱不一票否决；理由带数值写明依据。
+        // 低吸三重确认：分时背离下潜反拉 + 板块联动（龙头先动跟随确认，
+        // 独拉/首个跳水/龙头跳水降级）+ 盘口扫卖档（放量＋跳档＋卖档消退），
+        // 三者齐才 confirmed，单看分时、弱转强、回封、布档均不单独触发。
+        // 回踩/低点抬高/量价/盘口权重仍作证据分展示；盘口无法判定不确认。
         function evalSupport(it, s) {
           var q = s.q;
           var items = [];
@@ -5090,17 +5363,45 @@
           var strong = false;
           if (s.weakToStrong) {
             strong = true;
-            items.push({ key: "wts", label: "弱转强（强确认）", detail: "低开后翻红并站上开盘价 2% 以上（现价较开盘 " + fmtSigned((q.price / q.open - 1) * 100) + "、涨幅 " + fmtPct(q.pct) + "）" });
+            items.push({ key: "wts", label: "弱转强（强证据·不单独触发）", detail: "低开后翻红并站上开盘价 2% 以上（现价较开盘 " + fmtSigned((q.price / q.open - 1) * 100) + "、涨幅 " + fmtPct(q.pct) + "），仍须背离+联动+扫盘三重确认" });
             if (!basis && isFinite(q.open)) basis = { kind: "open", label: "开盘价", value: q.open };
           }
           if (isFinite(s.distLimit) && s.distLimit < 1 && isFinite(q.high) && q.price >= q.high * 0.997) {
             strong = true;
-            items.push({ key: "reseal", label: "回封承接（强确认）", detail: "距涨停仅 " + fmtSigned(s.distLimit) + "，现价贴日内高点 " + fmtPrice(q.high) + " 守住" });
+            items.push({ key: "reseal", label: "回封承接（强证据·不单独触发）", detail: "距涨停仅 " + fmtSigned(s.distLimit) + "，现价贴日内高点 " + fmtPrice(q.high) + " 守住，仍须三重确认" });
           }
           var score = items.reduce(function (acc, x) { return acc + (x.weight || 0); }, 0) + (bk.ok ? bk.pts : 0);
           score = Math.round(score);
+          // 三重门控：背离 + 联动 + 扫卖档，缺一不推
+          var div = s.div || evalDivergence(it, q);
+          var link = s.link || evalLinkageFor(it, div);
+          var bookSweepOk = !!(bk.ok && bk.sweepThree && bk.sweepPts >= 8 &&
+            bk.lurePts < 6 && bk.event !== "lure" && bk.event !== "pressure");
+          var missList = [];
+          if (!div.ok) missList.push(div.miss);
+          if (!link.ok) missList.push(link.miss);
+          if (!bookSweepOk) {
+            missList.push(bk.ok
+              ? "盘口扫卖档未确认（" + bk.verdict + "，等放量扫吃＋跳档＋卖档消退）"
+              : "盘口扫卖档无法判定（" + bk.reason + "，不推）");
+          }
+          if (div.ok && isFinite(q.vwap) && q.vwap > 0) {
+            basis = { kind: "vwap", label: "均价线", value: q.vwap };
+          }
+          items = [
+            { key: "divergence", weight: 0,
+              label: div.ok ? "分时背离下潜反拉确认（" + div.type + "）" : "分时背离未确认",
+              detail: div.detail },
+            { key: "linkage", weight: 0,
+              label: link.ok ? "板块联动确认" : link.downgrade ? "板块联动降级不推" : "板块联动未确认",
+              detail: link.detail }
+          ].concat(items);
           return { items: items, strong: strong, basis: basis, count: items.length,
-                   score: score, book: bk, confirmed: strong || score >= 50 };
+                   score: score, book: bk, div: div, link: link,
+                   bookSweepOk: bookSweepOk, missList: missList,
+                   downgrade: link.downgrade, downgradeWhy: link.downgradeWhy,
+                   gateCount: (div.ok ? 1 : 0) + (link.ok ? 1 : 0) + (bookSweepOk ? 1 : 0),
+                   confirmed: !!(div.ok && link.ok && bookSweepOk) };
         }
         function processReco(scored, ebb) {
           var box = document.getElementById("recoBox");
@@ -5117,21 +5418,20 @@
           var changed = list.length !== rawList.length;
           var canPub = recoCanPublish();
           processSetupMarks(scored, ebb); // 布档标记/命中/失效先判定，命中同批进推荐理由
-          // 1) 发布：候选（≥60、未失效、非退潮）+ 承接加权确认（证据合计满 50 或强确认），同股同日只推荐一次
+          // 1) 发布：候选（≥60、未失效、非退潮）+ 背离/联动/扫盘三重确认，同股同日只推荐一次
           if (canPub && !ebb) {
             scored.forEach(function (s) {
               if (s.total < 60 || s.failed || bySymRec[s.it.sym]) return;
               var q = s.q;
               if (!q || !q.qt || quoteDay(q.qt) !== today) return;
               var sup = evalSupport(s.it, s);
-              if (!sup.confirmed) return;
-              var mkGate = setupTodayMap[s.it.sym];
-              if (mkGate && mkGate.status === "watching" && !(sup.book && sup.book.sweepThree) && !sup.strong) return; // 布档中缺量确认三件套不推
+              if (!sup.confirmed) return; // 缺背离/联动/扫卖档任一不推，降级不推
               var rec = {
                 ts: Date.now(), time: fmtClock(new Date()), day: today,
                 sym: s.it.sym, name: s.it.name, code: s.it.code,
                 price: q.price, score: s.total,
                 reasons: sup.items.map(function (x) { return x.label + "：" + x.detail; }),
+                divDetail: sup.div.detail, linkDetail: sup.link.detail,
                 // 推荐时盘口快照（收盘解读用；旧记录无此字段时从承接理由提取）
                 bookOk: !!(sup.book && sup.book.ok),
                 bookVerdict: sup.book && sup.book.ok ? sup.book.verdict : "",
@@ -5184,16 +5484,16 @@
           // 3) 渲染：今日锁定列表（只列一份）+ 未推荐候选·等承接
           var statusTxt, statusWarn = false;
           if (ebb) { statusTxt = "退潮确认：不发布新推荐，已发布推荐按失效处理，盘后照常结算。"; statusWarn = true; }
-          else if (!canPub) statusTxt = "当前非交易时段：09:30 开盘起监测承接，页面未打开期间不补造推荐。";
-          else statusTxt = "监测中：周期门控（退潮/失效不推）→候选评分≥60且低吸区附近→布档待量只观察记账不触发→放量扫吃＋跳档＋卖档消退三件套量确认，或承接证据满50/弱转强/回封，才发布推荐。卖档加档也可能是真抛压，加档后被压跌/砸买档标抛压失效；布档为推断、胜率待验证，盘后统计命中率。同股同日只推一次并锁定列表。";
+          else if (!canPub) statusTxt = "当前非交易时段：09:30 开盘起监测背离+联动+扫盘三重确认，页面未打开期间不补造推荐。";
+          else statusTxt = "监测中：低吸须三者齐才推荐——①分时背离下潜反拉（创新低量能/动能不跟，或反拉站回均价）②板块联动（龙头先动跟随确认；跟随独拉无龙头响应、板块首个跳水、龙头跳水一律降级不推）③盘口扫卖档（放量＋跳档＋卖档消退）。单看分时、布档、弱转强、回封均不单独触发。同股同日只推一次并锁定列表。";
           var html = '<div class="reco-status' + (statusWarn ? " warn" : "") + '">' + statusTxt + "</div>";
           if (list.length) {
             html += '<div class="reco-h">今日已推荐 · 锁定列表<span class="cnt">共 ' + list.length + " 只 · 同股同日只推一次 · 分时反复触动不再重复推</span></div>";
             html += list.map(function (r) { return recoCardHtml(r); }).join("");
           } else {
-            html += '<div class="log-empty">今日暂无推荐 · 09:30 起看承接，无承接不推荐（评分高但无承接只进候选，不算推荐）</div>';
+            html += '<div class="log-empty">今日暂无推荐 · 09:30 起等背离+联动+扫盘三重确认，缺一不推荐</div>';
           }
-          // 候选·等承接
+          // 候选·等三重确认
           var candHtml = "";
           if (!ebb) {
             scored.forEach(function (s) {
@@ -5203,17 +5503,18 @@
               var bkTxt = sup.book && sup.book.ok
                 ? "盘口" + sup.book.verdict + " +" + sup.book.pts + (sup.book.trendLabel ? "（" + sup.book.trendLabel + "）" : "")
                 : "盘口无法判定（" + (sup.book && sup.book.reason ? sup.book.reason : "无五档") + "·分归零）";
-              var miss;
               var mkCand = setupTodayMap[s.it.sym];
-              if (mkCand && mkCand.status === "watching") miss = "布档待量标记中（推断·胜率待验证，只观察不触发）· " + bkTxt + " · 等放量扫吃＋跳档＋卖档消退三件套，缺量不推；被压跌/砸买档标抛压失效";
-              else if (sup.score < 10) miss = "暂无承接证据 · " + bkTxt + " · 差：回踩不破反弹 / 低点抬高 / 下跌缩量反弹放量 / 扫盘拉升（推断） 综合加权，或弱转强、回封强确认";
-              else miss = "承接证据权重 " + sup.score + "/50（" + (sup.items.map(function (x) { return x.label; }).join("、") || "量价证据未成形") + "）· " + bkTxt + " · 证据再强一点确认（单项弱不否决）";
+              var miss = sup.downgrade
+                ? "降级不推：" + sup.downgradeWhy
+                : "三重确认 " + sup.gateCount + "/3，缺：" + sup.missList.join("；") +
+                  (mkCand && mkCand.status === "watching" ? "；布档待量只观察不触发" : "") +
+                  " · " + bkTxt;
               candHtml += '<div class="reco-cand"><span class="reco-rname">' + escHtml(s.it.name) + '</span>' +
                 (nmWatch[s.it.sym] ? ' <span class="tm-role">新主线观察</span>' : "") +
-                ' <span style="font-family:var(--mono);font-size:12px;color:var(--ink-2);">评分 ' + s.total + '</span> <span class="reco-miss">' + miss + "</span></div>";
+                ' <span style="font-family:var(--mono);font-size:12px;color:var(--ink-2);">评分 ' + s.total + '</span> <span class="reco-miss">' + escHtml(miss) + "</span></div>";
             });
           }
-          if (candHtml) html += '<div class="reco-h">未推荐候选 · 等承接<span class="cnt">评分 ≥60 · 无承接不推荐 · 已推荐的不在此重复出现</span></div>' + candHtml;
+          if (candHtml) html += '<div class="reco-h">未推荐候选 · 等三重确认<span class="cnt">评分 ≥60 · 背离+联动+扫盘缺一不推荐 · 已推荐的不在此重复出现</span></div>' + candHtml;
           setHtmlIfChanged(box, html);
           return list; // 同一份锁定列表供买入横幅与低吸大卡去重，避免同股多处重复推
         }
@@ -5229,7 +5530,7 @@
             '<span class="reco-time">锁定 ' + escHtml(r.time) +
             (typeof r.srcDelayMs === "number" ? " · 源延迟约" + (r.srcDelayMs / 1000).toFixed(1) + "秒" : "") +
             (typeof r.judgeMs === "number" ? " · 判定" + r.judgeMs + "ms" : "") + "</span></div>" +
-            '<div class="reco-reason">承接理由：' + r.reasons.map(function (x) { return escHtml(x); }).join("；") + "</div>" +
+            '<div class="reco-reason">三重确认理由（背离+联动+扫盘）：' + r.reasons.map(function (x) { return escHtml(x); }).join("；") + "</div>" +
             recoBookLineHtml(r) +
             (r.invalidAt ? '<div class="reco-invalid-note">失效 ' + escHtml(r.invalidTime) + "：" + escHtml(r.invalidWhy) + "（记录保留，盘后仍按推荐价结算）</div>" : "") +
             recoReviewHtml(r) +
@@ -5429,8 +5730,8 @@
         /* ---------- 推荐低吸大卡 + 今日已推荐锁定列表 ----------
            大卡只显示今日未推荐过的最优候选：已推荐的（无论跟踪中还是已失效）
            一律排除，只在下方锁定列表列时间/推荐价/理由/推荐后涨跌跟踪状态，
-           分时反复触动不再重复推送、重复高亮。候选按承接证据接近确认的程度
-           排并写明等回踩还是等承接；无候选时显示未推荐中评分最高的一只观察。
+           分时反复触动不再重复推送、重复高亮。候选按三重确认接近程度
+           排并写明缺背离/联动/扫盘哪一项；无候选时显示未推荐中评分最高的一只观察。
            低吸区：旋极 5.90–6.20 研判区，其余均价线附近 −0.5%～+1%（无均价
            按昨收）；区内不等于推荐。跨日按日期键重置。 */
         function dipZoneOf(s) {
@@ -5454,9 +5755,10 @@
             distKind: distKind, distPct: distPct,
             eligible: !ebb && !s.failed && s.total >= 60 && !rec,
             rec: rec, activeRec: !!(rec && !rec.invalidAt),
-            // 布档待量优先浮现到大卡观察（只观察不触发，触发仍须三件套量确认）
-            closeKey: (sup.confirmed ? 1000 : 0) + sup.score +
-              (mark && mark.status === "watching" ? 150 : sup.book && sup.book.setupWatch ? 100 : 0)
+            // 按三重确认接近程度排：降级沉底，布档只观察不触发
+            closeKey: (sup.confirmed ? 1000 : 0) + sup.gateCount * 150 + sup.score +
+              (sup.downgrade ? -300 : 0) +
+              (mark && mark.status === "watching" ? 40 : sup.book && sup.book.setupWatch ? 25 : 0)
           };
         }
         function dipDistTxt(info) {
@@ -5470,16 +5772,7 @@
             (info.bk.trendLabel ? " · " + info.bk.trendLabel : "");
         }
         function dipMissingTxt(info) {
-          var have = {};
-          info.sup.items.forEach(function (x) { have[x.key] = true; });
-          var miss = [];
-          if (!have.pullback) miss.push("回踩不破反弹");
-          if (!have.lowraise) miss.push("低点抬高");
-          if (!have.volprice) miss.push("下跌缩量反弹放量");
-          if (!info.bk || !info.bk.ok) miss.push("盘口数据（" + (info.bk && info.bk.reason ? info.bk.reason : "无法判定") + "·分归零）");
-          else if (info.mark && info.mark.status === "watching") miss.push("量确认三件套（布档已标记，缺量不推）");
-          else if (info.bk.sweepPts < 7) miss.push("扫盘拉升推断（放量＋跳档＋卖档消退）");
-          return miss.length ? miss.join(" / ") : "证据再强一点";
+          return info.sup.missList.length ? info.sup.missList.join("；") : "三重已确认";
         }
         function renderTodayRecoList(todayRecs) {
           var box = document.getElementById("todayRecoList");
@@ -5547,9 +5840,11 @@
           var eligible = fresh.filter(function (x) { return x.eligible; }).sort(byClose);
           setTickerItems(todayRecs.map(tickerRecoItem).concat(eligible.map(function (info) {
             return { sym: info.s.it.sym, name: info.s.it.name, kind: "cand",
-              status: info.sup.confirmed ? "候选·承接确认"
+              status: info.sup.confirmed ? "候选·三重确认"
+                : info.sup.downgrade ? "候选·降级不推"
                 : (info.mark && info.mark.status === "watching") || (info.bk && info.bk.setupWatch) ? "候选·布档待量"
-                : info.distKind === "above" ? "候选·等回踩" : "候选·等承接" };
+                : info.distKind === "above" ? "候选·等回踩"
+                : "候选·等三重确认 " + info.sup.gateCount + "/3" };
           })));
           var top, status, statusCls, waitHtml;
           var canPub = recoCanPublish();
@@ -5567,35 +5862,44 @@
             eligible.forEach(function (x) { if (x.s.it.sym === dipTopSym) sticky = x; });
             if (sticky && sticky !== top && Date.now() - dipTopAt < 15000 &&
                 top.closeKey - sticky.closeKey < 10 && !(top.sup.confirmed && !sticky.sup.confirmed) &&
+                !(sticky.sup.downgrade && !top.sup.downgrade) &&
                 !((top.mark && top.mark.status === "watching") || (top.bk && top.bk.setupWatch))) {
               top = sticky;
             } else if (!sticky || sticky !== top) {
               dipTopSym = top.s.it.sym; dipTopAt = Date.now();
             }
-            if (top.sup.confirmed && !canPub) {
-              status = "等承接"; statusCls = "";
-              waitHtml = "<b>承接证据已确认</b>（" + escHtml(top.sup.items.map(function (x) { return x.label; }).join("、")) +
-                "），但当前非交易时段不发布推荐，下一交易时段 09:30 起重新判定，不追认。";
+            if (top.sup.downgrade) {
+              status = "降级不推"; statusCls = "off";
+              waitHtml = "<b>低吸降级不推</b>：" + escHtml(top.sup.downgradeWhy) +
+                "。等跳水收复、龙头响应后再判定，单看分时不推。三重确认 " + top.sup.gateCount +
+                "/3，缺：" + escHtml(dipMissingTxt(top)) + "。";
+            } else if (top.sup.confirmed && !canPub) {
+              status = "三重确认"; statusCls = "";
+              waitHtml = "<b>背离+联动+扫盘三重已确认</b>，但当前非交易时段不发布推荐，下一交易时段 09:30 起重新判定，不追认。";
+            } else if (top.sup.confirmed) {
+              status = "三重确认"; statusCls = "triggered";
+              waitHtml = "<b>背离+联动+扫盘三重确认</b>：" + escHtml(top.sup.div.detail) +
+                "；" + escHtml(top.sup.link.detail) + "。";
             } else if (((top.mark && top.mark.status === "watching") || (top.bk && top.bk.setupWatch)) && top.distKind !== "above") {
               status = "布档待量"; statusCls = "setup";
               waitHtml = "<b>卖档突然加档、价格守住，已标记布档待量（推断·胜率待验证）</b>" +
                 (top.bk && top.bk.askAddPct !== null ? "：卖五加档" + Math.round(top.bk.askAddPct) + "%(+" + fmtHands(top.bk.askAddHands) + ")" : "") +
-                "。加档也可能是真抛压，只观察不触发；等放量扫吃＋跳档＋卖档消退三件套量确认才推荐，缺量不推，被压跌/砸买档标抛压失效。承接证据现 " +
-                top.sup.score + "/50。";
+                "。只观察不触发；三重确认 " + top.sup.gateCount + "/3，缺：" +
+                escHtml(dipMissingTxt(top)) + "。";
             } else if (top.distKind === "above") {
               status = "等回踩"; statusCls = "wait-pull";
               waitHtml = "<b>等回踩至 " + fmtPrice(top.zone.hi) + "</b>（低吸区上沿，还差 " +
-                fmtSigned((top.zone.hi / top.s.q.price - 1) * 100) + "）后看承接确认，不追高；承接证据现 " +
-                top.sup.score + "/50。";
+                fmtSigned((top.zone.hi / top.s.q.price - 1) * 100) + "）后等下潜背离反拉，不追高；三重确认 " +
+                top.sup.gateCount + "/3，缺：" + escHtml(dipMissingTxt(top)) + "。";
             } else if (top.distKind === "below") {
-              status = "等承接"; statusCls = "";
-              waitHtml = "<b>低于低吸区，等收复 " + fmtPrice(top.zone.lo) + " 并承接确认</b>，不接下跌；承接证据现 " +
-                top.sup.score + "/50，还差：" + escHtml(dipMissingTxt(top)) + "。";
+              status = "等三重确认"; statusCls = "";
+              waitHtml = "<b>低于低吸区，不接下跌</b>：等下潜背离反拉并收复均价；三重确认 " +
+                top.sup.gateCount + "/3，缺：" + escHtml(dipMissingTxt(top)) + "。";
             } else {
-              status = "等承接"; statusCls = "";
-              waitHtml = "<b>已在低吸区内，等承接确认</b>：证据 " + top.sup.score + "/50" +
-                (top.sup.items.length ? "（已有 " + escHtml(top.sup.items.map(function (x) { return x.label; }).join("、")) + "）" : "") +
-                "，还差：" + escHtml(dipMissingTxt(top)) + "，综合加权满 50 或弱转强、回封强确认才推荐。";
+              status = "等三重确认"; statusCls = "";
+              waitHtml = "<b>已在低吸区内，等背离+联动+扫盘三者齐</b>：三重确认 " +
+                top.sup.gateCount + "/3，缺：" + escHtml(dipMissingTxt(top)) +
+                "。背离证据：" + escHtml(top.sup.div.detail) + "；联动：" + escHtml(top.sup.link.detail) + "。";
             }
           } else {
             var pool = fresh.filter(function (x) { return !x.s.failed; });
@@ -5606,11 +5910,11 @@
               ? "<b>退潮确认，不发布新推荐</b>，先降风险；下方为未推荐中评分最高的一只，仅作观察。"
               : top.s.failed
                 ? "<b>暂无可低吸候选</b>：" + escHtml(top.s.it.name) + " 已触发个股失效（" + escHtml(top.s.failWhy) + "），其余未推荐亦未达候选线，等盘面修复。"
-                : "<b>暂无候选</b>：未推荐中评分最高 " + top.s.total + " 分，未到 60 分候选线，等评分与承接一起上来，不硬推。";
+                : "<b>暂无候选</b>：未推荐中评分最高 " + top.s.total + " 分，未到 60 分候选线（评分含背离深度/反拉/距均价空间与联动），等下潜背离与联动一起上来，不硬推。";
           }
           var buySt = buySigState[top.s.it.sym];
           if (buySt && buySt.active) {
-            waitHtml += " 买入信号今日已锁定（" + escHtml(buySt.reason || "") + "），等推荐池承接确认，不重复触发。";
+            waitHtml += " 买入信号今日已锁定（" + escHtml(buySt.reason || "") + "），不重复触发。";
           }
           var q = top.s.q;
           var xjSub = "";
@@ -5637,9 +5941,11 @@
                 ? escHtml(top.bk.shortVerdict) + ' <small>权重 ' + top.bk.pts + "/30" +
                   (top.bk.trendLabel ? " · " + escHtml(top.bk.trendLabel) : "") + "</small>"
                 : '无法判定 <small>' + escHtml((top.bk && top.bk.reason) || "无五档") + '·分归零</small>') + "</div></div>" +
-            '<div class="dip-cell"><div class="k">承接证据（满 50 确认）</div><div class="v">' +
-              (top.sup.strong ? "强确认" : top.sup.score + " / 50") +
-              ' <small>' + escHtml(top.sup.items.map(function (x) { return x.label; }).join("、") || "暂无证据") + "</small></div></div>" +
+            '<div class="dip-cell"><div class="k">三重确认（背离·联动·扫盘）</div><div class="v">' +
+              top.sup.gateCount + " / 3" +
+              ' <small>背离' + (top.sup.div.ok ? "已确认" : "未确认") +
+              "·联动" + (top.sup.link.ok ? "已确认" : top.sup.downgrade ? "降级" : "未确认") +
+              "·扫盘" + (top.sup.bookSweepOk ? "已确认" : "未确认") + "</small></div></div>" +
             "</div>" +
             '<div class="dip-wait">' + waitHtml + "</div>" + xjSub +
             "</div>");
@@ -5663,11 +5969,14 @@
               : "低于下沿" + fmtSigned(info.distPct)) +
               (info.s.it.sym === XUANJI.sym ? "·距失效" + fmtSigned((info.s.q.price / 5.83 - 1) * 100) : "");
             var st = ebb ? "观察"
+              : info.sup.downgrade ? "降级不推"
               : (buySigState[info.s.it.sym] && buySigState[info.s.it.sym].active) ? "信号已锁定"
               : info.distKind === "above" ? "等回踩"
-              : (info.mark && info.mark.status === "watching") || (info.bk && info.bk.setupWatch) ? "布档待量" : "等承接";
+              : (info.mark && info.mark.status === "watching") || (info.bk && info.bk.setupWatch) ? "布档待量"
+              : "等三重" + info.sup.gateCount + "/3";
             return '<div class="dip-row" data-dip-sym="' + info.s.it.sym + '" role="button" tabindex="0" title="' +
-              escHtml(dipBookTxt(info) + " · 承接证据 " + info.sup.score + "/50 · 评分 " + info.s.total) + '">' +
+              escHtml(dipBookTxt(info) + " · 三重确认 " + info.sup.gateCount + "/3 · 缺：" +
+                dipMissingTxt(info) + " · 评分 " + info.s.total) + '">' +
               '<span class="nm">' + escHtml(info.s.it.name) +
               (info.s.it.sym === XUANJI.sym ? '<span class="hold-tag">持仓</span>' : "") + "</span>" +
               '<span class="pr ' + cls(info.s.q.pct) + '">' + fmtPrice(info.s.q.price) + " " + fmtPct(info.s.q.pct) + "</span>" +
@@ -5690,7 +5999,7 @@
             '<span class="cnt">' + (rest.length > shown.length
               ? "另有 " + (rest.length - shown.length) + " 只见推荐池详情"
               : "名字 · 现价涨跌 · 距低吸区 · 盘口") + "</span></div>" +
-            (rows || '<div class="dip-empty">其余暂无达候选线的股票，无承接不硬凑。</div>') +
+            (rows || '<div class="dip-empty">其余暂无达候选线的股票，无背离联动不硬凑。</div>') +
             xjRow + "</div>");
         }
         /* ---------- 荣联科技监控条（随行情 0.3–0.5秒刷新，点开分时/日K） ----------
@@ -5858,7 +6167,7 @@
           if (hint) hint.textContent = recs.length ? ("最近 30 天共 " + recs.length + " 条 · 点开看结算") : "最近 30 天 · 暂无记录";
           if (!recs.length) {
             sumBox.innerHTML = "";
-            listBox.innerHTML = '<div class="log-empty">暂无历史推荐，09:30 起承接确认后自动记录</div>';
+            listBox.innerHTML = '<div class="log-empty">暂无历史推荐，09:30 起三重确认后自动记录</div>';
             return;
           }
           var needFetch = {};
@@ -5923,7 +6232,7 @@
           if (ebbBox) ebbBox.hidden = !ebb;
           var scored = STOCKS.map(scoreStock).filter(Boolean)
             .sort(function (a, b) { return b.total - a.total; });
-          // 新主线观察池个股同口径评分+承接判定：承接确认且评分≥60、非退潮才进推荐池，不直接推荐
+          // 新主线观察池个股同口径评分+三重判定：背离+联动+扫盘确认且评分≥60、非退潮才进推荐池，不直接推荐
           var nmScored = nmWatchItems().filter(function (it) {
             return !STOCKS.some(function (s) { return s.sym === it.sym; });
           }).map(scoreStock).filter(Boolean);
@@ -5971,7 +6280,7 @@
           }
           function cardHtml(s, rank) {
             var q = s.q;
-            var dipCond = "回踩不破开盘价 " + fmtPrice(q.open) + " / 昨收 " + fmtPrice(q.prevClose) + "，且缩量止跌时再考虑分批低吸";
+            var dipCond = "分时下潜背离反拉 + 龙头/板块联动确认 + 盘口扫卖档三件套，三者齐才低吸，单看分时不推；独拉/首个跳水/龙头跳水降级";
             var failCond = (s.it.sym === XUANJI.sym)
               ? "跌破 5.83 或日内低点 " + fmtPrice(q.low) + " 且放量收不回，放弃低吸"
               : "跌破日内低点 " + fmtPrice(q.low) + " 且放量收不回，放弃低吸";
@@ -5989,7 +6298,7 @@
           // 前三名紧凑突出，其余折叠点开（按降频后的展示顺序）
           var top3 = display.slice(0, 3);
           var rest = display.slice(3);
-          var html = '<div class="tier-h buy">实时评分前三（参考）<span class="cnt">评分排序 · 不是推荐，推荐看上方推荐池承接确认</span></div>' +
+          var html = '<div class="tier-h buy">实时评分前三（参考）<span class="cnt">评分排序 · 不是推荐，推荐看上方推荐池三重确认</span></div>' +
             top3.map(function (s, i) { return cardHtml(s, i + 1); }).join("");
           if (rest.length) {
             var restHtml = tiers.map(function (t) {
@@ -6535,7 +6844,7 @@
         function restoreNmWatch() {
           nmTodayList().forEach(function (rec) {
             (rec.picks || []).forEach(function (p) {
-              if (p.sym && p.code) nmWatch[p.sym] = { sym: p.sym, name: p.name, code: p.code };
+              if (p.sym && p.code) nmWatch[p.sym] = { sym: p.sym, name: p.name, code: p.code, theme: rec.theme, role: p.role };
             });
           });
         }
@@ -6645,7 +6954,7 @@
             }
             var u = def.list[rank];
             return {
-              role: def.role, code: u.code, name: u.name, sym: nmSymOf(u.code),
+              role: def.role, code: u.code, name: u.name, sym: nmSymOf(u.code), theme: g.theme,
               priceAt: u.price, pctAt: isFinite(u.pct) ? u.pct : null,
               reason: def.reasonFn(u, rank)
             };
@@ -6690,13 +6999,13 @@
           list.push(rec);
           saveNmStore(store);
           rec.picks.forEach(function (p) {
-            if (p.sym) nmWatch[p.sym] = { sym: p.sym, name: p.name, code: p.code };
+            if (p.sym) nmWatch[p.sym] = { sym: p.sym, name: p.name, code: p.code, theme: g.theme, role: p.role };
           });
           logSignal("newmain", "newmain:" + g.theme, {
             stock: g.theme,
             reason: "新主线候选 " + g.theme + "（" + rec.routes.join("+") + "两路以上同亮）选股进观察池：" +
               rec.picks.filter(function (p) { return p.name; }).map(function (p) { return p.role + " " + p.name; }).join("、") +
-              "；只观察不直接推荐，承接确认才进推荐池"
+              "；只观察不直接推荐，背离+联动+扫盘三重确认才进推荐池"
           });
           return true;
         }
@@ -6754,7 +7063,7 @@
           if (candidates.length) {
             fireSignal("newmain", "face", "新主线候选 · " + candidates[0].theme,
               "<b>" + escHtml(candidates[0].theme) + "</b> 三路信号 " + nmRouteNames(candidates[0]).join("+") +
-              " 同亮，已自动选股进观察池（龙头/容量中军/300弹性），只观察不直接推荐，承接确认才进推荐池。", false);
+              " 同亮，已自动选股进观察池（龙头/容量中军/300弹性），只观察不直接推荐，背离+联动+扫盘三重确认才进推荐池。", false);
           } else {
             removeSignal("newmain");
           }
@@ -6773,18 +7082,19 @@
           var stat;
           var rec = recoMap[p.sym];
           if (rec) {
-            stat = '<span class="nm-support done">已承接确认 · 已进推荐池 ' + escHtml(String(rec.time || "").slice(0, 5)) + ' 锁定</span>';
+            stat = '<span class="nm-support done">已三重确认 · 已进推荐池 ' + escHtml(String(rec.time || "").slice(0, 5)) + ' 锁定</span>';
           } else if (q && isFinite(q.price)) {
-            var it = nmWatch[p.sym] || { sym: p.sym, name: p.name, code: p.code };
+            var it = nmWatch[p.sym] || { sym: p.sym, name: p.name, code: p.code, theme: p.theme, role: p.role };
             var s = scoreStock(it);
             if (s) {
               var sup = evalSupport(it, s);
-              if (sup.confirmed && s.total >= 60) stat = '<span class="nm-support done">承接已确认 · 待推荐池发布</span>';
-              else if (sup.confirmed) stat = '<span class="nm-support">承接确认但评分 ' + s.total + ' &lt;60，未进推荐池</span>';
-              else stat = '<span class="nm-support">观察中 · 等承接确认（证据 ' + sup.score + '/50 · 评分 ' + s.total + '）</span>';
-            } else stat = '<span class="nm-support na">观察中 · 承接判定数据不足</span>';
+              if (sup.confirmed && s.total >= 60) stat = '<span class="nm-support done">三重已确认 · 待推荐池发布</span>';
+              else if (sup.confirmed) stat = '<span class="nm-support">三重确认但评分 ' + s.total + ' &lt;60，未进推荐池</span>';
+              else if (sup.downgrade) stat = '<span class="nm-support">降级不推 · ' + escHtml(sup.downgradeWhy) + '</span>';
+              else stat = '<span class="nm-support">观察中 · 等三重确认 ' + sup.gateCount + '/3，缺：' + escHtml(sup.missList.join("；")) + ' · 评分 ' + s.total + '</span>';
+            } else stat = '<span class="nm-support na">观察中 · 三重判定数据不足</span>';
           } else {
-            stat = '<span class="nm-support na">观察中 · 行情接入中，承接无法判定</span>';
+            stat = '<span class="nm-support na">观察中 · 行情接入中，三重判定无法判定</span>';
           }
           return '<div class="nm-pick" data-dip-sym="' + escHtml(p.sym) + '" role="button" tabindex="0" aria-label="' +
             escHtml(p.name) + ' 新主线观察，点开看分时日K">' +
@@ -6840,7 +7150,7 @@
           if (cands.length) {
             verdict = "新主线候选：" + cands.map(function (g) {
               return g.theme + "（" + nmRouteNames(g).join("+") + " " + g.lit + "路同亮）";
-            }).join("；") + " — 已自动选股进观察池，只观察不直接推荐，承接确认才进推荐池";
+            }).join("；") + " — 已自动选股进观察池，只观察不直接推荐，背离+联动+扫盘三重确认才进推荐池";
             verdictCls = " on";
             badgeTxt = "候选 · " + cands[0].theme;
             badgeCls = " on";
@@ -6884,7 +7194,7 @@
           });
           var html = '<div class="nm-verdict' + verdictCls + '">' + escHtml(verdict) + '</div>' + routesHtml + blocks +
             (locked.length || cands.length
-              ? '<div class="nm-note">观察池个股已接入实时行情与承接判定，点个股看分时/日K；承接确认且评分≥60、非退潮才进推荐池锁定，无承接不推荐。</div>'
+              ? '<div class="nm-note">观察池个股已接入实时行情与三重判定，点个股看分时/日K；背离+联动+扫盘三重确认且评分≥60、非退潮才进推荐池锁定，缺一不推荐。</div>'
               : "");
           if (html !== nmRenderSig) {
             nmRenderSig = html;
