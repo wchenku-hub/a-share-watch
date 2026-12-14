@@ -2172,6 +2172,13 @@
       .bf-stock-auc { flex: none; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 6px; }
       .bf-stock-auc.na { background: var(--panel); border: 1px dashed var(--line); color: var(--ink-3); font-family: var(--sans); }
       .bf-stock-tag { font-size: 11px; font-weight: 700; color: var(--amber-ink); white-space: nowrap; flex: none; }
+      /* 竞价买卖点位：主线核心个股行下一行，买区/卖区/放弃位 */
+      .bf-auc-plan { font-size: 11.5px; line-height: 1.5; color: var(--ink-2); padding: 1px 7px 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .bf-auc-plan b { color: var(--ink); font-weight: 800; }
+      .bf-auc-plan .plan-buy { color: var(--up-ink); font-weight: 800; font-family: var(--mono); }
+      .bf-auc-plan .plan-sell { color: var(--down-ink); font-weight: 800; font-family: var(--mono); }
+      .bf-auc-plan .plan-stop { color: var(--amber-ink); font-weight: 800; font-family: var(--mono); }
+      .bf-auc-plan.na { color: var(--ink-3); }
       .bf-stock-pct { margin-left: auto; font-family: var(--mono); font-size: 13.5px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
       .bf-stock-pct.na { color: var(--ink-3); }
       .bf-stock-none { margin-top: 5px; font-size: 12px; color: var(--ink-3); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 9px; }
@@ -2183,6 +2190,7 @@
         .bf-stock.top .bf-stock-name { font-size: 15px; }
         .bf-stock-code { font-size: 12px; }
         .bf-stock-pct { font-size: 13px; }
+        .bf-auc-plan { font-size: 11px; padding-left: 6px; padding-right: 6px; }
       }
       @media (max-width: 560px) {
         /* 手机一行放不下名+代码+强弱+竞价+身份标签+涨跌：身份标签让位给竞价标记（核心区仍有身份） */
@@ -2221,7 +2229,7 @@
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">个股强→弱 · 竞价标记</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">个股强→弱 · 竞价标记·买卖点</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
@@ -9834,20 +9842,23 @@ renderP0News();
           var q = bfQuoteAny(m.sym);
           var today = beijingToday(), now = shanghaiNow();
           var day = q ? (q.day || (q.qt ? quoteDay(q.qt) : "")) : "";
-          var prem = null, live = false;
+          var prem = null, live = false, aucPrice = null;
           if (q && isFinite(q.prevClose) && q.prevClose > 0) {
             var qtMins = q.qt ? bjMins(q.qt) : null;
             if (day === today && now.day !== 0 && now.day !== 6 &&
                 now.mins >= 555 && now.mins < 565 &&
                 (qtMins === null || (qtMins >= 555 && qtMins <= 565)) &&
                 isFinite(q.price) && q.price > 0) {
-              prem = (q.price / q.prevClose - 1) * 100; live = true; // 竞价指示价
+              aucPrice = q.price; live = true; // 竞价指示价
             } else if (isFinite(q.open) && q.open > 0) {
-              prem = (q.open / q.prevClose - 1) * 100; // 竞价结果=开盘价
+              aucPrice = q.open; // 竞价结果=开盘价
             }
+            if (aucPrice !== null) prem = (aucPrice / q.prevClose - 1) * 100;
           }
           if (prem === null || !isFinite(prem)) {
-            return { txt: "竞价无法判定",
+            return { txt: "竞价无法判定", prem: null, aucPrice: null,
+              prevClose: q && isFinite(q.prevClose) ? q.prevClose : null,
+              live: false, day: day, today: today,
               html: '<span class="bf-stock-auc na" title="竞价无法判定（开盘价/昨收缺数，不假零）">竞价—</span>' };
           }
           var b = bandTag(prem, ["竞价强", "竞价偏强", "竞价偏弱", "竞价弱"]);
@@ -9857,9 +9868,75 @@ renderP0News();
           var title = live ? "集合竞价进行中（指示价/昨收，09:25 定格）"
             : (day && day !== today) ? day + " 竞价（开盘价/昨收）"
             : "今日竞价（开盘价/昨收）";
-          return { txt: txt,
+          return { txt: txt, prem: prem, aucPrice: aucPrice, prevClose: q.prevClose,
+            live: live, day: day, today: today,
             html: '<span class="bf-stock-auc tag2 ' + b.cls + '" title="' + escHtml(title) + '">' +
               escHtml(txt) + "</span>" };
+        }
+        /* 竞价买卖点位（只给主线核心，杂毛不给买点）：竞价时就定好，
+           09:15–09:25 随指示价实时变、09:25 定格，开盘只执行不临场改。
+           强竞价：回踩竞价价附近站稳买、冲高兑现卖、破放弃位不接；
+           偏弱：站回昨收+量来吃单才买；弱竞价/主线退潮：不买，
+           只给反抽卖与放弃位。点位由竞价价/昨收推导，非今日竞价不给。 */
+        function bfAuctionPlan(m, d, r, auc) {
+          if (!r.role) return { txt: "", html: "" }; // 非核心不给买卖点
+          var now = shanghaiNow();
+          if (auc.prem === null || !isFinite(auc.aucPrice) || !isFinite(auc.prevClose)) {
+            return { txt: "竞价计划无法判定",
+              html: '<div class="bf-auc-plan na"><b>竞价计划</b> 无法判定（等竞价价/昨收，09:15 起给买卖点）</div>' };
+          }
+          if (auc.day && auc.day !== auc.today) {
+            return { txt: "竞价计划待今日竞价",
+              html: '<div class="bf-auc-plan na"><b>竞价计划</b> 待' +
+                (now.day === 0 || now.day === 6 ? "下一交易日" : "今日") +
+                '竞价（09:15 起按指示价给买卖点，不拿昨日点位冒充）</div>' };
+          }
+          var prev = auc.prevClose, a = auc.aucPrice, prem = auc.prem;
+          var is20 = m.code.indexOf("300") === 0 || m.code.indexOf("301") === 0 || m.code.indexOf("688") === 0;
+          var limitPct = is20 ? 20 : (m.code.indexOf("8") === 0 || m.code.indexOf("4") === 0 || m.code.indexOf("92") === 0) ? 30 : 10;
+          var limit = prev * (1 + limitPct / 100);
+          function buySeg(lo, hi, note) {
+            return '买 <span class="plan-buy">' + fmtPrice(lo) + "–" + fmtPrice(hi) + "</span> " + note;
+          }
+          function sellSeg(lo, hi, note) {
+            var loC = Math.min(lo, limit), hiC = Math.min(hi, limit);
+            return '卖 <span class="plan-sell">' + fmtPrice(loC) +
+              (hiC - loC >= 0.005 ? "–" + fmtPrice(hiC) : "") + "</span> " + note;
+          }
+          function stopSeg(v) {
+            return '破 <span class="plan-stop">' + fmtPrice(v) + "</span> 放弃";
+          }
+          var segs;
+          if (prem >= limitPct - 0.6) {
+            segs = ["一字/近涨停不追买",
+              '开板破 <span class="plan-sell">' + fmtPrice(a * 0.99) + "</span> 卖/放弃，封住不卖"];
+          } else if (d.grade === "退潮") {
+            segs = ["主线退潮不买",
+              prem >= 0 ? sellSeg(a * 1.02, a * 1.04, "反抽兑现")
+                        : sellSeg(prev * 0.99, prev, "反抽卖"),
+              stopSeg(Math.min(a, prev) * 0.99)];
+          } else if (prem > 2) {
+            segs = [buySeg(a * 0.99, a * 1.005, "回踩站稳"),
+              sellSeg(a * (is20 ? 1.05 : 1.03), a * (is20 ? 1.08 : 1.05), "冲高兑现"),
+              stopSeg(a * 0.985)];
+          } else if (prem >= 0) {
+            segs = [buySeg(prev, Math.max(a, prev * 1.005), "回踩站稳"),
+              sellSeg(a * (is20 ? 1.04 : 1.025), a * (is20 ? 1.06 : 1.04), "冲高兑现"),
+              stopSeg(prev * 0.99)];
+          } else if (prem >= -2) {
+            segs = ['站回 <span class="plan-buy">' + fmtPrice(prev) + "</span> 吃单才买",
+              sellSeg(prev * 1.01, prev * 1.02, "反抽卖"),
+              stopSeg(a * 0.99)];
+          } else {
+            segs = ["竞价弱不买",
+              sellSeg(prev * 0.99, prev, "反抽卖"),
+              stopSeg(a * 0.99) + "，站回昨收再看"];
+          }
+          var state = auc.live ? "竞价中·随指示价变" : "09:25定格";
+          var plain = segs.join(" · ").replace(/<[^>]+>/g, "");
+          return { txt: "竞价计划 " + plain,
+            html: '<div class="bf-auc-plan" title="竞价时定好：强竞价回踩买/冲高卖，弱竞价不买；开盘仍须量来吃卖档站稳才执行，点位不单独触发推荐"><b>竞价计划</b> ' +
+              segs.join(" · ") + " <span>（" + state + "）</span></div>" };
         }
         function bfStocksHtml(d) {
           var rows = bfStockRows(d).slice(0, 4); // 每条主线只列最靠前 4 只，保持精简
@@ -9881,16 +9958,18 @@ renderP0News();
             if (yidong[m.sym] && yidong[m.sym].level === "red") tagParts.push("异动压制");
             var tag = tagParts.join("·");
             var auc = bfAuctionMark(m); // 竞价强弱标记，紧跟强弱分
-            return '<div class="bf-stock' + (idx === 0 && r.score !== null ? " top" : "") +
+            var plan = bfAuctionPlan(m, d, r, auc); // 核心个股竞价买卖点位，行下一行
+            return '<div><div class="bf-stock' + (idx === 0 && r.score !== null ? " top" : "") +
               '" data-dip-sym="' + escHtml(m.sym) + '" role="button" tabindex="0" aria-label="' +
-              escHtml(m.name + " " + m.code + " " + gradeTxt + " " + auc.txt + "，点开看分时日K") + '">' +
+              escHtml(m.name + " " + m.code + " " + gradeTxt + " " + auc.txt +
+                (plan.txt ? " " + plan.txt : "") + "，点开看分时日K") + '">' +
               '<span class="bf-stock-name">' + escHtml(m.name) + "</span>" +
               '<span class="bf-stock-code">' + escHtml(m.code) + "</span>" +
               '<span class="bf-stock-grade ' + gCls + '">' + gradeTxt + "</span>" +
               auc.html +
               (tag ? '<span class="bf-stock-tag">' + escHtml(tag) + "</span>" : "") +
               '<span class="bf-stock-pct ' + (isFinite(m.pct) ? cls(m.pct) : "na") + '">' +
-              (isFinite(m.pct) ? fmtPct(m.pct) : "—") + "</span></div>";
+              (isFinite(m.pct) ? fmtPct(m.pct) : "—") + "</span></div>" + plan.html + "</div>";
           }).join("") + "</div>";
         }
         function renderBoardFramework() {
