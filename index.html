@@ -1819,10 +1819,11 @@
       .env-cap { font-size: 13.5px; font-weight: 800; order: 2; }
       .env-title { order: 1; } .env-badge { order: 3; }
       .bf-sub { display: none !important; }
-      /* 1 环境：结论在指标前 */
+      /* 1 环境：标题 → 指标 → 昨日涨停溢价 → 结论 */
       .envbar { display: flex; flex-direction: column; }
-      .env-head { order: 1; } .env-verdict { order: 2; } .env-metrics { order: 3; }
-      .env-line, .env-more { order: 4; }
+      .env-head { order: 1; } .env-metrics { order: 2; }
+      #yPremLine { order: 3; } .env-verdict { order: 4; }
+      .env-line, .env-more { order: 5; }
       .env-verdict { display: block !important; font-size: 17px; font-weight: 800; line-height: 1.45; margin: 0 0 10px; }
       .env-verdict small { display: block !important; font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-top: 3px; line-height: 1.55; }
       .env-metrics { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin: 0; line-height: 1.4; }
@@ -2093,6 +2094,26 @@
         .nav-btn { min-height: 48px !important; }
         .nav-btn .nav-label { font-size: 15px; }
       }
+      /* 三处完善：竞价核心溢价 / 昨日涨停溢价一行 + 核心做T三区 */
+      .bf-oneline { font-size: 12.5px; line-height: 1.55; color: var(--ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-top: 6px; }
+      .bf-oneline b { color: var(--ink); font-weight: 800; }
+      .bf-oneline .num { font-family: var(--mono); font-weight: 800; }
+      .bf-tline { font-size: 11.5px; line-height: 1.55; color: var(--ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; padding: 2px 1px 0; }
+      .bf-tline b { color: var(--amber-ink); font-weight: 800; }
+      @media (min-width: 760px) { .env-metrics { grid-template-columns: repeat(5, minmax(0,1fr)) !important; } }
+      @media (max-width: 640px) {
+        .bf-oneline { font-size: 12px; margin-top: 4px; }
+        .bf-tline { font-size: 11px; }
+      }
+      /* 昨日涨停溢价行定位：环境指标之后、环境结论之前（防 flex 默认 order:0 排到标题前） */
+      .envbar > .env-head { order: 1; }
+      .envbar > .env-metrics { order: 2; }
+      .envbar > #yPremLine { order: 3; }
+      .envbar > .env-verdict { order: 4; margin: 6px 0 0; }
+      .envbar > .env-line, .envbar > .env-more { order: 5; }
+      @media (max-width: 640px) {
+        .envbar > .env-verdict { margin-top: 4px; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2114,6 +2135,7 @@
       <section class="envbar" id="envBar" aria-label="环境情绪">
         <div class="env-head"><span class="env-title"><span class="bf-no">1</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
         <div class="env-metrics" id="envMetrics"></div>
+        <div class="bf-oneline" id="yPremLine"><b>昨日涨停溢价</b> 无法判定（读取中，不假零）</div>
         <div class="env-verdict" id="envVerdict">环境判定中…等待成交额、涨跌停池与昨日涨停溢价数据。</div>
       </section>
 
@@ -2124,6 +2146,7 @@
 
       <section class="bf-panel" id="coreWrap" aria-label="核心与300弹性">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>核心与 300 弹性</span></div>
+        <div class="bf-oneline" id="auctionCoreLine"><b>竞价核心溢价</b> 无法判定（等待核心股开盘价，不假零）</div>
         <div id="coreBody"><div class="bf-empty">核心判定中…等待主线强弱与行情。</div></div>
       </section>
 
@@ -7332,10 +7355,11 @@ renderP0News();
               (r.vsVwapPct === null || r.vsVwapPct === undefined ? "" : "，距均价 " + fmtSigned(r.vsVwapPct));
           var invalid = st && st.invalid ? st.invalid
             : "跌破均价且放量砸买档 / 跌破推荐价−2% / 总龙头挂掉或环境转退潮";
-          var tZone = st && st.tZone ? st.tZone
-            : (typeof bfTZone === "function" ? bfTZone({ sym: r.sym }, r.price) : "做T区间无法判定");
+          var liveT = (typeof bfTZone === "function") ? bfTZone({ sym: r.sym }, r.price) : "做T区间无法判定";
+          var tZone = liveT.indexOf("无法判定") === -1 ? liveT
+            : (st && st.tZone ? st.tZone + "（锁定当时，现缺均价）" : liveT);
           return '<div class="dip-strategy"><b>低吸触发</b> ' + escHtml(trigger) +
-            "<br><b>失效</b> " + escHtml(invalid) +
+            "<br><b>失效条件</b> " + escHtml(invalid) +
             "<br><b>做T区间（不下单）</b> " + escHtml(tZone) + "</div>";
         }
         function recoHeroHtml(r) {
@@ -7412,7 +7436,10 @@ renderP0News();
             } else {
               why = "候选都没过：等盘口吃单/扫卖档站稳、位置不过热，两条齐了直接推到这里。";
             }
-            setHtmlIfChanged(cardBox, '<div class="dip-none"><b>今日暂无推荐</b><span>' + escHtml(why) + "</span></div>");
+            var tObs = closest && typeof bfTZone === "function"
+              ? '<span><b>观察做T（非推荐）' + escHtml(closest.s.it.name) + "</b> " +
+                escHtml(bfTZone(closest.s.it, closest.s.q.price)) + "</span>" : "";
+            setHtmlIfChanged(cardBox, '<div class="dip-none"><b>今日暂无推荐</b><span>' + escHtml(why) + "</span>" + tObs + "</div>");
           }
           // 2) 候选区：小行列出，写明差什么；不是推荐
           if (!scored.length) { setHtmlIfChanged(listBox, ""); return; }
@@ -8808,6 +8835,77 @@ renderP0News();
         var yPremiumInFlight = false, yPremiumAt = 0;
         var bfCache = { at: 0, dirs: null, env: null };
         var lastDipInfos = [];
+        var bfExtraQuotes = {}; // 动态核心股补抓行情（开盘/昨收/均价），不进五档判定
+        var bfExtraInFlight = false, bfExtraAt = 0;
+        function bfQuoteAny(sym) { return quotes[sym] || bfExtraQuotes[sym] || null; }
+        // 核心股若不在固定行情批内，15 秒补抓一次开盘/昨收/均价，供竞价溢价与做T区间
+        function fetchCoreQuotes(coreDirs) {
+          if (bfExtraInFlight || Date.now() - bfExtraAt < 15000) return;
+          var syms = [], seen = {};
+          (coreDirs || []).forEach(function (d) {
+            d.core.forEach(function (c) {
+              if (c.sym && !quotes[c.sym] && !seen[c.sym]) { seen[c.sym] = 1; syms.push(c.sym); }
+            });
+          });
+          if (!syms.length) return;
+          bfExtraInFlight = true; bfExtraAt = Date.now();
+          var script = document.createElement("script");
+          var settled = false;
+          var killer = setTimeout(function () { finish(false); }, 8000);
+          function finish(ok) {
+            if (settled) return;
+            settled = true; clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            bfExtraInFlight = false;
+            if (ok) { bfCache.at = 0; renderBoardFramework(); }
+          }
+          script.onload = function () {
+            var got = false;
+            syms.forEach(function (sym) {
+              var raw = window["v_" + sym];
+              if (typeof raw !== "string" || raw.length < 10) return;
+              var f = raw.split("~");
+              var amtWan = parseFloat(f[37]), vol = parseFloat(f[36]);
+              if (!isFinite(vol) || vol <= 0) vol = parseFloat(f[6]);
+              bfExtraQuotes[sym] = {
+                price: parseFloat(f[3]), prevClose: parseFloat(f[4]), open: parseFloat(f[5]),
+                high: parseFloat(f[33]), low: parseFloat(f[34]), pct: parseFloat(f[32]),
+                amtWan: amtWan, vol: vol,
+                vwap: (isFinite(amtWan) && amtWan > 0 && isFinite(vol) && vol > 0) ? amtWan * 100 / vol : NaN,
+                day: String(f[30] || "").slice(0, 4) + "-" + String(f[30] || "").slice(4, 6) + "-" + String(f[30] || "").slice(6, 8)
+              };
+              got = true;
+            });
+            finish(got);
+          };
+          script.onerror = function () { finish(false); };
+          script.src = "https://qt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        // 竞价核心溢价一行：所示核心股开盘价/昨收-1，平均 + 红盘家数 + 逐只
+        function bfAuctionHtml(coreDirs) {
+          var seen = {}, rows = [], stale = false, today = beijingToday();
+          (coreDirs || []).forEach(function (d) {
+            d.core.forEach(function (c) {
+              if (!c.sym || !c.name || seen[c.sym]) return;
+              seen[c.sym] = 1;
+              var q = bfQuoteAny(c.sym);
+              if (!q || !isFinite(q.open) || q.open <= 0 || !isFinite(q.prevClose) || q.prevClose <= 0) return;
+              var day = q.day || (q.qt ? quoteDay(q.qt) : "");
+              if (day && day !== today) stale = true;
+              rows.push({ name: c.name, prem: (q.open / q.prevClose - 1) * 100 });
+            });
+          });
+          if (!rows.length) return "<b>竞价核心溢价</b> 无法判定（核心股开盘价/昨收缺数，不假零）";
+          var avg = rows.reduce(function (a, r) { return a + r.prem; }, 0) / rows.length;
+          var red = rows.filter(function (r) { return r.prem > 0; }).length;
+          return "<b>竞价核心溢价</b>" + (stale ? "（最近交易日）" : "") +
+            " 均值 <span class=\"num " + cls(avg) + "\">" + fmtSigned(avg) + "</span>" +
+            " · 红盘 <span class=\"num\">" + red + "/" + rows.length + "家</span> · " +
+            rows.map(function (r) {
+              return escHtml(r.name) + " <span class=\"num " + cls(r.prem) + "\">" + fmtSigned(r.prem) + "</span>";
+            }).join(" · ");
+        }
         function bfNormTheme(name) {
           if (!name) return "";
           if (name === "有色稀土") return "稀土有色";
@@ -9041,7 +9139,7 @@ renderP0News();
             });
             list = Object.keys(members).map(function (k) { return members[k]; });
             list.forEach(function (m) {
-              var q = quotes[m.sym];
+              var q = bfQuoteAny(m.sym);
               m.vsVwap = (q && isFinite(q.vwap) && q.vwap > 0 && isFinite(q.price)) ? (q.price / q.vwap - 1) * 100 : null;
               if (q && isFinite(q.pct)) m.pct = q.pct;
               if (q && isFinite(q.price)) m.price = q.price;
@@ -9124,16 +9222,18 @@ renderP0News();
           bfCache = { at: Date.now(), dirs: bfDirs(), env: bfEnv() };
           return bfCache;
         }
+        // 做T三区自动标：低吸区（均价附近）/ 高抛区（冲高兑现）/ 失效位（跌破停接）
         function bfTZone(it, basePrice) {
-          var q = quotes[it.sym];
+          var q = bfQuoteAny(it.sym);
           if (!q || !isFinite(q.price) || !isFinite(q.vwap) || q.vwap <= 0) {
-            return "做T区间无法判定（缺均价）· 不追高、不下单";
+            return "做T区间无法判定（缺现价/均价，不假零）· 不追高、不下单";
           }
           var sellLo = Math.max(isFinite(q.high) ? q.high : 0, q.vwap * 1.025, (basePrice || q.price) * 1.02);
+          var sellHi = sellLo * 1.015;
           var buyLo = q.vwap * 0.995, buyHi = q.vwap * 1.005;
-          return "冲高至 " + fmtPrice(sellLo) + " 附近分批卖（做T兑现）· 回落 " +
-            fmtPrice(buyLo) + "–" + fmtPrice(buyHi) + " 承接站稳再接回 · 跌破 " +
-            fmtPrice(q.vwap * 0.99) + " 且放量砸买档停止接回";
+          return "低吸区 " + fmtPrice(buyLo) + "–" + fmtPrice(buyHi) + "（回落承接站稳再接）" +
+            " · 高抛区 " + fmtPrice(sellLo) + "–" + fmtPrice(sellHi) + "（冲高分批兑现）" +
+            " · 失效位 跌破 " + fmtPrice(q.vwap * 0.99) + " 且放量砸买档停止接回";
         }
         function bfStrategyGate(it, sup) {
           var bf = bfCompute();
@@ -9217,19 +9317,22 @@ renderP0News();
           var zbSub = env.zbRate !== null ? "炸板 " + zb.count + " 只" : "炸板池/涨停池缺数";
           var hTxt = env.height !== null ? env.height + " 板" : "无法判定";
           var hSub = env.height !== null ? escHtml(env.heightName || "最高连板") : "涨停池缺数";
-          var premTxt = env.prem !== null ? fmtSigned(env.prem) : "无法判定";
-          var premSub = env.prem !== null
-            ? "红盘 " + Math.round(yPremium.redRatio) + "% · 开盘溢价 " +
-              (yPremium.openAvg === null ? "无法判定" : fmtSigned(yPremium.openAvg)) +
-              " · 样本" + yPremium.n + "/" + yPremium.total
-            : yPremium.state === "pending" ? "昨日涨停溢价读取中" : "昨日涨停池/行情缺数";
           setHtmlIfChanged(envBox,
             bfMetric("两市成交额", amtTxt, amtSub, env.amtWan === null) +
             bfMetric("涨 / 跌家数", brTxt, brSub, breadth.state !== "ok") +
             bfMetric("涨停 / 跌停", ztTxt, ztSub, env.ztCnt === null || env.dtCnt === null) +
             bfMetric("炸板率", zbTxt, zbSub, env.zbRate === null) +
-            bfMetric("连板高度", hTxt, hSub, env.height === null) +
-            bfMetric("昨日涨停溢价", premTxt, premSub, env.prem === null));
+            bfMetric("连板高度", hTxt, hSub, env.height === null));
+          // 昨日涨停溢价一行：平均溢价 / 红盘率（+开盘溢价·中位·样本），缺数标无法判定
+          var yLine = document.getElementById("yPremLine");
+          if (yLine) setHtmlIfChanged(yLine, env.prem !== null
+            ? "<b>昨日涨停溢价</b> 平均 <span class=\"num " + cls(env.prem) + "\">" + fmtSigned(env.prem) + "</span>" +
+              " · 红盘率 <span class=\"num\">" + Math.round(yPremium.redRatio) + "%</span>" +
+              "（" + yPremium.n + "/" + yPremium.total + "只）· 开盘溢价 " +
+              (yPremium.openAvg === null ? "无法判定" : "<span class=\"num " + cls(yPremium.openAvg) + "\">" + fmtSigned(yPremium.openAvg) + "</span>") +
+              " · 中位 " + (yPremium.median === null ? "无法判定" : fmtSigned(yPremium.median))
+            : "<b>昨日涨停溢价</b> 无法判定（" +
+              (yPremium.state === "pending" ? "读取中" : "昨日涨停池/行情缺数") + "，不假零）");
           // 2 主线强弱（只列前 6，其余弱方向不堆首屏）
           var sBody = document.getElementById("strengthBody");
           var sBadge = document.getElementById("strengthBadge");
@@ -9265,6 +9368,9 @@ renderP0News();
             var coreDirs = dirs.filter(function (d) { return d.grade !== "退潮"; }).slice(0, 2);
             var ebbOnly = !coreDirs.length && dirs.length;
             if (ebbOnly) coreDirs = dirs.slice(0, 1);
+            fetchCoreQuotes(coreDirs);
+            var aucLine = document.getElementById("auctionCoreLine");
+            if (aucLine) setHtmlIfChanged(aucLine, bfAuctionHtml(coreDirs));
             setHtmlIfChanged(cBody, coreDirs.length ? coreDirs.map(function (d) {
               var chips = d.core.map(function (c) {
                 if (!c.name) return '<span class="bf-chip no-stock"><span class="bf-role">' + escHtml(c.role) +
@@ -9279,16 +9385,17 @@ renderP0News();
                    yidong[c.sym] && yidong[c.sym].level === "yellow" ? " · 接近异动" : "") +
                   "</small></span>";
               }).join("");
-              var meta = d.core.filter(function (c) { return c.name; }).map(function (c) {
+              var tLines = d.core.filter(function (c) { return c.name; }).map(function (c) {
                 var risk = bfRiskTxt(c.sym, c.code, c.board, c.pct);
-                return escHtml(c.role) + "距均价" + (c.vsVwap === null ? "—" : fmtSigned(c.vsVwap)) +
-                  "·" + escHtml(risk.txt);
-              }).join("；");
+                var riskTxt = risk.cls === "red" || risk.txt.indexOf("接近异动") === 0 ? " · " + risk.txt : "";
+                return '<div class="bf-tline"><b>' + escHtml(c.name) + " 做T</b> " +
+                  escHtml(bfTZone({ sym: c.sym }, c.price)) + escHtml(riskTxt) + "</div>";
+              }).join("");
               return '<div class="bf-dir"><div class="bf-dir-h"><span class="bf-dir-name">' + escHtml(d.name) +
                 '</span><span class="bf-grade ' + (d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "") + '">' +
                 d.grade + "</span>" +
                 (d.grade === "退潮" ? '<span class="bf-ev">总龙头挂掉/方向退潮 · 收手不低吸</span>' : "") +
-                '</div><div class="bf-core-line">' + chips + '</div><div class="bf-ev">' + meta + "</div></div>";
+                '</div><div class="bf-core-line">' + chips + "</div>" + tLines + "</div>";
             }).join("") + (dirs.length > coreDirs.length
               ? '<div class="bf-ev bf-core-note" style="padding-top:5px;">其余方向（' +
                 escHtml(dirs.slice(coreDirs.length).map(function (d) { return d.name + "·" + d.grade; }).join("、")) +
