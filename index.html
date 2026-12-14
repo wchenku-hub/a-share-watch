@@ -2155,6 +2155,9 @@
       .bf-main:last-child { border-bottom: none; padding-bottom: 2px; }
       .bf-main-h { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
       .bf-main-h .bf-name { flex: none; }
+      .bf-rank { flex: none; min-width: 26px; font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+      .bf-rank.top { color: var(--up); }
+      .bf-rank.na { color: var(--ink-3); font-weight: 700; }
       .bf-main-ev { flex: 1 1 auto; min-width: 0; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
       .bf-main-ev b { color: var(--ink); }
       .bf-stocks { margin-top: 5px; display: grid; gap: 2px; }
@@ -2229,7 +2232,7 @@
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">个股强→弱 · 竞价标记·买卖点</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">动态排名·最强在前 · 个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
@@ -9540,14 +9543,33 @@ renderP0News();
               core: [leader, capacity, elastic], leaderDead: leaderDead, score: score, grade: grade };
           });
           var gradeRank = { "强": 0, "中": 1, "弱": 2, "无法判定": 3, "退潮": 4 };
+          // 动态排名：等级与 score 为主序不变，其后用已有证据字段细排（均降序），
+          // 同等级同分时平均涨幅/资金占比/中军涨幅一变就换位；0.1 量化防 tick 级抖动，
+          // 缺数（null/非有限）排在有数之后不假零，最后名称兜底防同分乱序。
+          function bfCmpDesc(x, y, quantize) {
+            var fx = typeof x === "number" && isFinite(x), fy = typeof y === "number" && isFinite(y);
+            if (!fx && !fy) return 0;
+            if (!fx) return 1;
+            if (!fy) return -1;
+            if (quantize) { x = Math.round(x * 10) / 10; y = Math.round(y * 10) / 10; }
+            return y - x;
+          }
           dirs.sort(function (a, b) {
-            return (gradeRank[a.grade] - gradeRank[b.grade]) || (b.score - a.score) ||
-              ((b.ztCount || 0) - (a.ztCount || 0));
+            return ((gradeRank[a.grade] === undefined ? 3 : gradeRank[a.grade]) -
+                    (gradeRank[b.grade] === undefined ? 3 : gradeRank[b.grade])) ||
+              (b.score - a.score) ||
+              bfCmpDesc(a.avgPct, b.avgPct, true) ||
+              bfCmpDesc(a.share, b.share, true) ||
+              bfCmpDesc(a.capacity ? a.capacity.pct : null, b.capacity ? b.capacity.pct : null, true) ||
+              bfCmpDesc(a.ztCount, b.ztCount, false) ||
+              bfCmpDesc(a.maxBoard, b.maxBoard, false) ||
+              bfCmpDesc(a.ladder, b.ladder, false) ||
+              (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
           });
           return dirs;
         }
         function bfCompute() {
-          if (bfCache.dirs && Date.now() - bfCache.at < 1500) return bfCache;
+          if (bfCache.dirs && Date.now() - bfCache.at < 500) return bfCache;
           bfCache = { at: Date.now(), dirs: bfDirs(), env: bfEnv() };
           return bfCache;
         }
@@ -10037,14 +10059,18 @@ renderP0News();
               sBadge.textContent = !top || top.grade === "无法判定" ? "无法判定" : top.grade === "退潮" ? "退潮收手" : "最强：" + top.name + "·" + top.grade;
               sBadge.className = "bf-badge" + (top && top.grade === "强" ? " strong" : top && top.grade === "退潮" ? " ebb" : !top ? " na" : "");
             }
-            setHtmlIfChanged(sBody, shown.length ? shown.map(function (d) {
+            setHtmlIfChanged(sBody, shown.length ? shown.map(function (d, i) {
               var gCls = d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "";
+              // 动态排名序号：最强在前 #1 高亮；无法判定不编号显示 —，不拿旧排名冒充实时
+              var rankHtml = d.grade === "无法判定"
+                ? '<span class="bf-rank na" aria-label="无法判定，不排名">—</span>'
+                : '<span class="bf-rank' + (i === 0 ? " top" : "") + '">#' + (i + 1) + "</span>";
               var ladderTxt = d.ztCount === null ? "梯队无法判定"
                 : "涨停<b>" + d.ztCount + "</b> 首板" + d.ztFirst + " 高" + (d.maxBoard || "—") + "板 梯队" + d.ladder + "/3";
               var shareTxt = d.share === null ? "资金占比无法判定" : "资金占比 <b>" + d.share.toFixed(1) + "%</b>";
               var clue = d.theme && d.theme.newsLit ? " · 消息有线索（不计证据）" : "";
               var dead = d.leaderDead ? " · <b>总龙头挂掉·退潮收手</b>" : "";
-              return '<div class="bf-main"><div class="bf-main-h"><span class="bf-grade ' + gCls + '">' + d.grade + '</span>' +
+              return '<div class="bf-main"><div class="bf-main-h">' + rankHtml + '<span class="bf-grade ' + gCls + '">' + d.grade + '</span>' +
                 '<span class="bf-name">' + escHtml(d.name) + '</span>' +
                 '<span class="bf-main-ev">' + ladderTxt + " · " + shareTxt + clue + dead + "</span></div>" +
                 bfStocksHtml(d) + "</div>";
