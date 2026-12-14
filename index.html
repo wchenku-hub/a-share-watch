@@ -2145,6 +2145,42 @@
         .dip-none.brief .dip-none-line { font-size: 13px; letter-spacing: -.02em; }
         .dip-none.brief .dip-none-line .sub { font-size: 12px; }
       }
+      /* ===== 主线个股强弱（2026-12-14）：每条主线下直接列个股，名→代码→强弱→涨跌，最强在前 ===== */
+      .bf-main-hint { font-size: 11.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+      .bf-main { padding: 7px 2px 8px; border-bottom: 1px solid var(--line); }
+      .bf-main:first-child { padding-top: 2px; }
+      .bf-main:last-child { border-bottom: none; padding-bottom: 2px; }
+      .bf-main-h { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+      .bf-main-h .bf-name { flex: none; }
+      .bf-main-ev { flex: 1 1 auto; min-width: 0; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+      .bf-main-ev b { color: var(--ink); }
+      .bf-stocks { margin-top: 5px; display: grid; gap: 2px; }
+      .bf-stock { display: flex; align-items: center; gap: 8px; padding: 4px 7px; border-radius: 8px; background: var(--panel-2); cursor: pointer; min-height: 30px; min-width: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+      .bf-stock.top { background: var(--up-dim); }
+      .bf-stock-name { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .bf-stock.top .bf-stock-name { font-size: 15.5px; }
+      .bf-stock-code { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; flex: none; }
+      .bf-stock-grade { flex: none; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 1px 7px; white-space: nowrap; background: var(--panel); border: 1px solid var(--line); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .bf-stock-grade.strong { background: var(--up); border-color: var(--up); color: #fff; }
+      .bf-stock-grade.mid { border-color: var(--amber); color: var(--amber-ink); background: var(--amber-dim); }
+      .bf-stock-grade.weak { color: var(--down-ink); border-color: rgba(18,185,129,.5); background: var(--down-dim); }
+      .bf-stock-grade.na { border-style: dashed; color: var(--ink-3); font-size: 11.5px; }
+      .bf-stock-tag { font-size: 11px; font-weight: 700; color: var(--amber-ink); white-space: nowrap; flex: none; }
+      .bf-stock-pct { margin-left: auto; font-family: var(--mono); font-size: 13.5px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+      .bf-stock-pct.na { color: var(--ink-3); }
+      .bf-stock-none { margin-top: 5px; font-size: 12px; color: var(--ink-3); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 9px; }
+      @media (max-width: 640px) {
+        .bf-main { padding: 6px 1px 7px; }
+        .bf-main-ev { font-size: 11px; }
+        .bf-stock { gap: 6px; padding: 3px 6px; min-height: 28px; }
+        .bf-stock-name { font-size: 14px; }
+        .bf-stock.top .bf-stock-name { font-size: 15px; }
+        .bf-stock-code { font-size: 12px; }
+        .bf-stock-pct { font-size: 13px; }
+      }
+      @media (max-width: 340px) {
+        .bf-stock-tag { display: none; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2176,7 +2212,7 @@
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
@@ -8926,6 +8962,7 @@ renderP0News();
         var yPremium = { state: "pending", avg: null, openAvg: null, median: null, redRatio: null, n: 0, total: 0, at: null, day: "" };
         var yPremiumInFlight = false, yPremiumAt = 0;
         var bfCache = { at: 0, dirs: null, env: null };
+        var bfItemRegistry = {}; // 主线成分股登记：非自选个股点开也能看分时/日K（findItem 兜底）
         var lastDipInfos = [];
         var bfExtraQuotes = {}; // 动态核心股补抓行情（开盘/昨收/均价），不进五档判定
         var bfExtraInFlight = false, bfExtraAt = 0;
@@ -9377,10 +9414,102 @@ renderP0News();
           return '<div class="env-metric"><div class="k">' + k + '</div><div class="v' + (na ? " na" : "") + '">' +
             v + '</div><div class="s">' + s + "</div></div>";
         }
+        /* 主线个股强弱：名→代码→强/中/弱+分→涨跌幅，最强在前。
+           依据真实行情涨幅、连板身位、距均价（站稳承接）、成交额容量、
+           五档承接（lastDipInfos 的 bk/sup，仅固定/观察池有）与核心身位；
+           无涨幅、无连板、无盘口任一证据 = 无法判定，排最后不假零。
+           随 renderBoardFramework 每批行情重排。 */
+        function bfStockRows(d) {
+          var dipBySym = {};
+          (lastDipInfos || []).forEach(function (x) { if (x && x.s && x.s.it) dipBySym[x.s.it.sym] = x; });
+          var roleOf = {}, roleBonus = { "龙头": 4, "容量中军": 3, "300/20cm弹性": 2 };
+          (d.core || []).forEach(function (c) { if (c.sym && !roleOf[c.sym]) roleOf[c.sym] = c.role; });
+          function clampN2(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+          var rows = (d.members || []).map(function (m) {
+            var info = dipBySym[m.sym] || null;
+            var bk = info && info.bk && info.bk.ok ? info.bk : null;
+            var hasPct = isFinite(m.pct);
+            var hasBoard = m.board !== null && m.board !== undefined && m.board >= 1;
+            var role = roleOf[m.sym] || "";
+            if (!hasPct && !hasBoard && !bk) {
+              return { m: m, score: null, label: "无法判定", role: role };
+            }
+            var score;
+            if (hasPct) score = 45 + clampN2(m.pct, -10, 12) * 3.5;
+            else if (hasBoard) score = 68 + Math.min(m.board, 5) * 5;
+            else score = 35 + clampN2(bk.pts || 0, 0, 30);
+            if (hasPct && hasBoard) score += Math.min(m.board, 4) * 3; // 连板身位（梯队权重）
+            if (m.vsVwap !== null && m.vsVwap !== undefined && isFinite(m.vsVwap)) {
+              score += clampN2(m.vsVwap, -2, 2) * (m.vsVwap >= 0 ? 3 : 4); // 站均价上方承接加分、跌破扣分
+            }
+            if (isFinite(m.amtYuan) && m.amtYuan > 0) {
+              score += clampN2((Math.log(m.amtYuan) / Math.LN10 - 8) * 3, 0, 6); // 容量：1亿0分、10亿3分、100亿6分
+            }
+            if (bk) {
+              score += clampN2(((bk.pts || 0) - 8) / 22, -0.4, 1) * 10; // 五档承接权重
+              if (bk.event === "sweep") score += 4;
+              if (bk.event === "lure") score -= 6;
+              if (info.sup && info.sup.confirmed) score += 5;
+              else if (info.sup && info.sup.bookOk) score += 3;
+              if (info.sup && info.sup.downgrade) score -= 8;
+            }
+            if (role) score += roleBonus[role] || 0;
+            var yd = yidong[m.sym];
+            if (yd && yd.level === "red") score -= 10;
+            else if (yd && yd.level === "yellow") score -= 4;
+            score = Math.round(clampN2(score, 0, 100));
+            return { m: m, score: score, label: score >= 70 ? "强" : score >= 45 ? "中" : "弱", role: role };
+          });
+          rows.sort(function (a, b) {
+            if ((a.score === null) !== (b.score === null)) return a.score === null ? 1 : -1; // 无法判定排最后
+            if (a.score !== null && a.score !== b.score) return b.score - a.score; // 最强在前
+            var boardDiff = (b.m.board || 0) - (a.m.board || 0);
+            if (boardDiff) return boardDiff;
+            var pctDiff = (isFinite(b.m.pct) ? b.m.pct : -99) - (isFinite(a.m.pct) ? a.m.pct : -99);
+            if (pctDiff) return pctDiff;
+            var amtDiff = (isFinite(b.m.amtYuan) ? b.m.amtYuan : -1) - (isFinite(a.m.amtYuan) ? a.m.amtYuan : -1);
+            if (amtDiff) return amtDiff;
+            var roleDiff = (roleBonus[b.role] || 0) - (roleBonus[a.role] || 0);
+            if (roleDiff) return roleDiff;
+            return String(a.m.code).localeCompare(String(b.m.code));
+          });
+          return rows;
+        }
+        function bfStocksHtml(d) {
+          var rows = bfStockRows(d).slice(0, 4); // 每条主线只列最靠前 4 只，保持精简
+          if (!rows.length) {
+            return '<div class="bf-stock-none">个股无法判定（该方向暂无成分行情，不编造）</div>';
+          }
+          return '<div class="bf-stocks">' + rows.map(function (r, idx) {
+            var m = r.m;
+            var gCls = r.score === null ? "na" : r.label === "强" ? "strong" : r.label === "中" ? "mid" : "weak";
+            var gradeTxt = r.score === null ? "无法判定" : r.label + " " + r.score;
+            var tagParts = [];
+            if (r.role) tagParts.push(r.role === "300/20cm弹性" ? "弹性" : r.role === "容量中军" ? "中军" : r.role);
+            if (m.board !== null && m.board !== undefined && m.board >= 2) tagParts.push(m.board + "板");
+            else if (m.board === 1) tagParts.push("首板");
+            if (yidong[m.sym] && yidong[m.sym].level === "red") tagParts.push("异动压制");
+            var tag = tagParts.join("·");
+            return '<div class="bf-stock' + (idx === 0 && r.score !== null ? " top" : "") +
+              '" data-dip-sym="' + escHtml(m.sym) + '" role="button" tabindex="0" aria-label="' +
+              escHtml(m.name + " " + m.code + " " + gradeTxt + "，点开看分时日K") + '">' +
+              '<span class="bf-stock-name">' + escHtml(m.name) + "</span>" +
+              '<span class="bf-stock-code">' + escHtml(m.code) + "</span>" +
+              '<span class="bf-stock-grade ' + gCls + '">' + gradeTxt + "</span>" +
+              (tag ? '<span class="bf-stock-tag">' + escHtml(tag) + "</span>" : "") +
+              '<span class="bf-stock-pct ' + (isFinite(m.pct) ? cls(m.pct) : "na") + '">' +
+              (isFinite(m.pct) ? fmtPct(m.pct) : "—") + "</span></div>";
+          }).join("") + "</div>";
+        }
         function renderBoardFramework() {
           var envBox = document.getElementById("envMetrics");
           if (!envBox) return;
           var bf = bfCompute(), env = bf.env, dirs = bf.dirs;
+          dirs.forEach(function (d) {
+            (d.members || []).forEach(function (m) {
+              if (m.sym) bfItemRegistry[m.sym] = { sym: m.sym, name: m.name, code: m.code, dir: d.name };
+            });
+          });
           var badge = document.getElementById("envBadge");
           var cap = document.getElementById("envCap");
           var verdict = document.getElementById("envVerdict");
@@ -9425,7 +9554,7 @@ renderP0News();
               " · 中位 " + (yPremium.median === null ? "无法判定" : fmtSigned(yPremium.median))
             : "<b>昨日涨停溢价</b> 无法判定（" +
               (yPremium.state === "pending" ? "读取中" : "昨日涨停池/行情缺数") + "，不假零）");
-          // 2 主线强弱（只列前 6，其余弱方向不堆首屏）
+          // 3 主线强弱（前 3 条主线；每条下直接列个股 名→代码→强弱→涨跌，最强在前）
           var sBody = document.getElementById("strengthBody");
           var sBadge = document.getElementById("strengthBadge");
           if (sBody) {
@@ -9437,19 +9566,15 @@ renderP0News();
             }
             setHtmlIfChanged(sBody, shown.length ? shown.map(function (d) {
               var gCls = d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "";
-              var capTxt = d.capacity.name
-                ? "中军 <b>" + escHtml(d.capacity.name) + "</b> " + fmtPct(d.capacity.pct) +
-                  (d.capacity.vsVwap === null ? "·距均价—" : "·距均价" + fmtSigned(d.capacity.vsVwap)) +
-                  (isFinite(d.capacity.amtYuan) ? "·" + fmtAmtYuan(d.capacity.amtYuan) : "")
-                : "中军无法判定";
               var ladderTxt = d.ztCount === null ? "梯队无法判定"
                 : "涨停<b>" + d.ztCount + "</b> 首板" + d.ztFirst + " 高" + (d.maxBoard || "—") + "板 梯队" + d.ladder + "/3";
               var shareTxt = d.share === null ? "资金占比无法判定" : "资金占比 <b>" + d.share.toFixed(1) + "%</b>";
               var clue = d.theme && d.theme.newsLit ? " · 消息有线索（不计证据）" : "";
               var dead = d.leaderDead ? " · <b>总龙头挂掉·退潮收手</b>" : "";
-              return '<div class="bf-row"><span class="bf-grade ' + gCls + '">' + d.grade + '</span>' +
+              return '<div class="bf-main"><div class="bf-main-h"><span class="bf-grade ' + gCls + '">' + d.grade + '</span>' +
                 '<span class="bf-name">' + escHtml(d.name) + '</span>' +
-                '<div class="bf-ev">' + ladderTxt + " · " + capTxt + " · " + shareTxt + clue + dead + "</div></div>";
+                '<span class="bf-main-ev">' + ladderTxt + " · " + shareTxt + clue + dead + "</span></div>" +
+                bfStocksHtml(d) + "</div>";
             }).join("") + (dirs.length > shown.length
               ? '<div class="bf-ev bf-more-note" style="padding:6px 2px 0;">其余 ' + (dirs.length - shown.length) + " 个方向不进首屏（弱方向/后排不看）。</div>" : "")
               : '<div class="bf-empty">主线强弱无法判定：涨停池、行业成交额与行情均未齐，不硬排强弱。</div>');
@@ -10637,6 +10762,7 @@ renderP0News();
           var found = null;
           ALL.forEach(function (it) { if (it.sym === sym) found = it; });
           if (!found && nmWatch[sym]) found = nmWatch[sym];
+          if (!found && bfItemRegistry[sym]) found = bfItemRegistry[sym]; // 主线成分股（非自选）也能点开分时/日K
           return found;
         }
         function openChart(sym) {
@@ -11429,7 +11555,7 @@ renderP0News();
           });
         });
         /* ---------- 低吸大卡 / 候选行 / 新主线选股 / 操盘手行：点开分时日K ---------- */
-        ["dipWrap", "nmWrap", "page-trader", "p0WatchPanel", "coreWrap", "supportWrap"].forEach(function (id) {
+        ["dipWrap", "nmWrap", "page-trader", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
           var wrapEl = document.getElementById(id);
           if (!wrapEl) return;
           wrapEl.addEventListener("click", function (ev) {
