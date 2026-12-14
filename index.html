@@ -2114,6 +2114,37 @@
       @media (max-width: 640px) {
         .envbar > .env-verdict { margin-top: 4px; }
       }
+      /* ===== 推荐置顶简短版（2026-12-14）：第一块推荐，只给点位+分时小图+一句理由 ===== */
+      #dipWrap { order: 1 !important; }
+      #envBar { order: 2 !important; } #strengthWrap { order: 3 !important; }
+      #coreWrap { order: 4 !important; } #supportWrap { order: 5 !important; }
+      body[data-priority] #dipWrap { order: 1 !important; }
+      body[data-priority] #envBar { order: 2 !important; }
+      .dip-card { padding: 11px 12px 10px; }
+      .dip-main { margin-top: 4px; gap: 8px; }
+      .dip-points { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+      .dip-point { background: var(--cell-bg, var(--panel-2)); border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; min-width: 0; }
+      .dip-point .k { font-size: 11px; color: var(--ink-3); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dip-point .v { font-family: var(--mono); font-size: 17px; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dip-point .v small { font-size: 11px; font-weight: 700; }
+      .dip-reason { margin-top: 8px; font-size: 13px; font-weight: 700; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mini-min { margin-top: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); padding: 6px 8px 5px; }
+      .mini-min svg { display: block; width: 100%; height: 62px; }
+      .mini-min .mm-price { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+      .mini-min .mm-avg { fill: none; stroke: var(--amber); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+      .mini-min .mm-mark { stroke: var(--up); stroke-width: 1.2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+      .mini-min .mm-legend { font-size: 11px; color: var(--ink-2); line-height: 1.45; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+      .mini-min.na { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; padding: 9px 11px; }
+      .dip-none.brief { display: block; cursor: pointer; padding: 10px 12px; }
+      .dip-none.brief .dip-none-line { font-size: 14.5px; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+      .dip-none.brief .dip-none-line .sub { display: inline; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+      @media (max-width: 640px) {
+        .dip-point .v { font-size: 15.5px; }
+        .mini-min svg { height: 56px; }
+        .dip-reason { font-size: 12.5px; }
+        .dip-none.brief .dip-none-line { font-size: 13px; letter-spacing: -.02em; }
+        .dip-none.brief .dip-none-line .sub { font-size: 12px; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2132,32 +2163,32 @@
 
     <main class="wrap">
       <div class="page active" data-page-panel="decision" id="page-value">
+      <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>今日推荐</span></div>
+        <div id="dipCard"><div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div></div>
+      </section>
+
       <section class="envbar" id="envBar" aria-label="环境情绪">
-        <div class="env-head"><span class="env-title"><span class="bf-no">1</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
+        <div class="env-head"><span class="env-title"><span class="bf-no">2</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
         <div class="env-metrics" id="envMetrics"></div>
         <div class="bf-oneline" id="yPremLine"><b>昨日涨停溢价</b> 无法判定（读取中，不假零）</div>
         <div class="env-verdict" id="envVerdict">环境判定中…等待成交额、涨跌停池与昨日涨停溢价数据。</div>
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">2</span>主线强弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
       <section class="bf-panel" id="coreWrap" aria-label="核心与300弹性">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>核心与 300 弹性</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">4</span>核心与 300 弹性</span></div>
         <div class="bf-oneline" id="auctionCoreLine"><b>竞价核心溢价</b> 无法判定（等待核心股开盘价，不假零）</div>
         <div id="coreBody"><div class="bf-empty">核心判定中…等待主线强弱与行情。</div></div>
       </section>
 
       <section class="bf-panel" id="supportWrap" aria-label="板块承接最强">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">4</span>板块承接最强</span><span class="bf-badge na" id="supportBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">5</span>板块承接最强</span><span class="bf-badge na" id="supportBadge">判定中</span></div>
         <div id="supportBody"><div class="bf-empty">承接判定中…等待五档连续采样（约 1 分钟成形）。</div></div>
-      </section>
-
-      <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">5</span>今日推荐</span></div>
-        <div id="dipCard"><div class="dip-none"><b>今日暂无推荐 · 无法判定</b><span>低吸不触发；差：核心分歧 + 量来吃卖档站稳。</span></div></div>
       </section>
 
       </div>
@@ -2195,7 +2226,7 @@
 
     <nav class="bottom-nav" aria-label="功能导航">
       <div class="bottom-nav-inner">
-        <button class="nav-btn active" type="button" data-page-target="decision" aria-label="决策"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">决策</span><span class="nav-sub">环境·主线·核心·承接·推荐</span></button>
+        <button class="nav-btn active" type="button" data-page-target="decision" aria-label="决策"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">决策</span><span class="nav-sub">推荐·环境·主线·核心·承接</span></button>
         <button class="nav-btn" type="button" data-page-target="trader" aria-label="操盘手"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">操盘手</span><span class="nav-sub">燕东微持仓</span></button>
       </div>
     </nav>
@@ -7165,8 +7196,12 @@ renderP0News();
             var date = dstr.length === 8 ? (dstr.slice(0, 4) + "-" + dstr.slice(4, 6) + "-" + dstr.slice(6, 8)) : "";
             if (pts.length) recoReviewCache[sym] = { state: "ok", day: r.day, date: date, pts: pts, at: Date.now() };
             else recoReviewCache[sym] = { state: "fail", day: r.day, at: Date.now() };
-            // 首屏锁定列表立即刷新出解读；推荐池卡片随下一批行情渲染自动带上
-            try { renderTodayRecoList(todayRecoList()); } catch (e) {}
+            // 首屏简短卡立即刷新出分时小图
+            try {
+              if (lastDipInfos && lastDipInfos.length)
+                renderDip(lastDipInfos.map(function (x) { return x.s; }), isEbb(), todayRecoList());
+              else renderTodayRecoList(todayRecoList());
+            } catch (e) {}
           }
           script.onload = function () {
             var resp = null;
@@ -7362,6 +7397,63 @@ renderP0News();
             "<br><b>失效条件</b> " + escHtml(invalid) +
             "<br><b>做T区间（不下单）</b> " + escHtml(tZone) + "</div>";
         }
+        /* 简短分时小图：盘中用近45分钟量价采样，盘后用当日分时接口；
+           价格线+均价线，虚线标点位。缺数据只标无法判定，不画假图。 */
+        function miniMinuteHtml(sym, markPrice, markLabel) {
+          var pts = [], scope = "", naWhy = "";
+          if (isAfterClose()) {
+            ensureRecoReviewData({ sym: sym, day: beijingToday() });
+            var cache = recoReviewCache[sym];
+            if (cache && cache.state === "ok" && cache.date === beijingToday() && cache.pts && cache.pts.length >= 5) {
+              pts = cache.pts.map(function (x) { return { price: x.price, avg: x.avg }; });
+              scope = "分时 · 今日";
+            } else if (cache && cache.state === "loading") naWhy = "分时加载中，暂无法判定";
+            else naWhy = "当日分时无法判定";
+          } else if (dayInProgress()) {
+            var arr = (recoSamples[sym] || []).filter(function (x) { return x && isFinite(x.price) && x.price > 0; });
+            var stride = Math.max(1, Math.ceil(arr.length / 120));
+            for (var i = 0; i < arr.length; i += stride) pts.push({ price: arr[i].price, avg: arr[i].vwap });
+            if (arr.length && pts.length && pts[pts.length - 1].price !== arr[arr.length - 1].price)
+              pts.push({ price: arr[arr.length - 1].price, avg: arr[arr.length - 1].vwap });
+            if (pts.length >= 5) scope = "分时 · 近45分钟";
+            else { pts = []; naWhy = "分时采样不足，无法判定"; }
+          } else naWhy = "未开盘，分时无法判定";
+          if (!pts.length)
+            return '<div class="mini-min na">' + escHtml(naWhy) + " · 点开看分时 ›</div>";
+          var lo = Infinity, hi = -Infinity;
+          pts.forEach(function (x) { if (x.price < lo) lo = x.price; if (x.price > hi) hi = x.price; });
+          var avgPts = pts.filter(function (x) {
+            return isFinite(x.avg) && x.avg > lo * 0.85 && x.avg < hi * 1.18;
+          });
+          var avgOk = avgPts.length >= Math.max(3, pts.length / 3);
+          if (avgOk) avgPts.forEach(function (x) { if (x.avg < lo) lo = x.avg; if (x.avg > hi) hi = x.avg; });
+          var hasMark = isFinite(markPrice) && markPrice > 0;
+          if (hasMark) { if (markPrice < lo) lo = markPrice; if (markPrice > hi) hi = markPrice; }
+          var pad = Math.max((hi - lo) * 0.12, hi * 0.0015);
+          lo -= pad; hi += pad;
+          function X(idx, n) { return (n <= 1 ? 160 : 2 + idx * 316 / (n - 1)).toFixed(1); }
+          function Y(v) { return (66 - (v - lo) * 60 / (hi - lo)).toFixed(1); }
+          var priceLine = pts.map(function (x, idx) { return X(idx, pts.length) + "," + Y(x.price); }).join(" ");
+          var avgLine = "";
+          if (avgOk) {
+            var ai = 0;
+            avgLine = pts.map(function (x, idx) {
+              if (!isFinite(x.avg) || x.avg <= lo || x.avg >= hi) return "";
+              ai++; return X(idx, pts.length) + "," + Y(x.avg);
+            }).filter(Boolean).join(" ");
+            if (ai < 3) avgLine = "";
+          }
+          return '<div class="mini-min"><svg viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="分时小图，价格线与均价线">' +
+            (hasMark ? '<line class="mm-mark" x1="0" x2="320" y1="' + Y(markPrice) + '" y2="' + Y(markPrice) + '"></line>' : "") +
+            (avgLine ? '<polyline class="mm-avg" points="' + avgLine + '"></polyline>' : "") +
+            '<polyline class="mm-price" points="' + priceLine + '"></polyline></svg>' +
+            '<div class="mm-legend">' + scope + " · 价格线" +
+            (avgLine ? " · 黄线均价" : " · 均价无法判定") +
+            (hasMark ? " · 虚线" + escHtml(markLabel || "点位") + " " + fmtPrice(markPrice) : "") +
+            " · 点开完整分时 ›</div></div>";
+        }
+        /* 今日推荐简短卡：名+代码、推荐价/现价/推荐后、一句理由、分时小图。
+           不再堆长理由/策略/证据/收盘解读（判定与锁定记账不变）。 */
         function recoHeroHtml(r) {
           var q = quotes[r.sym];
           var live = (q && isFinite(q.price) && r.price > 0) ? (q.price / r.price - 1) * 100 : null;
@@ -7370,28 +7462,24 @@ renderP0News();
           var cardCls = invalid ? " off" : r.tier === "trial" ? " trial" : " triggered";
           var statusCls = invalid ? "off" : r.tier === "trial" ? "trial" : "triggered";
           var statusTxt = invalid ? tierTxt + " · 已失效" : tierTxt;
+          var reason = invalid
+            ? "已失效 " + escHtml(String(r.invalidTime || "").slice(0, 5)) + (r.invalidWhy ? " · " + escHtml(r.invalidWhy) : "")
+            : escHtml(r.entryPath || "量来吃卖档站稳") + " · 位置不追高" +
+              (typeof r.vsVwapPct === "number" && isFinite(r.vsVwapPct) ? " · 距均价 " + fmtSigned(r.vsVwapPct) : "");
           return '<div class="dip-card' + cardCls + '" data-dip-sym="' + escHtml(r.sym) + '" role="button" tabindex="0" aria-label="' +
             escHtml(r.name) + ' 今日推荐，点开看分时日K">' +
-            '<div class="dip-top"><span class="dip-label">今日推荐</span>' +
-            '<span class="dip-status ' + statusCls + '">' + escHtml(statusTxt) + "</span>" +
-            '<span class="dip-meta">' + escHtml(String(r.time || "")) + " 推荐 · " + escHtml(directionOfSym(r.sym, r.dir)) + "</span></div>" +
+            '<div class="dip-top"><span class="dip-status ' + statusCls + '">' + escHtml(statusTxt) + "</span>" +
+            '<span class="dip-meta">' + escHtml(String(r.time || "").slice(0, 5)) + " 推荐 · " + escHtml(directionOfSym(r.sym, r.dir)) + "</span></div>" +
             '<div class="dip-main"><span class="dip-name">' + escHtml(r.name) + '</span>' +
-            '<span class="dip-code">' + escHtml(r.code || "") + "</span>" +
-            '<span class="dip-price ' + cls(live === null ? 0 : live) + '">' + Number(r.price).toFixed(2) + "</span>" +
-            '<span class="dip-rec-price">推荐价</span>' +
-            (live !== null ? '<span class="dip-pct ' + cls(live) + '">推荐后 ' + fmtSigned(live) + "</span>" : "") + "</div>" +
-            '<div class="dip-grid">' +
-            '<div class="dip-cell"><div class="k">现价</div><div class="v">' +
-              (q && isFinite(q.price) ? fmtPrice(q.price) + ' <small>' + fmtPct(q.pct) + "</small>" : "—") + "</div></div>" +
-            '<div class="dip-cell"><div class="k">状态</div><div class="v">' +
-              (invalid ? '已失效 <small>' + escHtml(String(r.invalidTime || "").slice(0, 5)) + "</small>" : "锁定跟踪 <small>同股同日只推一次</small>") + "</div></div>" +
-            "</div>" +
-            '<div class="dip-wait">推荐理由：' + (r.reasons || []).map(function (x) { return escHtml(x); }).join("；") +
-              (r.riskList && r.riskList.length ? "（提示：" + escHtml(r.riskList.join("；")) + "）" : "") + "</div>" +
-            recoStrategyHtml(r) +
-            recoEvidenceHtml(r) +
-            (invalid && r.invalidWhy ? '<div class="dip-sub">失效：' + escHtml(r.invalidWhy) + "</div>" : "") +
-            recoReviewHtml(r) +
+            '<span class="dip-code">' + escHtml(r.code || "") + "</span></div>" +
+            '<div class="dip-points">' +
+            '<div class="dip-point"><div class="k">推荐价 · 低吸点位</div><div class="v">' + fmtPrice(r.price) + "</div></div>" +
+            '<div class="dip-point"><div class="k">现价</div><div class="v">' +
+              (q && isFinite(q.price) ? fmtPrice(q.price) + ' <small class="' + cls(q.pct) + '">' + fmtPct(q.pct) + "</small>" : "—") + "</div></div>" +
+            '<div class="dip-point"><div class="k">推荐后</div><div class="v ' + cls(live === null ? 0 : live) + '">' +
+              (live === null ? "—" : fmtSigned(live)) + "</div></div></div>" +
+            '<div class="dip-reason" title="' + reason + '">' + reason + "</div>" +
+            miniMinuteHtml(r.sym, r.price, "推荐价") +
             "</div>";
         }
         function renderDip(scored, ebb, recoList) {
@@ -7421,25 +7509,29 @@ renderP0News();
             });
             setHtmlIfChanged(cardBox, sorted.map(recoHeroHtml).join(""));
           } else if (!scored.length) {
-            setHtmlIfChanged(cardBox, '<div class="dip-none"><b>今日暂无推荐 · 无法判定</b><span>低吸不触发；差：核心分歧 + 量来吃卖档站稳。</span></div>');
+            setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div>');
           } else {
+            // 无推荐只一行：暂无推荐 + 最接近一只差什么，并带其分时小图
             var closest = eligible.length ? eligible[0] : null;
-            var why = "";
             if (closest) {
-              why = closest.sup.downgrade
-                ? "最接近的 " + closest.s.it.name + " 被硬拦：" + closest.sup.downgradeWhy
-                : closest.sup.confirmed
-                ? "最接近的 " + closest.s.it.name + " 已确认，非交易时段不发布，09:30 起重新判定"
-                : "最接近的 " + closest.s.it.name + " 还差：" + dipMissingTxt(closest);
-            } else if (ebb) {
-              why = "昇腾退潮确认，昇腾方向不推；其他方向暂无候选。";
+              var missShort = closest.sup.downgrade ? "硬拦"
+                : closest.sup.confirmed ? "非交易时段"
+                : !closest.sup.bookOk ? "差吃单站稳"
+                : !closest.sup.positionOk ? "位置过热"
+                : "差站稳";
+              setHtmlIfChanged(cardBox,
+                '<div class="dip-none brief" data-dip-sym="' + escHtml(closest.s.it.sym) +
+                '" role="button" tabindex="0" aria-label="最接近候选 ' + escHtml(closest.s.it.name) + '，点开看分时日K">' +
+                '<div class="dip-none-line">暂无推荐 <span class="sub">·最接近 ' +
+                escHtml(closest.s.it.name) + escHtml(closest.s.it.code || "") + " " +
+                fmtPrice(closest.s.q.price) + " " + fmtPct(closest.s.q.pct) +
+                "·" + escHtml(missShort) + "</span></div>" +
+                miniMinuteHtml(closest.s.it.sym, closest.zone ? closest.zone.hi : NaN, "低吸上沿") +
+                "</div>");
             } else {
-              why = "候选都没过：等盘口吃单/扫卖档站稳、位置不过热，两条齐了直接推到这里。";
+              setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· ' +
+                (ebb ? "昇腾退潮，其他方向暂无候选" : "暂无候选，等吃单站稳") + "</span></div></div>");
             }
-            var tObs = closest && typeof bfTZone === "function"
-              ? '<span><b>观察做T（非推荐）' + escHtml(closest.s.it.name) + "</b> " +
-                escHtml(bfTZone(closest.s.it, closest.s.q.price)) + "</span>" : "";
-            setHtmlIfChanged(cardBox, '<div class="dip-none"><b>今日暂无推荐</b><span>' + escHtml(why) + "</span>" + tObs + "</div>");
           }
           // 2) 候选区：小行列出，写明差什么；不是推荐
           if (!scored.length) { setHtmlIfChanged(listBox, ""); return; }
