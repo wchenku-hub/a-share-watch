@@ -2168,6 +2168,9 @@
       .bf-stock-grade.mid { border-color: var(--amber); color: var(--amber-ink); background: var(--amber-dim); }
       .bf-stock-grade.weak { color: var(--down-ink); border-color: rgba(18,185,129,.5); background: var(--down-dim); }
       .bf-stock-grade.na { border-style: dashed; color: var(--ink-3); font-size: 11.5px; }
+      /* 竞价强弱标记：紧跟强弱分，红强绿弱（同自选竞价标签四档口径） */
+      .bf-stock-auc { flex: none; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 6px; }
+      .bf-stock-auc.na { background: var(--panel); border: 1px dashed var(--line); color: var(--ink-3); font-family: var(--sans); }
       .bf-stock-tag { font-size: 11px; font-weight: 700; color: var(--amber-ink); white-space: nowrap; flex: none; }
       .bf-stock-pct { margin-left: auto; font-family: var(--mono); font-size: 13.5px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
       .bf-stock-pct.na { color: var(--ink-3); }
@@ -2181,8 +2184,10 @@
         .bf-stock-code { font-size: 12px; }
         .bf-stock-pct { font-size: 13px; }
       }
-      @media (max-width: 340px) {
+      @media (max-width: 560px) {
+        /* 手机一行放不下名+代码+强弱+竞价+身份标签+涨跌：身份标签让位给竞价标记（核心区仍有身份） */
         .bf-stock-tag { display: none; }
+        .bf-stock { gap: 5px; }
       }
     </style>
   </head>
@@ -2216,7 +2221,7 @@
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">个股强→弱 · 竞价标记</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
@@ -9821,6 +9826,41 @@ renderP0News();
             box.title = pick.item.title;
           } catch (e) { box.hidden = true; }
         }
+        /* 主线个股竞价强弱标记：开盘价/昨收-1，同自选竞价标签四档
+           （>+2% 竞价强 / 0~+2% 偏强 / -2%~0 偏弱 / <-2% 竞价弱）。
+           09:15–09:25 竞价中用指示价/昨收标「竞价中」；行情非今日标「昨」
+           （最近交易日竞价，title 注日期）；开盘价/昨收缺数标「竞价—」不假零。 */
+        function bfAuctionMark(m) {
+          var q = bfQuoteAny(m.sym);
+          var today = beijingToday(), now = shanghaiNow();
+          var day = q ? (q.day || (q.qt ? quoteDay(q.qt) : "")) : "";
+          var prem = null, live = false;
+          if (q && isFinite(q.prevClose) && q.prevClose > 0) {
+            var qtMins = q.qt ? bjMins(q.qt) : null;
+            if (day === today && now.day !== 0 && now.day !== 6 &&
+                now.mins >= 555 && now.mins < 565 &&
+                (qtMins === null || (qtMins >= 555 && qtMins <= 565)) &&
+                isFinite(q.price) && q.price > 0) {
+              prem = (q.price / q.prevClose - 1) * 100; live = true; // 竞价指示价
+            } else if (isFinite(q.open) && q.open > 0) {
+              prem = (q.open / q.prevClose - 1) * 100; // 竞价结果=开盘价
+            }
+          }
+          if (prem === null || !isFinite(prem)) {
+            return { txt: "竞价无法判定",
+              html: '<span class="bf-stock-auc na" title="竞价无法判定（开盘价/昨收缺数，不假零）">竞价—</span>' };
+          }
+          var b = bandTag(prem, ["竞价强", "竞价偏强", "竞价偏弱", "竞价弱"]);
+          var label = live ? "竞价中·" + b.label.slice(2)
+            : (day && day !== today) ? "昨" + b.label : b.label;
+          var txt = label + " " + fmtSigned(prem);
+          var title = live ? "集合竞价进行中（指示价/昨收，09:25 定格）"
+            : (day && day !== today) ? day + " 竞价（开盘价/昨收）"
+            : "今日竞价（开盘价/昨收）";
+          return { txt: txt,
+            html: '<span class="bf-stock-auc tag2 ' + b.cls + '" title="' + escHtml(title) + '">' +
+              escHtml(txt) + "</span>" };
+        }
         function bfStocksHtml(d) {
           var rows = bfStockRows(d).slice(0, 4); // 每条主线只列最靠前 4 只，保持精简
           if (!rows.length) {
@@ -9840,12 +9880,14 @@ renderP0News();
             else if (m.board === 1) tagParts.push("首板");
             if (yidong[m.sym] && yidong[m.sym].level === "red") tagParts.push("异动压制");
             var tag = tagParts.join("·");
+            var auc = bfAuctionMark(m); // 竞价强弱标记，紧跟强弱分
             return '<div class="bf-stock' + (idx === 0 && r.score !== null ? " top" : "") +
               '" data-dip-sym="' + escHtml(m.sym) + '" role="button" tabindex="0" aria-label="' +
-              escHtml(m.name + " " + m.code + " " + gradeTxt + "，点开看分时日K") + '">' +
+              escHtml(m.name + " " + m.code + " " + gradeTxt + " " + auc.txt + "，点开看分时日K") + '">' +
               '<span class="bf-stock-name">' + escHtml(m.name) + "</span>" +
               '<span class="bf-stock-code">' + escHtml(m.code) + "</span>" +
               '<span class="bf-stock-grade ' + gCls + '">' + gradeTxt + "</span>" +
+              auc.html +
               (tag ? '<span class="bf-stock-tag">' + escHtml(tag) + "</span>" : "") +
               '<span class="bf-stock-pct ' + (isFinite(m.pct) ? cls(m.pct) : "na") + '">' +
               (isFinite(m.pct) ? fmtPct(m.pct) : "—") + "</span></div>";
