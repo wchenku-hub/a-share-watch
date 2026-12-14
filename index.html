@@ -1791,550 +1791,363 @@
         .bf-dir { padding-top: 2px; }
         .bf-core-line { margin: 3px 0 2px; }
       }
+
+      /* ===== 版面强改（2026-12-14）：首屏只留五块，字大、层级强、结论先行 ===== */
+      .wrap { max-width: 860px; padding: 10px 12px 14px; }
+      .page.active { gap: 10px; }
+      .statusbar { padding: 8px 14px; }
+      .status-text { font-size: 14px; font-weight: 700; }
+      .sb-summary { margin-top: 5px; }
+      .freshness { font-size: 12px; padding: 2px 9px; }
+      .healthbar { padding: 0; }
+      .envbar, .bf-panel, .dipwrap {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 16px; padding: 13px 14px;
+      }
+      .bf-head, .env-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 9px; }
+      .bf-title, .env-title { font-size: 18px; font-weight: 800; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 8px; }
+      .bf-no {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; border-radius: 7px; flex: none;
+        background: var(--accent); color: var(--on-amber);
+        font-size: 14px; font-weight: 800; font-family: var(--mono);
+      }
+      .bf-badge, .env-badge {
+        margin-left: auto; font-size: 13.5px; font-weight: 800;
+        border-radius: 8px; padding: 4px 11px; white-space: normal; text-align: right;
+      }
+      .env-cap { font-size: 13.5px; font-weight: 800; order: 2; }
+      .env-title { order: 1; } .env-badge { order: 3; }
+      .bf-sub { display: none !important; }
+      /* 1 环境：结论在指标前 */
+      .envbar { display: flex; flex-direction: column; }
+      .env-head { order: 1; } .env-verdict { order: 2; } .env-metrics { order: 3; }
+      .env-line, .env-more { order: 4; }
+      .env-verdict { display: block !important; font-size: 17px; font-weight: 800; line-height: 1.45; margin: 0 0 10px; }
+      .env-verdict small { display: block !important; font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-top: 3px; line-height: 1.55; }
+      .env-metrics { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin: 0; line-height: 1.4; }
+      .env-metric { display: block; margin: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
+      .env-metric .k { font-size: 11.5px; color: var(--ink-3); font-weight: 700; white-space: normal; }
+      .env-metric .v { font-size: 17px; font-weight: 800; margin-top: 1px; }
+      .env-metric .v.na { font-size: 13px; }
+      .env-metric .s { display: none !important; }
+      /* 2 主线强弱 */
+      .bf-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 9px; row-gap: 3px; padding: 9px 2px; }
+      .bf-row:first-child { padding-top: 2px; }
+      .bf-grade { font-size: 13px; padding: 3px 10px; border-radius: 7px; }
+      .bf-name { font-size: 17px; font-weight: 800; }
+      .bf-row .bf-ev { flex: 1 1 100%; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+      #strengthBody .bf-row:nth-child(3) { display: flex; }
+      .bf-more-note { display: none !important; }
+      /* 3 核心与弹性 */
+      .bf-dir { display: block; padding: 9px 0 4px; }
+      .bf-dir:first-child { padding-top: 2px; }
+      .bf-dir-h { display: flex; align-items: center; gap: 8px; }
+      .bf-dir-name { font-size: 16px; font-weight: 800; }
+      .bf-core-line { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin: 8px 0 6px; }
+      .bf-chip { display: block; border-radius: 11px; padding: 8px 9px; font-size: 13px; line-height: 1.5; }
+      .bf-chip .bf-role { font-size: 11px; padding: 1px 7px; }
+      .bf-chip b { display: block; font-size: 16px; margin-top: 4px; line-height: 1.3; }
+      .bf-chip small { display: none; }
+      .bf-dir > .bf-ev { font-size: 12.5px; line-height: 1.6; color: var(--ink-2); white-space: normal !important; overflow: visible !important; }
+      .bf-core-note { display: none !important; }
+      /* 4 承接最强 */
+      .bf-support-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+      .bf-support-name { font-size: 25px; font-weight: 800; line-height: 1.2; }
+      .bf-support-px { font-size: 17px; font-weight: 800; }
+      .bf-support-main .bf-ev { font-size: 12.5px; color: var(--ink-2); }
+      .bf-support-ev { font-size: 13px; line-height: 1.7; color: var(--ink-2); margin-top: 6px; white-space: normal !important; overflow: visible !important; }
+      .bf-miss { font-size: 13.5px; line-height: 1.65; margin-top: 5px; }
+      .bf-tzone { font-size: 13px; line-height: 1.7; padding: 9px 11px; border-radius: 11px; }
+      .bf-empty { font-size: 14px; line-height: 1.65; padding: 11px 12px; border-radius: 11px; margin-top: 0; }
+      /* 5 今日推荐 */
+      .dipwrap { display: grid; gap: 9px; }
+      .dipwrap .bf-head { margin-bottom: 0; }
+      .dip-none { padding: 12px 13px; border-radius: 12px; }
+      .dip-none b { display: block; font-size: 19px; font-weight: 800; line-height: 1.4; }
+      .dip-none span { display: block; font-size: 13.5px; line-height: 1.65; margin-top: 3px; }
+      .dip-card { border-radius: 14px; padding: 13px 14px; }
+      .dip-name { font-size: 30px; }
+      .dip-price { font-size: 34px; }
+      .dip-pct { font-size: 17px; }
+      .dip-wait, .dip-strategy { font-size: 13.5px; line-height: 1.7; }
+      .dip-more > summary, .more-fold > summary {
+        font-size: 13.5px; font-weight: 700; color: var(--ink-2);
+        min-height: 44px; padding: 8px 4px;
+      }
+      .more-fold { border: 1px dashed var(--line); border-radius: 14px; padding: 2px 12px 8px; }
+      .more-fold .page { margin-top: 8px; }
+      /* 操盘手页同步放大 */
+      .trader-row-name { font-size: 16.5px; }
+      .trader-line { font-size: 14px; line-height: 1.7; }
+      .trader-cell .v { font-size: 16.5px; }
+      /* 底栏更干净 */
+      .bottom-nav-inner { max-width: 860px; }
+      .nav-btn { min-height: 54px !important; }
+      .nav-btn .nav-label { font-size: 14.5px; }
+      .nav-btn .nav-ico { font-size: 14px; }
+      @media (max-width: 640px) {
+        .wrap { padding: 8px 10px 12px; }
+        .page.active { gap: 8px; }
+        .envbar, .bf-panel, .dipwrap { padding: 11px 12px; border-radius: 15px; }
+        .bf-title, .env-title { font-size: 17px; }
+        .bf-badge, .env-badge { font-size: 12.5px; padding: 3px 9px; }
+        .env-verdict { font-size: 16px; }
+        .env-metric .v { font-size: 15.5px; }
+        .bf-name { font-size: 16px; }
+        .bf-chip b { font-size: 15px; }
+        .bf-support-name { font-size: 23px; }
+        .dip-name { font-size: 27px; } .dip-price { font-size: 30px; }
+        .icon-btn { min-width: 40px; min-height: 40px; }
+      }
+
+      /* 手机一屏五块：压缩证据行与指标，字号保持可读 */
+      @media (max-width: 640px) {
+        .statusbar { padding: 6px 12px; }
+        .sb-summary { margin-top: 3px; }
+        #pauseBtn { display: none; }
+        .envbar, .bf-panel, .dipwrap { padding: 10px 12px; }
+        .bf-head, .env-head { margin-bottom: 6px; }
+        .bf-no { width: 22px; height: 22px; font-size: 13px; }
+        .env-verdict { font-size: 15.5px; margin-bottom: 7px; }
+        .env-verdict small { display: none !important; }
+        .env-metrics { gap: 5px; }
+        .env-metric { padding: 5px 7px; border-radius: 8px; }
+        .env-metric .k { font-size: 10.5px; }
+        .env-metric .v { font-size: 14.5px; }
+        .bf-row { padding: 6px 2px; row-gap: 2px; }
+        .bf-name { font-size: 15.5px; }
+        .bf-grade { font-size: 12px; padding: 2px 8px; }
+        .bf-row .bf-ev { font-size: 11.5px; line-height: 1.5; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+        #strengthBody .bf-row:nth-child(3) { display: none; }
+        .bf-dir { padding: 6px 0 2px; }
+        .bf-dir-name { font-size: 15px; }
+        .bf-core-line { gap: 5px; margin: 6px 0 4px; }
+        .bf-chip { padding: 6px 7px; font-size: 12px; line-height: 1.45; }
+        .bf-chip .bf-role { font-size: 10px; padding: 0 5px; }
+        .bf-chip b { display: inline; font-size: 14.5px; margin: 0 0 0 2px; }
+        .bf-dir > .bf-ev { font-size: 11.5px; line-height: 1.5; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+        .bf-support-name { font-size: 21px; }
+        .bf-support-px { font-size: 15.5px; }
+        .bf-support-ev { font-size: 12px; line-height: 1.55; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden !important; }
+        .bf-miss { font-size: 12.5px; line-height: 1.55; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .bf-empty { font-size: 13px; padding: 8px 10px; line-height: 1.55; }
+        .dip-none { padding: 9px 11px; }
+        .dip-none b { font-size: 17px; }
+        .dip-none span { font-size: 12.5px; line-height: 1.55; }
+        .dip-more > summary { min-height: 36px; padding: 4px; font-size: 12.5px; }
+        .more-fold > summary { min-height: 40px; }
+      }
+
+      /* 手机一屏五块 v2：数据条 + 同行证据 + 核心只留最强主线 */
+      @media (max-width: 640px) {
+        .statusbar { padding: 5px 12px 6px; }
+        .status-text { font-size: 13.5px; }
+        .icon-btn { min-width: 36px; min-height: 36px; }
+        .freshness { font-size: 11px; padding: 1px 8px; }
+        .wrap { padding-top: 6px; }
+        .page.active { gap: 7px; }
+        .envbar, .bf-panel, .dipwrap { padding: 9px 11px; border-radius: 14px; }
+        .bf-head, .env-head { margin-bottom: 5px; flex-wrap: nowrap; }
+        .bf-title, .env-title { font-size: 16px; white-space: nowrap; }
+        .env-badge { display: none; }
+        .env-cap { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bf-badge { font-size: 12px; padding: 2px 8px; white-space: nowrap; }
+        .env-verdict { font-size: 15px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .env-metrics { display: flex !important; flex-wrap: wrap; gap: 3px 12px; }
+        .env-metric { background: none; border: none; border-radius: 0; padding: 0; display: inline-flex; align-items: baseline; gap: 4px; }
+        .env-metric .k { font-size: 11px; }
+        .env-metric .v { font-size: 13.5px; }
+        .bf-row { padding: 5px 2px; flex-wrap: nowrap; }
+        .bf-name { white-space: nowrap; flex: none; }
+        .bf-grade { flex: none; }
+        .bf-row .bf-ev { flex: 1 1 auto; min-width: 0; }
+        .bf-dir:nth-child(2) { display: none; }
+        .bf-dir { padding: 4px 0 2px; border-bottom: none; }
+        .bf-core-line { margin: 5px 0 3px; }
+        .bf-chip { padding: 5px 7px; }
+        .bf-chip b { font-size: 14px; }
+        .bf-support-main { flex-wrap: nowrap; }
+        .bf-support-name { font-size: 20px; white-space: nowrap; }
+        .bf-support-ev { -webkit-line-clamp: 2; }
+        .dip-none b { font-size: 16px; }
+        .dip-none span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .nav-btn { min-height: 50px !important; }
+      }
+
+      /* ===== 五块精简强版面（2026-12-14）：决策只留五块 + 操盘手持仓，旧块已删 ===== */
+      body { padding-bottom: calc(72px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .wrap { max-width: 860px; padding: 8px 12px 12px; }
+      .page.active { gap: 8px; }
+      .statusbar { padding: 7px 12px; }
+      .sb-row { display: flex; align-items: center; gap: 8px; }
+      .sb-main { min-width: 0; }
+      .status-text { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .status-sub { display: none !important; }
+      .freshness { margin-left: auto; font-size: 11.5px; padding: 2px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .icon-btn { min-width: 38px; min-height: 38px; flex: none; }
+      .envbar, .bf-panel, .dipwrap { padding: 11px 13px; border-radius: 15px; }
+      .bf-head, .env-head { margin-bottom: 6px; flex-wrap: nowrap; }
+      .bf-title, .env-title { font-size: 17px; white-space: nowrap; }
+      .bf-no { width: 23px; height: 23px; font-size: 13px; }
+      .bf-badge, .env-badge { font-size: 12.5px; padding: 3px 9px; white-space: nowrap; }
+      .env-cap { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .env-verdict { font-size: 16.5px; margin-bottom: 7px; white-space: normal; overflow: visible; text-overflow: clip; }
+      .env-verdict small { display: none !important; }
+      .env-metrics { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; }
+      .env-metric { display: block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; margin: 0; }
+      .env-metric .k { font-size: 11px; }
+      .env-metric .v { font-size: 15px; line-height: 1.35; }
+      .env-metric .v.na { font-size: 12.5px; }
+      @media (min-width: 760px) { .env-metrics { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+      .bf-row { padding: 6px 2px; flex-wrap: nowrap; }
+      #strengthBody .bf-row:nth-child(3) { display: flex; }
+      .bf-name { font-size: 16px; white-space: nowrap; flex: none; }
+      .bf-grade { font-size: 12.5px; padding: 2px 9px; flex: none; }
+      .bf-row .bf-ev { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.5; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+      .bf-dir { display: block; padding: 6px 0 3px; }
+      .bf-dir:nth-child(2) { display: block; }
+      .bf-dir-name { font-size: 15px; }
+      .bf-core-line { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin: 6px 0 4px; }
+      .bf-chip { padding: 6px 8px; font-size: 12.5px; }
+      .bf-chip b { display: block; font-size: 15px; margin: 3px 0 1px; }
+      .bf-dir > .bf-ev { font-size: 11.5px; line-height: 1.5; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+      .bf-support-name { font-size: 23px; }
+      .bf-support-px { font-size: 16px; }
+      .bf-support-ev { font-size: 12.5px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden !important; }
+      .bf-miss { font-size: 13px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .bf-empty { font-size: 13.5px; padding: 9px 11px; }
+      .dipwrap { gap: 7px; }
+      .dip-none { padding: 10px 12px; }
+      .dip-none b { font-size: 18px; }
+      .dip-none span { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .bottom-nav-inner { grid-template-columns: repeat(2, minmax(0,1fr)) !important; max-width: 860px; }
+      .nav-btn { min-height: 54px !important; }
+      .nav-btn .nav-label { font-size: 16px; }
+      .nav-btn .nav-sub { display: block !important; font-size: 10.5px; }
+      .trader-hold .trader-row-name { font-size: 22px; }
+      .trader-line, .trader-row-why { font-size: 13.5px; line-height: 1.65; }
+      @media (max-width: 640px) {
+        .wrap { padding: 6px 9px 10px; }
+        .page.active { gap: 7px; }
+        .statusbar { padding: 6px 10px; }
+        .status-text { font-size: 13px; }
+        .freshness { font-size: 10.5px; padding: 1px 7px; }
+        .icon-btn { min-width: 34px; min-height: 34px; }
+        #pauseBtn { display: none; }
+        .envbar, .bf-panel, .dipwrap { padding: 9px 11px; border-radius: 14px; }
+        .bf-title, .env-title { font-size: 16px; }
+        .env-badge { display: none; }
+        .env-cap { font-size: 12.5px; }
+        .env-verdict { font-size: 15.5px; margin-bottom: 6px; }
+        .env-metric { padding: 4px 7px; }
+        .env-metric .k { font-size: 10.5px; }
+        .env-metric .v { font-size: 13.5px; }
+        .bf-name { font-size: 15px; }
+        .bf-row { padding: 5px 2px; }
+        .bf-chip { padding: 5px 7px; font-size: 11.5px; }
+        .bf-chip b { font-size: 14px; }
+        .bf-support-name { font-size: 21px; }
+        .dip-none b { font-size: 16.5px; }
+        .nav-btn { min-height: 50px !important; }
+      }
+
+      /* 手机一屏五块 v3：指标一行流、核心卡两行、证据不重复 */
+      .bf-chip .bf-vwap { display: inline; font-size: 10.5px; color: var(--ink-2); }
+      .nav-btn { gap: 2px; padding: 5px 2px; }
+      .nav-btn .nav-label { line-height: 1.2; }
+      .nav-btn .nav-sub { line-height: 1.2; }
+      @media (max-width: 640px) {
+        .statusbar { padding: 5px 10px; }
+        .icon-btn { min-width: 32px; min-height: 32px; }
+        .wrap { padding-top: 5px; }
+        .page.active { gap: 6px; }
+        .envbar, .bf-panel, .dipwrap { padding: 8px 10px; border-radius: 13px; }
+        .bf-head, .env-head { margin-bottom: 4px; }
+        .bf-title, .env-title { font-size: 15.5px; }
+        .bf-no { width: 21px; height: 21px; font-size: 12px; border-radius: 6px; }
+        .env-verdict { font-size: 15px; margin-bottom: 4px; }
+        .env-metrics { display: flex !important; flex-wrap: wrap; gap: 2px 11px; }
+        .env-metric { display: inline-flex; align-items: baseline; gap: 4px; background: none; border: none; padding: 0; border-radius: 0; }
+        .env-metric .k { font-size: 11px; }
+        .env-metric .v { font-size: 13.5px; }
+        .env-metric .v.na { font-size: 12px; }
+        .bf-row { padding: 4px 2px; }
+        .bf-grade { font-size: 11.5px; padding: 1px 7px; }
+        .bf-name { font-size: 14.5px; }
+        .bf-row .bf-ev { font-size: 11.5px; }
+        .bf-dir { padding: 4px 0 2px; }
+        .bf-dir-name { font-size: 14px; }
+        .bf-core-line { gap: 5px; margin: 4px 0 2px; }
+        .bf-chip { padding: 5px 6px; font-size: 11.5px; line-height: 1.45; }
+        .bf-chip .bf-role { font-size: 9.5px; padding: 0 4px; }
+        .bf-chip b { display: inline; font-size: 13.5px; margin: 0; }
+        .bf-dir > .bf-ev { display: none; }
+        .bf-support-name { font-size: 20px; }
+        .bf-support-ev { font-size: 12px; line-height: 1.5; }
+        .bf-miss { font-size: 12.5px; }
+        .bf-empty { font-size: 12.5px; padding: 7px 9px; line-height: 1.55; }
+        .dip-none { padding: 8px 10px; }
+        .dip-none b { font-size: 16px; }
+        .dip-none span { font-size: 12.5px; }
+        .nav-btn { min-height: 48px !important; }
+        .nav-btn .nav-label { font-size: 15px; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
-    <div class="tickerbar" id="tickerBar" aria-label="已推荐与候选走马灯">
-      <span class="ticker-label">推荐</span>
-      <div class="ticker-viewport">
-        <div class="ticker-track" id="tickerTrack">
-          <div class="ticker-group"></div>
-          <div class="ticker-group" aria-hidden="true"></div>
-        </div>
-      </div>
-      <button class="ticker-pause" id="tickerPauseBtn" type="button" aria-pressed="false" aria-label="暂停走马灯滚动" title="暂停滚动">⏸</button>
-    </div>
     <div class="statusbar">
       <div class="sb-row">
         <span class="dot" id="dot" aria-hidden="true"></span>
-        <div>
+        <div class="sb-main">
           <div class="status-text" id="statusText">正在连接行情…</div>
-          <div class="status-sub" id="statusSub">来源：腾讯公开行情（主源）· 东财备用源自动切换</div>
+          <div class="status-sub" id="statusSub">实时刷新中</div>
         </div>
-        <div class="spacer"></div>
+        <span class="freshness" id="freshnessBar">数据 — · 等待首次行情</span>
         <button class="btn icon-btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="暂停刷新" title="暂停刷新">⏸</button>
         <button class="btn icon-btn" id="refreshBtn" type="button" aria-label="立即刷新" title="立即刷新">⟳</button>
       </div>
-      <div class="sb-summary" aria-label="常驻状态">
-        <span class="sb-chip sb-conclusion" id="sbConclusion">主线：判定中</span>
-        <span class="sb-chip" id="sbFail">失效 判定中…</span>
-        <span class="sb-chip" id="sbSignal">今日推荐：无</span>
-        <span class="sb-chip" id="sbNewMain">新主线：判定中</span>
-        <span class="sb-chip" id="sbSector">板块联动判定中</span>
-        <span class="freshness" id="freshnessBar">数据 — · 等待首次行情</span>
-      </div>
-    </div>
-
-    <!-- 首屏数据健康七路：每路可见来源、最后成功/尝试时间、数据年龄、采用口径；置于吸顶栏外，首屏可见且不遮挡滚动内容 -->
-    <div class="healthbar" aria-label="数据健康七路">
-      <details class="health-fold"><summary>数据健康 · 七路<span>点开看来源 / 时间 / 年龄 / 口径 · 空返回标无法判定、不假零</span></summary>
-      <div class="health-head">数据健康 · 七路</div>
-      <div class="sb-health" id="healthBar"></div>
-      </details>
     </div>
 
     <main class="wrap">
-      <!-- PAGE 1: 性价比 / 买入信号 -->
       <div class="page active" data-page-panel="decision" id="page-value">
-      <!-- 一句话结论条 -->
-      <section class="conclusion verify" id="conclusionBar" aria-label="一句话结论">
-        <span id="conclusionText">主线：判定中｜等待行情与涨停池数据…</span>
-        <small>自动生成 · 随行情 0.3–0.5秒与涨停池同步更新 · 颜色：绿=修复 / 黄=分歧验证 / 红=退潮确认</small>
-      </section>
-
-      <!-- 环境量能 + 抱团定性：抱团思路量化（只作环境提示，不改推荐触发） -->
       <section class="envbar" id="envBar" aria-label="环境情绪">
-        <div class="env-head"><span class="env-title">1 环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
+        <div class="env-head"><span class="env-title"><span class="bf-no">1</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
         <div class="env-metrics" id="envMetrics"></div>
         <div class="env-verdict" id="envVerdict">环境判定中…等待成交额、涨跌停池与昨日涨停溢价数据。</div>
-        <div class="env-line" id="envLine">两市成交额读取中…</div>
-        <details class="env-more"><summary>抱团定性（折叠）</summary>
-        <div class="env-baotuan na" id="baotuanLine"><b>抱团定性判定中</b> · 等待行情与涨停池数据</div>
-        </details>
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title">2 主线强弱</span><span class="bf-sub">梯队完整度 · 涨停家数 · 中军量价 · 资金占比 · 消息只作线索</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">2</span>主线强弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
       <section class="bf-panel" id="coreWrap" aria-label="核心与300弹性">
-        <div class="bf-head"><span class="bf-title">3 核心与 300 弹性</span><span class="bf-sub">每条主线只列龙头 / 容量中军 / 300或20cm弹性各一只 · 后排不进</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>核心与 300 弹性</span></div>
         <div id="coreBody"><div class="bf-empty">核心判定中…等待主线强弱与行情。</div></div>
       </section>
 
       <section class="bf-panel" id="supportWrap" aria-label="板块承接最强">
-        <div class="bf-head"><span class="bf-title">4 板块承接最强</span><span class="bf-sub">只标一只 · 量来吃卖档站稳才算 · 无逐笔、五档采样推断</span><span class="bf-badge na" id="supportBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">4</span>板块承接最强</span><span class="bf-badge na" id="supportBadge">判定中</span></div>
         <div id="supportBody"><div class="bf-empty">承接判定中…等待五档连续采样（约 1 分钟成形）。</div></div>
       </section>
 
-      <!-- 新主线挖掘：竞价异动集群 / 涨速榜同题材同拉 / 快讯关键词突增 / 涨停首板集群，四路至少两路同亮才报候选；覆盖全市场强势方向，不只盯昇腾 -->
-      <section class="nmain" id="nmWrap" aria-label="新主线挖掘">
-        <div class="nm-head"><span class="nm-title">新主线挖掘</span><span class="nm-sub">三档：未发现 / 候选待确认 / 已形成 · 两路同亮只算待确认</span><span class="nm-badge na" id="nmBadge">判定中</span></div>
-        <div id="nmBody"><div class="nm-verdict na">四路信号判定中…等待涨幅榜、涨速榜、快讯与涨停池数据</div></div>
-        <div class="rules"><b>挖掘口径</b> — 不只盯华为昇腾，机器人、量子信息、半导体（含燕东微、盛合晶微先进封装）、稀土有色、科创50成分等全市场强势方向都纳入挖掘。四路信号按题材（东财行业归类，雷达主题按行业关键词归并，燕东微/量子固定标的按所属方向归类）聚合：①竞价异动集群：全市场涨幅榜前 100 样本内，同题材 ≥3 只竞价开盘涨幅达标（主板 ≥+3%、创业板/科创板 ≥+5%，开盘价即竞价结果）；②涨速同拉：全市场涨速榜前 60 内，同题材 ≥3 只涨速 ≥0.5；③快讯突增：同主题快讯本批 ≥3 条且近 90 分钟 ≥2 条（或本批 ≥5 条）；④涨停首板集群：涨停池同题材涨停 ≥5 只且首板 ≥3 只。<b>三档判定：未发现 / 候选待确认 / 已形成。至少两路同时亮只算候选待确认，一路亮不报、信号不足明确显示未发现；已形成须连续性（昨日已报或今日锁定满60分钟仍两路亮）+成交额占比可判定且居前+容量中军承接（翻红站均价）三者齐</b>。竞价与涨速信号当日锁存，榜单滚动不抹掉；快讯只计标题；概念成分按行业关键词映射（消费内需/半导体等）；任一路缺失标无法判定；任一路接口未连通或样本无行业字段，该路标无法判定、不造假。昇腾自选/中位不计入新方向集群与选股（属昇腾内轮动），但不因此屏蔽半导体、机器人等其他方向。报出时自动选股：龙头候选（连板/涨幅最高）、容量中军（流通市值/成交额最大）、300/科创弹性（300/688 标的涨幅最高），三角色优先选不同股票、同一只不占两个角色，确实没有其他符合条件者时该角色显示暂无候选、不重复凑数，带现价、涨跌幅、所属方向与入选理由，<b>锁定进观察池只观察、不直接推荐</b>；观察池个股与燕东微、量子固定标的一样接入实时行情与五档采样，按同一套两重核心判定（盘口吃单/扫卖档站稳+位置不过热，背离/联动/评分只加分；昇腾退潮只硬拦昇腾方向，不拦其他方向），两重齐才进推荐池锁定记账，理由标注所属方向。同题材同日只报一次，观察池记录存本机浏览器，跨日重置；非竞价/交易时段不新报候选。样本为涨幅榜/涨速榜前列加涨停池，不是全市场逐只扫描，题材归类按行业近似，候选成立与否还要看次日晋级与容量确认。</div>
-      </section>
-
-      <!-- P0-1 三方结论条：推荐大卡上方；结论带日期、收盘后自动过期 -->
-      <section class="p0-verdict" id="p0Verdict" aria-label="三方结论">
-        <div class="p0-verdict-top"><span class="p0-tag">三方结论</span><span class="p0-main" id="p0VerdictMain">新主线待确认 · 消费相对强、芯片权重承压 · 两重核心买点空缺</span></div>
-        <div class="p0-meta" id="p0VerdictMeta">依据12-11收盘 · 12-14盘中滚动修正 · 收盘后自动过期</div>
-        <div class="p0-layers" aria-label="三层关系">
-          <span class="p0-layer"><b>① 主线方向</b> 定往哪看</span>
-          <span class="p0-layer"><b>② 选股</b> 龙头/中军/弹性进观察</span>
-          <span class="p0-layer"><b>③ 两重核心入场</b> 吃单扫卖档站稳+位置不追高才推荐</span>
-        </div>
-        <div class="p0-grabline" id="p0GrabLine">消费 vs 芯片抢量判定中…</div>
-        <details class="p0-details">
-          <summary>展开：产业/情绪周期、验证条件、失效信号与分工</summary>
-          <div class="p0-grid">
-            <div class="p0-cell"><h3>产业周期 ≠ 情绪周期</h3>产业看订单、产能与业绩兑现，节奏慢；情绪看连板梯队、晋级与亏钱效应，节奏快。两者分开判：产业有逻辑不等于情绪到了买点，情绪冲高也不证明产业主线成立。</div>
-            <div class="p0-cell"><h3>验证条件（12-14 盘中滚动修正）</h3><ul><li>消费：梯队晋级+中军量价同步、成交额占比续升，才谈真抢量</li><li>芯片：588170 站回 0.831 且科创50止跌，权重承压才算缓和</li><li>新主线：竞价/涨速/快讯/涨停至少两路同亮只算候选待确认</li></ul></div>
-            <div class="p0-cell"><h3>失效信号</h3><ul><li>消费涨停多但成交额占比降、中军不跟：相对强作废</li><li>588170 跌破 0.795：芯片权重承压加重</li><li>两方向都无主动性：观望停手，不凑买点</li></ul></div>
-            <div class="p0-cell"><h3>分工与验收（不能自己审自己）</h3>操盘手终审定版与验收；Codex 工程采样与测试；Grok 反方校验与失效复核。页面只呈现三方整合后的口径，盘中以盘面证据滚动修正。</div>
-          </div>
-        </details>
-      </section>
-
-      <!-- 今日推荐：只显示这一处。有推荐直接红色大卡推出来；没推荐就一行暂无推荐，下面小行是候选（不是推荐） -->
       <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">5</span>今日推荐</span></div>
         <div id="dipCard"><div class="dip-none"><b>今日暂无推荐 · 无法判定</b><span>低吸不触发；差：核心分歧 + 量来吃卖档站稳。</span></div></div>
-        <!-- 荣联科技监控：突破位 12.65 / 失效位 12.11，随行情 0.3–0.5秒刷新，点开看分时日K -->
-        <div id="rlMonitor"><div class="rl-card off" data-dip-sym="sz002642" role="button" tabindex="0" aria-label="荣联科技监控，点开看分时日K"><div class="rl-top"><span class="rl-label">荣联科技监控</span><span class="rl-status off">判定中</span><span class="rl-meta">002642 ›</span></div><div class="dip-empty">等待首笔行情…</div></div></div>
-        <div id="dipList"></div>
-        <div class="dip-note">推荐标准就两条：盘口真吃单/扫卖档站稳 ＋ 位置不追高。两条齐了直接推到上面大卡；没齐的只是候选，在下面写明差什么，不算推荐。同股同日只推一次。点卡/行看图。</div>
-      </section>
-
-      <!-- 抱团思路：定性与辨识度观察（对齐边界见板块内，不改推荐触发） -->
-      <section class="baotuan" aria-label="抱团思路">
-        <details class="note-fold baotuan-fold"><summary>抱团思路</summary>
-        <div class="baotuan-row"><span class="baotuan-k">定性</span><p>成交量骤降、海外链拖累，国产华为线逆势抱团，但活口多为<b>投机品种</b>而非逻辑品种。</p></div>
-        <div class="baotuan-row"><span class="baotuan-k">辨识度</span><p>核心辨识度聚焦<b>常山北明、华胜天成</b>。</p></div>
-        <div class="baotuan-row"><span class="baotuan-k">策略</span><p>继续做T华为线核心、<b>暂不新开仓</b>；荣联科技低吸做T，云鼎科技不冲板则走人，华胜天成找水下低吸。</p></div>
-        <div class="baotuan-boundary"><b>我们的对齐边界</b>借其抱团定性与辨识度观察，不照搬做T下单节奏，推荐只看盘口吃单/扫卖档站稳+位置不过热两重核心（背离/联动/评分只加分）。</div>
-        </details>
-      </section>
-
-      <button class="fold-btn dip-fold-btn" type="button" data-fold-target="valuePanel" data-fold-name="评分参考"><span>评分参考</span><span class="fold-hint" id="valueFoldHint">推荐看上方大卡 · 这里只看评分排序</span></button>
-      <!-- 评分参考：只是候选排序，不是推荐；推荐只在上方大卡显示一处 -->
-      <section class="panel value" id="valuePanel" aria-label="评分参考" style="display:none;">
-        <h2>评分参考 <span class="note">评分只给候选排序，不是推荐；推荐只看上方大卡</span></h2>
-        <div id="valueEbb" class="value-ebb" hidden>昇腾退潮确认（失效 ≥4 条）：昇腾方向不发布新推荐，先降风险；半导体/量子/新主线等其他方向仍按两重核心判定。下方评分仅作排序参考。</div>
-        <button class="fold-btn" type="button" id="valueRefBtn" style="margin-top:4px;"><span>实时评分参考（非推荐）</span><span class="fold-hint">评分随行情跳动 · 仅作候选筛选参考 · 默认折叠</span></button>
-        <div id="valueRefBody" style="display:none; margin-top:10px;">
-          <div id="valueList"><div class="value-empty">评分计算中…等待首笔行情</div></div>
-        </div>
-        <div class="rules">
-          <b>推荐口径（两重核心）</b> — 09:30 开盘起监测，只看两重：①<b>盘口真金白银</b>——大单持续吃单（多桶吃卖档、价格不跌）或放量扫卖档（放量+跳档+卖档消退），且价格站稳不回落；②<b>位置不追高</b>——上限分档：常态距均价 ≤+2.5%；科创50当日涨 ≥+3% 或创业板涨 ≥+2.5% 且两市放量时放宽至 ≤+4%，放宽档触发只作试探推荐（首笔 10%，回踩均价附近吃单未撤再加 10%）。两重齐即推荐，不等背离、不等联动、不卡评分。分时背离、板块联动、评分只作加分与理由标注；强/试探只是置信标注（吃单强/扫卖档且加分项齐标强，其余标试探），不因此不推。仅硬拦：所属方向退潮（昇腾退潮只拦昇腾方向）、个股失效、同方向龙头跳水带动板块崩。布档只观察、不触发。盘口无法判定（备用源无五档/采样恢复中）不推、不补造；推荐按当下价发布、不追认旧价，同股同日只推一次并锁定溯源，理由标注所属方向。 <b>评分口径（0–100）</b> — 基础分按 75% 折算 + 背离/吃单加分 15 + 联动加分 10，仅作排序参考与理由标注，不是推荐门槛。<b>评分与推荐都是盘面证据记录，不承诺收益，最终决策由你自己定。</b>
-        </div>
-      </section>
-
-      <button class="fold-btn dip-fold-btn" type="button" data-fold-target="auctionBar" data-fold-name="竞价小结"><span>竞价小结 · 主动抢识别</span><span class="fold-hint" id="auctionFoldHint">09:25 定格 · 默认折叠</span></button>
-      <!-- 竞价小结：主动抢 / 无溢价（09:25 定格，当日保留） -->
-      <section class="auctionbar" id="auctionBar" aria-label="竞价小结" style="display:none;">
-        <div class="auc-head"><span class="auc-title">竞价小结 · 主动抢识别</span><span class="auc-date" id="auctionDate">竞价记录读取中</span></div>
-        <div id="auctionBody"><div class="auc-empty">竞价记录读取中…</div></div>
-        <button class="fold-btn" type="button" id="aucNoteBtn" style="margin-top:8px;"><span>竞价口径</span><span class="fold-hint">免费源量价估算口径 · 默认折叠</span></button>
-        <div id="aucNoteBody" style="display:none;"><div class="auc-note">免费源量价估算口径：竞价涨幅 = 竞价价相对昨收；竞价量比 ≈ 竞价成交量 ÷（昨日全天成交量 ÷ 240）。「竞价主动抢」= 涨幅居观察池（10 自选 + 3 中位 + 2 量子）前三、量比 ≥1.5、且 09:20 后竞价价继续上抬 ≥0.3 个百分点；「无溢价」= 竞价涨幅 ≤0 或量比 &lt;0.8；「竞价弱」= 低开 ≥1.5% 且量比 &lt;1。页面 09:25 后才打开的按开盘价推断并标注「推断」（无上抬数据；抓不到竞价量时无量比、仅按开盘涨幅排名推断主动抢并标「无量比」）；周末/盘前打开时按最近交易日开盘价推断并注明日期。记录存本机 30 天，非交易时段显示最近一次并注明日期。</div></div>
-      </section>
-
-      <button class="fold-btn dip-fold-btn" type="button" data-fold-target="tomorrowPanel" data-fold-name="明日候选详情"><span>明日候选详情 · 12月9日</span><span class="fold-hint">候选研判 · 折叠</span></button>
-      <!-- 明日候选 · 12月9日（12月8日收盘研判） -->
-      <section class="panel tomorrow" id="tomorrowPanel" aria-label="明日候选 12月9日" style="display:none;">
-        <h2>明日候选 · 12月9日 <span class="tag" id="tomorrowTag">先验证后进攻</span> <span class="note">基于 12月8日收盘研判 · 候选不等于推荐，承接确认才进推荐池</span></h2>
-        <div class="tm-verdict"><b>结论</b>12月8日是辨识度抱团修复、非二波扩散确认；12月9日先验证后进攻，<strong>无承接确认不进推荐池、无扩散验证不开新仓</strong>。公告面：截至12月8日16:30未见改变判断的新催化（晚间披露未结束）。</div>
-        <ol class="tm-list">
-          <li class="tm-row">
-            <span class="tm-rank">1</span>
-            <div>
-              <div class="tm-top"><span class="tm-name">常山北明</span><span class="tm-role">辨识度核心 · 修复确认</span><span class="tm-close">12月8日 <span class="up">约+4.17%</span></span></div>
-              <div class="tm-cond">条件：竞价不低开补跌，回踩均价附近有承接、放量扫吃卖档且与华胜/拓维共振才进推荐池；<span class="tm-cancel">失效：高开冲高回落翻绿，或中军继续扩散下跌则取消</span>。</div>
-            </div>
-          </li>
-          <li class="tm-row">
-            <span class="tm-rank">2</span>
-            <div>
-              <div class="tm-top"><span class="tm-name">华胜天成</span><span class="tm-role">辨识度/容量</span><span class="tm-close">12月8日 <span class="up">约+4.5%</span></span></div>
-              <div class="tm-cond">条件：高开不追，只等回踩承接且神州数码止跌共振才进推荐池；<span class="tm-cancel">失效：放量砸买档、翻绿走弱则取消</span>。</div>
-            </div>
-          </li>
-          <li class="tm-row">
-            <span class="tm-rank">3</span>
-            <div>
-              <div class="tm-top"><span class="tm-name">神州数码</span><span class="tm-role">扩散验证型候选</span><span class="tm-close">12月8日 <span class="down">约−7.47%</span></span></div>
-              <div class="tm-cond">条件：竞价低开后快速止跌收复、放量扫吃卖档，且云鼎科技开板有承接，才谈条件进池；<span class="tm-cancel">失效：继续破位下跌、云鼎封死跌停无承接则取消，不抄底预判</span>。</div>
-            </div>
-          </li>
-        </ol>
-        <div class="tm-hold">
-          <span class="tm-role">监控优先</span> <span class="tm-name">荣联科技</span><span class="tm-close">12月8日收 12.30 元 <span class="down">约−8.6%</span></span>
-          <p>尾盘跌停打开属被动打开、非主动转强；12月9日竞价优先按纪律处理、不加仓，再破 <b>12.11 元</b>失效，反弹放量站稳 <b>12.65 元</b>才算主动修复信号。</p>
-        </div>
-        <div class="attr-box" aria-label="辨识度与逻辑容量对照">
-          <div class="attr-head"><span class="attr-title">辨识度 vs 逻辑容量</span><span class="attr-sub">当日平均涨跌对照 · 竞价谁主动抢看上方竞价小结，由盘面裁决</span></div>
-          <div id="attrContrastBody"><div class="attr-verdict">两组平均涨跌判定中…等待行情</div></div>
-        </div>
-        <div class="tm-grid">
-          <div class="tm-sub">
-            <h3>观察温度计</h3>
-            <ul>
-              <li><b>拓维信息</b> <span class="up">约+7.97%</span>、<b>旋极信息</b> <span class="up">约+9%</span>——强但高开不追，只等分歧回踩承接</li>
-              <li><b>云鼎科技</b>跌停——看开板承接，是扩散验证项，<span class="tm-warn">不直接做候选</span></li>
-              <li><b>深圳华强</b> <span class="down">约−4.06%</span>，且异动公告披露 AI 算力收入占比不到 0.4%，<span class="tm-warn">降温暂不做</span></li>
-              <li><b>创意信息</b>负反馈，<span class="tm-warn">暂不做</span></li>
-            </ul>
-          </div>
-          <div class="tm-sub avoid">
-            <h3>失效信号</h3>
-            <ul>
-              <li>高标集体低开补跌</li>
-              <li>跌停扩散</li>
-              <li>中军继续破位</li>
-            </ul>
-          </div>
-        </div>
-        <div class="tm-verify">
-          <h3>验证条件<span>验证不过继续停手</span></h3>
-          <ul>
-            <li>神州数码止跌</li>
-            <li>云鼎科技开板承接</li>
-            <li>常山/华胜守强不翻绿</li>
-            <li>新首板或 300 新面孔出现</li>
-          </ul>
-        </div>
       </section>
 
       </div>
 
-      <!-- PAGE 2: 盘中信号 -->
-      <div class="page" data-page-panel="decision" id="page-signals">
-      <!-- 盘中信号 -->
-      <button class="fold-btn dip-fold-btn" type="button" data-fold-target="signalPanel" data-fold-name="盘中信号 · 失效五灯"><span>盘中信号 · 失效五灯</span><span class="fold-hint" id="signalFoldHint">失效判定中 · 默认折叠</span></button>
-      <section class="panel signals" id="signalPanel" aria-label="盘中信号" style="display:none;">
-        <h2>盘中信号 <span class="note">随行情每 0.3–0.5秒判定 · 最新触发排最前 · 带触发时间与判定数值</span> <span class="chip-ebb" id="ebbChip" hidden>退潮确认</span></h2>
-        <div id="signalList"><div class="sig-empty" id="sigEmpty">信号监测中…等待首笔行情</div></div>
-        <div class="zt-line" id="ztStatus">涨停池：正在连接东方财富涨停池接口…</div>
-        <h3 class="fail-h">失效信号 · 状态灯 <span class="cnt" id="failCount">逐条实时判定中 · 点任意一条看阈值详情</span></h3>
-        <div id="failList"></div>
-        <div class="rules">
-          <b>信号口径</b> — 中军企稳：神州数码 / 拓维信息 / 四川长虹任一低开或盘中下探后收复开盘价或昨收、且较日内低点反弹 &gt;2%，或三只中军中两只翻红，触发时列出是哪几只及各自涨跌幅；新首板 / 300 新面孔：东方财富当日涨停池中连板数 = 1 的为新首板，代码 300 开头单独标「300 新面孔」，东财涨停池未连通或空返回时先切同花顺涨停池备用口径判定首板（状态行标注来源），备用也不可用时明确标「无法判定」、不显示旧数，并以自选涨停（主板 ≥+9.7%、创业板 ≥+19.5%）作降级提示；失效信号逐条判定（当前值 / 阈值 / 是否触发 / 触发时间见上），满 4 条触发「退潮确认」，横幅变红；「无新首板」「300 无新面孔」在 10:00 后才判定，避免开盘初期误报。非交易时段按最近收盘数据检出，触发时间为本页检出时间。涨停池约每 15 秒同步一次。
-        </div>
-      </section>
-
-      </div>
-
-      <!-- PAGE 3: 谁在拉 + 分支 -->
-      <div class="page" data-page-panel="market" id="page-movers">
-      <!-- P0-2 消费 vs 芯片抢量：同口径对照，缺数标无法判定 -->
-      <section class="panel" id="p0GrabPanel" aria-label="消费与芯片抢量对照">
-        <h2>消费 vs 芯片 · 抢量对照 <span class="tag">同口径</span> <span class="note">成交额占比 / 涨停梯队 / 中军量价 / 588170 与科创50 · 缺数标无法判定、不显示旧数</span></h2>
-        <div id="p0GrabBody"><div class="p0-empty">抢量数据连接中…等待行业板块成交额、涨停池与行情返回。</div></div>
-        <div class="rules"><b>判定口径</b> — 三档：相对强 / 真抢量 / 无法判定，不设成交额占比硬线。真抢量须同口径成交额占比居前且续升（本页采样对比）、涨停梯队有晋级、中军量价同步，三者齐才认定；只有涨停多但占比下降，降标相对强、不认定抢量。行业板块成交额取东财行业板块（同一接口、同一时点），占比分母为两市成交额（沪+深指数口径）；任一路缺数该项标无法判定。588170 为科创半导体ETF，与科创50同屏对照看权重承压是否缓和。</div>
-      </section>
-      <!-- 盘中谁在拉 -->
-      <section class="panel movers" id="moverPanel" aria-label="盘中谁在拉">
-        <h2>盘中谁在拉 <span class="tag">异动榜</span> <span class="note">全市场涨速前 10 · 约 15 秒同步 · 红标 = 已跟踪自选/观察（标所属方向）</span></h2>
-        <div class="mover-head" aria-hidden="true"><span>#</span><span>名称 / 代码</span><span>涨幅</span><span>涨速</span><span>成交额</span></div>
-        <div id="moverList"><div class="mover-empty">异动榜连接中…等待全市场涨速榜返回</div></div>
-        <div class="mover-status" id="moverStatus">涨速榜：正在连接东方财富全市场行情（push2.eastmoney.com）…</div>
-        <div class="fenli-box" id="fenliBox" hidden></div>
-        <div class="rules"><b>看法</b> — 涨速是短时间拉升速度，榜首频繁出现已跟踪方向（昇腾/半导体/量子/新主线观察）= 该方向资金在主动拉升；榜首全是陌生面孔 = 资金可能在向新方向切换，结合下方「分支与新主线候选」与首页新主线挖掘一起看。接口不可用时自动降级为自选股近 5 分钟涨幅排序，并明确标注，不冒充全市场榜单。</div>
-      </section>
-
-      <div id="branchesSlot"></div>
-      </div>
-
-      <!-- PAGE 4: 行情自选 -->
-      <div class="page" data-page-panel="watch" id="page-watch">
-      <!-- P0-3 三只重点观察置顶：只写重点观察与纳入/排除条件，价位带日期、收盘过期 -->
-      <section class="panel" id="p0WatchPanel" aria-label="重点观察">
-        <h2>重点观察 <span class="tag">12-14</span> <span class="note" id="p0WatchNote">纳入/排除条件为 12-11 收盘研判 · 12-14 收盘后自动过期 · 点卡看分时/日K</span></h2>
-        <div id="p0WatchBody"><div class="p0-empty">重点观察连接中…等待行情返回。</div></div>
-      </section>
-      <!-- 整体盘面条 -->
-      <section aria-label="整体盘面">
-        <div class="marketbar">
-          <div class="mb-item mb-amt"><div class="mb-label">两市成交额（沪+深指数口径）</div><div class="mb-val" id="mbAmt">—</div><div class="mb-sub" id="mbAmtSub">等待行情</div></div>
-          <div class="mb-item"><div class="mb-label">涨停家数</div><div class="mb-val up" id="mbZT">—</div><div class="mb-sub" id="mbZTSub">涨停池待连接</div></div>
-          <div class="mb-item"><div class="mb-label">跌停家数</div><div class="mb-val down" id="mbDT">—</div><div class="mb-sub" id="mbDTSub">跌停池待连接</div></div>
-        </div>
-      </section>
-
-      <!-- 指数 -->
-      <section class="indices" id="indices" aria-label="主要指数"></section>
-
-      <!-- 中军主动性排序 -->
-      <section class="panel zjrank" aria-label="中军主动性排序">
-        <h2>中军主动性排序 <span class="tag">卡位</span> <span class="note">神州数码 / 拓维信息 / 四川长虹 · 按当日涨幅 + 较开盘涨幅排序 · 随行情 0.3–0.5秒更新</span></h2>
-        <div class="zjrank-bar" id="zjRankBar"><div class="sig-empty">排序计算中…等待首笔行情</div></div>
-        <div class="rules"><b>看法</b> — 排第一的是当下最主动的中军，资金在往它身上打；涨幅明显落后（与第一名差 ≥3 个百分点）且已翻绿的，标「被卡位」——没主动性、被同梯队压着，处理上先看它，不看感觉。</div>
-      </section>
-
-      <div class="cols">
-        <div class="stack">
-          <!-- 主线周期 -->
-          <section class="panel cycle" aria-label="主线周期">
-            <h2>主线周期 <span class="note">阶段人工研判 · 盘中信号已自动判定（见「决策」页）</span></h2>
-            <div class="theme">华为昇腾</div>
-            <span class="phase">高潮后大分歧延续 · 二波未确认、退潮未确认</span>
-            <div class="phase-sub">2026-12-07 收盘研判：尾盘中军集群修复把验证推到次日，资金仍在高低切与中位承接里，未形成高标＋中军＋新首板＋300 新面孔的共振确认。次日逐条看下面验证条件，不是看感觉。</div>
-            <div class="checkgrid">
-              <div class="checkbox ok">
-                <h3>次日验证条件（要逐条看到）</h3>
-                <ul>
-                  <li>中军守住尾盘涨幅、竞价不集体低开补跌，神州数码 / 拓维信息至少不翻绿扩散</li>
-                  <li>常山北明止跌翻红或至少不再补跌，高标反馈转正</li>
-                  <li>出现明确昇腾新首板且有承接，300 出现弹性新面孔</li>
-                  <li>跌停家数明显收敛（46 家往下收），炸板负反馈不扩大</li>
-                </ul>
-              </div>
-              <div class="checkbox bad">
-                <h3>失效信号（出现即按退潮处理）</h3>
-                <ul>
-                  <li>中军放量补跌、尾盘修复被次日竞价全数吞没</li>
-                  <li>常山北明补跌超 −5% 并带动后排下杀，跌停继续扩散</li>
-                  <li>无新首板、梯队继续断层，中位强势也熄火</li>
-                  <li>旋极信息跌破 5.83 且放量收不回</li>
-                </ul>
-              </div>
-            </div>
-            <div class="foot">盘前 08:40 按此清单逐项核对：中军竞价与溢价 / 常山北明反馈 / 新首板与 300 新面孔 / 跌停是否收敛。</div>
-          </section>
-
-          <!-- 主线复盘结论（收盘后） -->
-          <section class="panel review" aria-label="主线复盘结论">
-            <h2>主线复盘结论 <span class="tag">收盘后</span> <span class="note">结论先行 · 收盘后由 Muse 更新</span></h2>
-            <div class="review-verdict">华为昇腾：<span class="hl">二波仍未确认成立，也未确认退潮</span>——高潮后大分歧延续，尾盘中军集群修复把验证推到次日。资金仍在高低切与中位承接里，没有形成高标＋中军＋新首板＋300 新面孔的共振确认。<span class="hl">无节点确认不开新仓、不追高。</span></div>
-            <div class="review-meta">结论日期 <b>2026-12-07 收盘后</b> · 数据截至 <b>2026-12-07 收盘</b> · 数据来源 <b>东方财富 / 腾讯行情</b>（15:13–15:15 核对）· 下一交易日收盘后由 Muse 按盘面证据更新本区</div>
-
-            <h3 class="review-h">盘面证据（2026-12-07 收盘）</h3>
-            <ul class="review-ev">
-              <li><b>整体</b> — 上证 <span class="num">−0.50%</span>、深证成指 <span class="num">−0.95%</span>、创业板指 <span class="num">−2.25%</span>，两市成交约 <span class="num">1.57 万亿元</span>（较上一交易日缩量约 4489 亿元）；涨停 <span class="num">53</span> 家、跌停 <span class="num">46</span> 家，上涨 1556 只、下跌 3887 只。负反馈未收敛到可进攻水平。炸板收盘口径未查到，不写具体炸板率。</li>
-              <li><b>中军尾盘集群修复（支持未退潮）</b> — 四川长虹 <span class="num">+7.67%</span>、华胜天成 <span class="num">+3.60%</span>、神州数码 <span class="num">+2.06%</span>（盘中冲高 30.88 后回落收 29.30）、拓维信息 <span class="num">+1.98%</span>。上午修复、午后回落、尾盘再拉，承接在场但不稳定，不是放量共振确认。</li>
-              <li><b>高标与后排仍弱（反证）</b> — 常山北明 <span class="num">−1.94%</span> 未翻红（未触发 −5% 补跌阈值，但全天无主动修复）；创意信息 <span class="num">−9.42%</span>、荣联科技 <span class="num">−2.32%</span>，300 弹性无新面孔带队，弹性方向是负反馈源。</li>
-              <li><b>中位承接成立、高低切未结束</b> — 深圳华强涨停 <span class="num">+10.01%</span>，云鼎科技 <span class="num">+2.86%</span>、中国长城 <span class="num">+2.68%</span>。强的是中位，不是高标梯队晋级。</li>
-              <li><b>量子是分离品种、非新主线确认</b> — 神州信息涨停 <span class="num">+10.00%</span>，但国盾量子 <span class="num">−17.06%</span>，板块内部分化极端，无首板集群扩散证据。</li>
-              <li><b>旋极信息</b>收 <span class="num">6.21 元 −2.51%</span>（日内高 6.76、低 6.18）：未站 6.99 压力，仍在 5.83 失效线上方，收盘贴近 5.9–6.2 低吸区上沿；低吸做 T 承接信号全天未确认，不因收盘贴近区间就追认信号。</li>
-            </ul>
-
-            <h3 class="review-h">次日验证条件（逐条看到才谈二波确认）</h3>
-            <ul class="review-ev">
-              <li>中军守住尾盘涨幅、竞价不集体低开补跌，神州数码 / 拓维信息至少不翻绿扩散。</li>
-              <li>常山北明止跌翻红或至少不再补跌，高标反馈转正。</li>
-              <li>出现明确昇腾新首板且有承接，梯队有新面孔补位；300 出现弹性新面孔。</li>
-              <li>跌停家数明显收敛（46 家往下收），炸板负反馈不扩大。</li>
-            </ul>
-
-            <h3 class="review-h">失效信号（出现按退潮处理）</h3>
-            <ul class="review-ev">
-              <li>中军放量补跌、尾盘修复被次日竞价全数吞没。</li>
-              <li>常山北明补跌超 −5% 并带动后排下杀；跌停继续扩散。</li>
-              <li>无新首板、梯队继续断层，中位强势也熄火。</li>
-              <li>旋极信息跌破 5.83 且放量收不回。</li>
-            </ul>
-
-            <h3 class="review-h">次日观察点</h3>
-            <ul class="review-ev">
-              <li>竞价先看中军与深圳华强溢价、常山北明开盘反馈、跌停是否收敛；旋极看 6.18 日内低点与 5.83 失效线，5.9–6.2 区内止跌承接确认才谈低吸做 T，无承接不动手。</li>
-            </ul>
-
-            <div class="auto-review" id="autoReviewBox">
-              <div class="ar-label">当日自动复盘摘要 · 按当日信号自动生成</div>
-              <div class="ar-text waiting" id="autoReviewText">收盘后自动生成</div>
-              <div class="ar-sub" id="autoReviewSub">15:00 收盘后，根据当日中军企稳、新首板、300 新面孔、失效信号与梯队最高板自动汇总为一句话；盘中不提前下结论。</div>
-            </div>
-          </section>
-
-          <!-- 自选观察 -->
-          <section class="panel" aria-label="自选观察">
-            <h2>自选观察 <span class="note">多方向：华为昇腾 + 半导体（燕东微 688172、盛合晶微 688820 先进封装）· 每行标所属方向 · 价格每 0.3–0.5秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
-            <div class="whead" aria-hidden="true">
-              <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
-            </div>
-            <div id="watchlist"></div>
-            <div class="rules">
-              <b>标签口径</b> — 竞价：开盘价相对昨收，&gt;+2% 强 / 0~+2% 偏强 / −2%~0 偏弱 / &lt;−2% 弱；开盘10分钟：现价相对开盘价同档判定，本页打开未满 10 分钟显示「开盘观察中」并附较开盘涨跌；弱转强：竞价低开（开盘低于昨收）后现价翻红且高于开盘价 2% 以上，或盘中跌破开盘价后收复并站上昨收；反之高开后现价跌破开盘价 2% 以上标「强转弱」。非交易时段按上一交易日开盘与收盘数据判定。数据缺失时不打标签。<br>
-              <b>异动压制口径</b> — 用腾讯日 K（近 12 日收盘）算偏离值 = 个股涨幅 − 对应指数涨幅（沪市股对上证、深市主板对深证成指、创业板对创业板指）：主板 10 日偏离 ≥100% 或 3 日偏离 ≥20% 标红「异动压制中，冲高受限」，达到门槛 80% 标黄「接近异动」；创业板 3 日门槛按 30% 计。抱团高位大成交票向上空间受异动规则硬约束，常山北明、华胜天成重点标示，慧博云通（异动观察）同列重点。K 线接口失败时不打标签、不造假。<br>
-              <b>竞价量比口径（估算）</b> — 竞价量比 ≈ 集合竞价成交量 ÷（昨日全天成交量 ÷ 240 分钟），竞价量取本页在 9:25–9:31 抓到的首笔成交量、昨日全天量取腾讯日 K；页面打开太晚抓不到竞价量时不显示，不估算冒充。
-            </div>
-          </section>
-        </div>
-
-        <div class="stack pending-grid" style="display:grid; gap:14px;">
-          <section class="panel" aria-label="连板梯队">
-            <h2>连板梯队 <span class="note">按当日涨停池连板数分组 · 断层一眼可见 · 约 15 秒同步</span></h2>
-            <div id="ladderBox"><div class="ladder-empty">梯队数据连接中…等待涨停池返回</div></div>
-            <div class="rules"><b>看法</b> — 首板多说明有新面孔补位；2板、3板有承接说明晋级不断层；只剩高板、下面全空 = 梯队断层，周期转弱。</div>
-          </section>
-
-          <section class="panel branches" aria-label="分支与新主线候选">
-            <h2>分支与新主线候选 <span class="note">按涨停池所属行业聚合 · 约 15 秒同步</span></h2>
-            <div class="branch-verdict" id="branchVerdict">分支判定中…等待涨停池数据</div>
-            <div id="branchList"><div class="branch-empty">分支数据连接中…等待涨停池返回后按行业聚合</div></div>
-            <div class="rules"><b>口径</b> — 以当日涨停池的所属行业（hybk）聚合，涨停家数最多的前 5 个板块；含昇腾自选的板块视为昇腾内分支，含燕东微/量子等其他方向自选不屏蔽该方向。某非昇腾板块涨停 ≥5 只且首板 ≥3 只（首板集群）时高亮「新主线候选」，并计入首页新主线挖掘的涨停路——这是新主线最常见的起势形态，需次日确认晋级与容量，不能单日追认。</div>
-          </section>
-
-        </div>
-      </div>
-      <!-- 中位观察（只观察，不进性价比评分、不发布推荐） -->
-      <section class="panel midwatch" aria-label="中位观察">
-        <h2>中位观察 <span class="tag">只观察</span> <span class="note">只观察 · 不进性价比评分 · 不发布推荐 · 不纳入买入信号与推荐池统计 · 价格每 0.3–0.5秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
-        <div class="whead" aria-hidden="true">
-          <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
-        </div>
-        <div id="midList"></div>
-        <div class="rules"><b>口径</b> — 深圳华强（华为计算部件含昇腾 / 鲲鹏总经销商）、云鼎科技（与华为 AI 算力中心合作，首批采用昇腾 950DT）、中国长城（昇腾概念 · 计算产业）为中位承接观察标的，补自选池的中位盲点。每行低吸状态复用推荐池两重核心判定（盘口吃单/扫卖档站稳+位置不过热；背离/联动只加分，缺哪重逐行写清），仅作展示：本组不进性价比评分、不触发买入信号、不发布推荐、不进推荐池结算统计。竞价标签与决策页竞价小结同源（09:25 定格记录）。</div>
-      </section>
-      <!-- 异动观察（只观察，不进推荐池、不进性价比评分、不发推荐） -->
-      <section class="panel ydwatch" aria-label="异动观察">
-        <h2>异动观察 <span class="tag">只观察</span> <span class="note">只观察 · 不进推荐池 · 不进性价比评分 · 不发推荐 · 异动票不追高，只看调整与公告/问询 · 价格每 0.3–0.5秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
-        <div class="whead" aria-hidden="true">
-          <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
-        </div>
-        <div id="ydList"></div>
-        <div class="rules"><b>口径</b> — 慧博云通（301316，创业板）2026-12-10 新增进观察池：当日新增「华为昇腾」概念，拟 29.46 亿元收购宝德计算 65.47% 股份、已遭深交所问询；12 月 9 日约 +12%、12 月 10 日 +12.39%，两日涨幅合计约 +25%，已接近创业板 3 日异动线。<b>异动口径</b> — 创业板连续 3 个交易日收盘价涨幅偏离值累计超 30% 须发异动公告，连续 10 日偏离累计超 100% 为严重异常波动；偏离值 = 个股涨幅 − 创业板指涨幅，须扣指数计算，不能直接用涨幅代替（本页偏离值由腾讯日 K 近 12 日收盘滚动计算，见行内异动标签与状态行）。异动票涨幅过大后板块需要调整或进监管，本组只观察调整与公告/问询进展，不追高、不参与推荐与评分。</div>
-      </section>
-      <!-- 量子观察（量子信息方向，进候选池两重核心判定） -->
-      <section class="panel quantum" aria-label="量子观察">
-        <h2>量子观察 <span class="tag">量子信息方向</span> <span class="note">进候选池 · 与昇腾/半导体同套两重核心判定 · 价格每 0.3–0.5秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
-        <div class="whead" aria-hidden="true">
-          <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
-        </div>
-        <div id="quantumList"></div>
-        <div class="rules"><b>口径</b> — 神州信息、国盾量子为量子信息方向固定标的，已进推荐候选池：与昇腾、半导体（燕东微）、新主线观察股同套两重核心判定（盘口吃单/扫卖档站稳+位置不过热，背离/联动/评分只加分），两重齐才推荐、理由标注所属方向；昇腾退潮不硬拦量子方向，同方向龙头跳水带动板块崩才硬拦。板块梯队未成形时联动只少加分、不因此不推。</div>
-      </section>
-      <!-- 稀土有色观察（稀土有色方向，进候选池两重核心判定） -->
-      <section class="panel rare" aria-label="稀土有色观察">
-        <h2>稀土有色观察 <span class="tag">稀土有色方向</span> <span class="note">进候选池 · 与昇腾/半导体同套两重核心判定（位置上限分档） · 价格每 0.3–0.5秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
-        <div class="whead" aria-hidden="true">
-          <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
-        </div>
-        <div id="rareList"></div>
-        <div class="rules"><b>口径</b> — 北方稀土、中国稀土（稀土）、紫金矿业（有色容量）为稀土有色方向固定标的，2026-12-10 新增进推荐候选池：与昇腾、半导体、量子、科创50成分同套两重核心判定（盘口吃单/扫卖档站稳+位置不追高，位置上限分档：常态距均价≤+2.5%，强势放宽≤+4%；背离/联动/评分只加分），两重齐才推荐、理由标注所属方向；昇腾退潮不硬拦稀土有色方向，同方向龙头跳水带动板块崩才硬拦。</div>
-      </section>
-      <!-- 科创50成分观察（科创50强势成分，进候选池两重核心判定） -->
-      <section class="panel star50" aria-label="科创50成分观察">
-        <h2>科创50成分观察 <span class="tag">科创50方向</span> <span class="note">进候选池 · 与昇腾/半导体同套两重核心判定（位置上限分档） · 价格每 0.3–0.5秒刷新 · 点任意一行看分时 / 日 K 图</span></h2>
-        <div class="whead" aria-hidden="true">
-          <span>名称 / 代码</span><span>最新价</span><span>涨跌幅</span><span>成交额</span>
-        </div>
-        <div id="starList"></div>
-        <div class="rules"><b>口径</b> — 中芯国际、海光信息、寒武纪为科创50权重强势成分固定标的，2026-12-10 新增进推荐候选池：同套两重核心判定（盘口吃单/扫卖档站稳+位置不追高，位置上限分档：常态距均价≤+2.5%；科创50当日涨≥+3%或创业板涨≥+2.5%且放量时放宽≤+4%，放宽档首笔只试探10%、回踩均价附近吃单未撤再加10%；背离/联动/评分只加分），两重齐才推荐、理由标注所属方向；昇腾退潮不硬拦科创50方向，同方向龙头跳水带动板块崩才硬拦。</div>
-      </section>
-      </div>
-
-      <!-- PAGE 5: 梯队 + 周期 -->
-      <div class="page" data-page-panel="market" id="page-ladder">
-      <!-- 强度指标：炸板率 / 晋级率 -->
-      <section aria-label="强度指标">
-        <div class="indstrip">
-          <div class="ind-item" id="indZBItem"><div class="ind-label">炸板率（炸板 ÷（涨停+炸板））</div><div class="ind-val" id="indZB">—</div><div class="ind-sub" id="indZBSub">炸板池待连接</div></div>
-          <div class="ind-item" id="indPromoItem"><div class="ind-label">晋级率（昨涨停 → 今再涨停）</div><div class="ind-val" id="indPromo">—</div><div class="ind-sub" id="indPromoSub">待昨日涨停池比对</div></div>
-        </div>
-      </section>
-      <div id="emoSlot"></div>
-      <!-- 情绪序列（近6个交易日） -->
-      <section class="panel emo" aria-label="情绪序列">
-        <h2>情绪序列 <span class="tag">5日视角</span> <span class="note">近 6 个交易日 · 不看单日看序列 · 当日随涨停池同步</span></h2>
-        <div class="emo-verdict" id="emoVerdict">情绪判定中…等待历史涨停池 / 跌停池数据</div>
-        <div id="emoBody"><div class="ladder-empty">情绪序列连接中…按日期拉取近 6 个交易日的涨停池 / 跌停池</div></div>
-        <div class="emo-status" id="emoStatus">来源：东方财富涨停池 / 跌停池（按 date 参数逐日拉取）· 日期按工作日往前推、跳过周末 · 接口无数据的日期标「—」，不造假</div>
-        <div class="rules"><b>看法</b> — 连板高度下移 + 跌停放大 = 退潮加剧；高度回升 / 企稳 + 跌停收窄 = 修复。箭头按情绪好坏着色：变好红、变坏绿（跌停反着看：跌停变多是变坏、变少是变好）。单日数字会骗人，序列方向才是情绪。</div>
-      </section>
-
-        <div id="ladderSlot"></div>
-        <div id="cycleSlot"></div>
-      </div>
-
-      <!-- PAGE 6: 复盘结论 -->
-      <div class="page" data-page-panel="decision" id="page-review">
-        <button class="fold-btn" type="button" id="reviewFoldBtn"><span>收盘复盘结论</span><span class="fold-hint" id="reviewFoldHint">盘中默认折叠 · 15:00 后自动展开</span></button>
-        <div class="fold-body" id="reviewFoldBody" style="display:none;"><div id="reviewSlot"></div></div>
-      </div>
-
-      <!-- 历史买入信号 + 信号日志（决策页底部） -->
-      <div class="page" data-page-panel="decision" id="page-log">
-        <section class="panel" aria-label="历史买入信号">
-          <button class="fold-btn" type="button" id="histBuyFoldBtn"><span>历史买入信号 · 可溯源</span><span class="fold-hint" id="histBuyFoldHint">最近 30 天 · 点开看每条触发与结果</span></button>
-          <div class="fold-body" id="histBuyBody" style="display:none;">
-            <div class="hist-summary" id="histBuySummary"></div>
-            <div id="histBuyList"><div class="log-empty">暂无历史信号，开盘后自动记录</div></div>
-            <div class="rules"><b>溯源口径</b> — 每条买入信号触发时自动留档：日期时间、股票、触发价、评分与触发理由；熄灭时补记熄灭时间与原因。当日收盘价与触发后涨跌幅：当日用收盘后页面行情补记，往日用腾讯日 K 收盘价补算；次日涨跌 = 次一交易日收盘相对信号当日收盘的涨跌，同样取日 K。日 K 取不到的标「待补」，不估算、不造假。记录存本机浏览器（localStorage），保留最近 30 天，换设备或清浏览器数据会丢失。</div>
-          </div>
-        </section>
-        <section class="panel" aria-label="历史推荐">
-          <button class="fold-btn" type="button" id="recoHistFoldBtn"><span>历史推荐 · 盘后结算</span><span class="fold-hint" id="recoHistFoldHint">最近 30 天 · 点开看胜率与每条结算</span></button>
-          <div class="fold-body" id="recoHistBody" style="display:none;">
-            <div class="hist-summary" id="recoHistSummary"></div>
-            <div id="recoHistList"><div class="log-empty">暂无历史推荐，09:30 起两重核心确认后自动记录</div></div>
-            <div id="setupStats" style="margin-top:10px;"></div>
-            <div class="rules"><b>结算口径</b> — 每条推荐锁定推荐时间、推荐价、当时评分与承接理由；15:00 收盘后补记当日收盘价与推荐后涨跌（当日用页面行情、往日用腾讯日 K 收盘价），次日涨跌 = 次一交易日收盘相对推荐当日收盘的涨跌，取日 K。推荐后失效的记录不删除，照常结算。日 K 取不到的标「待补」，不估算。记录存本机浏览器（localStorage），保留最近 30 天，换设备或清浏览器数据会丢失；页面未打开期间不补造推荐。布档标记同口径记账：命中=标记后出现持续吃单/放量扫卖档量确认，失效=被压跌/砸买档/退潮/个股失效，过期=未等到量确认；命中率样本不足时只作验证、不下结论。</div>
-          </div>
-        </section>
-        <section class="panel" aria-label="信号日志">
-          <button class="fold-btn" type="button" id="sigLogFoldBtn"><span>展开今日信号日志</span><span class="fold-hint" id="sigLogFoldHint">默认折叠 · 点开看今天全部记录</span></button>
-          <div class="fold-body" id="sigLogBody" style="display:none;">
-            <div id="sigLogList"><div class="log-empty">今日暂无信号记录 · 买入信号亮起/熄灭、退潮确认、失效信号首次触发、中军企稳、新首板、300 新面孔出现时自动记一条</div></div>
-            <div class="rules"><b>记账口径</b> — 每条含触发时间、类型、股票、触发价、当时评分与理由；买入信号在 15:00 收盘后自动补记当日收盘价（用页面最后行情价）与触发后涨跌幅，用来复盘信号准不准、晚不晚。日志存本机浏览器（localStorage），按日期保留最近 30 天，换设备或清浏览器数据会丢失。买入信号的完整历史（触发—熄灭—收盘—次日）在「决策」页买入信号下方的「历史买入信号」里按日期倒序溯源。</div>
-          </div>
-        </section>
-      </div>
-
-      <!-- 操盘手页：看市场 / 新主线 / 买入记录，实时更新 -->
       <div class="page" data-page-panel="trader" id="page-trader">
+        <section class="panel trader-hold" aria-label="操盘手持仓">
+          <h2>操盘手持仓 <span class="tag">燕东微 688172</span> <span class="note" id="traderUpdated">随行情自动更新</span></h2>
+          <div id="traderBuys"><div class="news-empty">读取持仓…</div></div>
+        </section>
         <section class="panel" aria-label="操盘手看市场">
-          <h2>操盘手看市场 <span class="tag">实时</span> <span class="note" id="traderUpdated">随行情 0.3–0.5秒更新</span></h2>
+          <h2>看市场 <span class="tag">实时</span></h2>
           <div id="traderMarket"><div class="news-empty">等待首笔行情…</div></div>
         </section>
-        <section class="panel" aria-label="操盘手新主线">
-          <h2>新主线 <span class="tag">全市场方向</span> <span class="note">竞价/涨速/快讯/涨停四路，两路同亮才报 · 机器人/量子/半导体等同口径</span></h2>
-          <div id="traderNewMain"><div class="news-empty">四路信号判定中…</div></div>
-        </section>
-        <section class="panel" aria-label="操盘手买入记录">
-          <h2>买入记录 <span class="tag">操盘手已买入</span> <span class="note">操盘手买入同步 · 同股同日只记首次 · 点行看分时/日K</span></h2>
-          <div id="traderBuys"><div class="news-empty">读取买入记录…</div></div>
-        </section>
-      </div>
-
-      <!-- PAGE 7: 消息面 -->
-      <div class="page" data-page-panel="news" id="page-news">
-      <!-- P0-6 新闻催化三态：预期/兑现/证伪，只计标题、同事件去重，消息不单独触发推荐 -->
-      <section class="panel" id="p0NewsPanel" aria-label="新闻催化三态">
-        <h2>新闻催化 · 三态 <span class="tag">只计标题</span> <span class="note">预期 / 兑现 / 证伪 · 同事件去重 · 异动问询置顶标风险 · 消息不单独触发推荐</span></h2>
-        <div id="p0NewsBody"><div class="p0-empty">催化判定中…等待快讯与公告返回。</div></div>
-        <div class="rules"><b>口径</b> — 只按标题判定三态，不读摘要凑数：预期=政策/订单/扩产等未落地消息；兑现=业绩、订单落地、获批等已确认事项；证伪=问询、异动、减持、澄清、业绩不及预期等风险事项，置顶标风险。同事件按标题归一化去重，只计一次并标注来源与时间。消息只作催化提示，推荐仍须两重核心（盘口吃单/扫卖档站稳+位置不追高）确认。</div>
-      </section>
-      <!-- 个股公告：自选 + 中位观察 -->
-      <section class="panel ann-panel" aria-label="个股公告">
-        <h2>个股公告 · 自选+中位+量子 <span class="tag">防漏检</span> <span class="note">东方财富公告接口 · 约 2 分钟刷新 · 今日新公告标红置顶</span></h2>
-        <div class="news-status" id="annStatus">公告：正在连接东方财富公告接口（np-anotice-stock.eastmoney.com）…</div>
-        <div id="annList"><div class="news-empty">公告连接中…等待首批公告返回</div></div>
-        <div class="rules"><b>口径</b> — 监测 10 只自选（含燕东微、盛合晶微）+ 3 只中位观察（深圳华强 / 云鼎科技 / 中国长城）+ 2 只量子（神州信息 / 国盾量子）+ 1 只异动观察（慧博云通）共 16 只的最新公告，按发布时间倒序；发布时间或公告日期为今天的标「新公告」，页面开着时新到的公告会在决策页信号区提示、底部「消息」页签亮红点。点标题看东方财富公告原文。接口不可用时明确标注未连通、无法判定有无新公告，不造假。公告只作事件提示，利好利空要看内容与盘面承接，不单凭标题下单。</div>
-      </section>
-
-      <!-- 重点方向相关 -->
-      <section class="panel news-main-panel" aria-label="重点方向消息">
-        <h2>消息面 · 重点方向相关 <span class="tag">催化</span> <span class="note">东方财富财经快讯 · 约 30 秒刷新 · 标题/摘要含关键词命中置顶</span></h2>
-        <div class="news-status" id="newsStatus">快讯：正在连接东方财富财经快讯…</div>
-        <div id="newsLatest"></div>
-        <div id="newsMainList"><div class="news-empty">快讯连接中…等待首批快讯返回</div></div>
-        <div class="rules"><b>关键词</b> — 华为 / 昇腾 / 鲲鹏 / 鸿蒙 / DeepSeek / 算力 / 信创 / 燕东微 / 半导体 / 机器人 / 量子，命中任一即收录本栏并高亮。<b>消息只作催化提示：有没有行情要看盘面梯队与中军承接确认，不单凭一条消息追。</b></div>
-      </section>
-
-      <!-- 新主线雷达 -->
-      <section class="panel" aria-label="新主线雷达">
-        <h2>新主线雷达 <span class="tag">消息异动</span> <span class="note">主题关键词命中计数 · 同主题短时多条 = 可能有新主线在起势</span></h2>
-        <div class="radar-verdict" id="radarVerdict">雷达判定中…等待快讯数据</div>
-        <div class="radar-grid" id="radarGrid"><div class="news-empty">雷达统计中…等待快讯返回后按主题计数</div></div>
-        <div class="rules"><b>口径</b> — 每批最新 50 条快讯按主题关键词计数（只计标题、不计摘要）；「近90分钟」以本批最新一条快讯时间为基准回溯。同主题本批 ≥3 条且近 90 分钟 ≥2 条（或本批 ≥5 条）判定「消息异动」，顶部红框提示并在底部「消息」页签闪红点。<b>异动只是消息密度信号，新主线成不成立还要看涨停梯队首板集群与次日晋级（见「谁在拉」页分支面板），不单凭消息追。</b></div>
-      </section>
-
-      <!-- 全部快讯时间线（默认折叠） -->
-      <section class="panel" aria-label="全部快讯">
-        <h2>全部快讯 <span class="note">最新 50 条 · 默认折叠，点下方按钮展开 · 点标题展开摘要 · 重点方向相关行带底色</span></h2>
-        <button class="fold-btn" type="button" id="newsFoldBtn"><span>展开全部快讯</span><span class="fold-hint">重点方向命中与雷达异动已在上方显示，这里是全量流水</span></button>
-        <div id="newsTimeline" style="display:none;"><div class="news-empty">时间线连接中…等待快讯返回</div></div>
-      </section>
       </div>
     </main>
 
@@ -2354,25 +2167,15 @@
         </div>
         <div class="chart-status" id="chartStatus">图表连接中…</div>
         <div class="chart-wrap"><canvas id="chartCanvas"></canvas></div>
-        <details class="note-fold chart-note-fold"><summary>图表数据口径</summary><div class="chart-note">数据：腾讯 ifzq 公开接口（分时 minute / 日 K fqkline）· 分时线头接页面实时行情 1 秒一刷新、在当前分钟位置追加；线身为 1 分钟粒度接口、约 5 秒拉取一次 · 图下方为每分钟成交量柱（累计量差分，红绿随该分钟涨跌，与时间轴对齐）· 今日已推荐个股分时上红点加横线标推荐时间与推荐价、蓝圈加横线标布档标记点位、黄圈标背离加分低点（仅与分时同一天的记录，日期对不上不标），状态行同源显示两重核心缺哪重· 红涨绿跌 · 接口失败时明确标注未连通、不画假图 · 图表仅作盯盘观察，不构成投资建议</div></details>
       </div>
     </div>
 
     <nav class="bottom-nav" aria-label="功能导航">
       <div class="bottom-nav-inner">
-        <button class="nav-btn active" type="button" data-page-target="decision" aria-label="决策"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">¥</span><span class="nav-label">决策</span><span class="nav-sub">结论·信号·复盘</span></button>
-        <button class="nav-btn" type="button" data-page-target="trader" aria-label="操盘手"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">◎</span><span class="nav-label">操盘手</span><span class="nav-sub">看市·新主线·买入</span></button>
-        <button class="nav-btn" type="button" data-page-target="market" aria-label="盘面"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">▥</span><span class="nav-label">盘面</span><span class="nav-sub">情绪·梯队·谁在拉</span></button>
-        <button class="nav-btn" type="button" data-page-target="watch" aria-label="行情自选"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">≡</span><span class="nav-label">自选</span><span class="nav-sub">指数·多方向·量子</span></button>
-        <button class="nav-btn" type="button" data-page-target="news" aria-label="消息面"><span class="nav-dot" aria-hidden="true"></span><span class="nav-ico">✦</span><span class="nav-label">消息</span><span class="nav-sub">快讯雷达</span></button>
+        <button class="nav-btn active" type="button" data-page-target="decision" aria-label="决策"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">决策</span><span class="nav-sub">环境·主线·核心·承接·推荐</span></button>
+        <button class="nav-btn" type="button" data-page-target="trader" aria-label="操盘手"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">操盘手</span><span class="nav-sub">燕东微持仓</span></button>
       </div>
     </nav>
-
-    <footer>
-      <details class="note-fold footer-fold"><summary>数据来源与口径</summary><div class="footer-body">
-      数据来源：腾讯公开行情（qt.gtimg.cn）为主源，交易时段300–500ms自适应轮询（请求不重叠防限流，失败指数退避并标注限流降速、恢复立即提速至300ms；五档采样与布档/扫盘及板块联动判定每批同步执行无节流，渲染只更新变化部分，新鲜度条显示实际轮询间隔与数据年龄。顶部走马灯只滚今日已推荐与候选（现价涨跌与状态，可暂停）；板块联动双向判定随每批行情立即执行——按所属方向分组（昇腾/半导体/量子/稀土有色/科创50/新主线题材），同方向≥3只同拉（1分钟涨≥0.7%或30秒涨≥0.5%且站均价）标联动走强、仅1只拉升标独拉待联动，任一方向首个跳水（1分钟跌≥1%或30秒跌≥0.8%或跌破均价）立即在走马灯与板块状态警示并标方向、不等其他股跟跌；判定响应毫秒级，但免费源本身秒级延迟、不是交易所逐笔毫秒源）；腾讯连续失败时自动切换东方财富备用源（push2 ulist 批量行情，状态栏会标注当前来源），每 45 秒探测主源、恢复后自动切回；涨停池 / 跌停池 / 炸板池主源为东方财富公开接口（push2ex.eastmoney.com），主源未连通或空返回时自动切备用口径：涨停池切同花顺涨停池（data.10jqka.com.cn，含首板判定、无行业字段，分支聚合此时标无法判定），跌停 / 炸板切新浪全市场涨幅榜扫描估算（vip.stock.finance.sina.com.cn，按涨跌停价过滤、剔除 ST/北交/新股，炸板为涨幅榜前 400 扫描下限估算）；主源与备用都不可用或空返回时相关数字一律标「无法判定」、不显示旧数。首屏状态栏下方「数据健康 · 七路」分路显示行情 / 涨停池 / 跌停池 / 炸板池 / 涨速榜 / 快讯 / 公告七路健康状态，每路可见显示实际来源、最后成功时间与数据年龄（秒，未成功时显示最后尝试时间与距今秒数，有旧成功一并标注上次成功）、采用口径；空返回或未连通标「无法判定」、不显示旧数不假零，走备用或降级时标注采用的备用/降级口径且不与主源混算；涨速榜卡内附行业板块（抢量占比）的来源、成功/尝试时间、年龄与口径。个股公告来自东方财富公告接口（np-anotice-stock.eastmoney.com，监测自选（含燕东微、盛合晶微）+中位观察+量子+异动观察（慧博云通）共 16 只，约 2 分钟刷新，fetch 直连失败自动切 JSONP 备用路），接口不可用时明确标注未连通、不造假。连板梯队 / 分支聚合来自东方财富涨停池，「盘中谁在拉」涨速榜来自东方财富全市场行情（push2.eastmoney.com clist，fid=f22 涨速，取前60、前10展示），新主线挖掘覆盖全市场强势方向（机器人/量子信息/半导体含燕东微与盛合晶微/稀土有色/科创50成分等，不只盯昇腾），另取同源涨幅榜前100（fid=f3，开盘价为竞价结果）作竞价异动集群样本，与涨速同题材同拉、快讯关键词突增、涨停首板集群四路聚合，至少两路同亮才报新主线候选并自动选股（龙头/容量中军/300科创弹性）锁定进观察池只观察；固定候选（昇腾+半导体燕东微/盛合晶微+量子+稀土有色+科创50成分）与新主线观察股同套两重核心（盘口吃单/扫卖档站稳+位置不追高，位置上限分档）、所属方向未退潮才进推荐池（背离/联动/评分只加分，理由标注所属方向），信号不足明确显示未发现、任一路未连通或无行业字段标无法判定不造假，均约每 15 秒同步、接口不可用时明确标注并降级；消息面快讯来自东方财富财经快讯（np-listapi.eastmoney.com 7×24 快讯 JSON 接口为主路、newsapi.eastmoney.com 脚本源为备用路），约每 30 秒同步最新 50 条，进「消息」页立即刷新一遍，接口不可用时明确标注未连通、不造假新闻，消息只作催化提示、需盘面确认；异动压制偏离值来自腾讯日 K 线（web.ifzq.gtimg.cn，近 12 日收盘，约每 5 分钟同步历史、盘中用现价滚动计算），接口失败不打标签；炸板率由炸板池与涨停池计算（主源东方财富、备用口径见上），晋级率用昨日与今日涨停池代码比对，两者不可得时明确标「无法判定」、不显示旧数；两市成交额为上证 + 深证指数成交额汇总。点自选、量子观察与指数卡片可打开分时 / 日 K 图（腾讯 ifzq 接口：分时 minute 线身 1 分钟粒度约 5 秒拉取、线头接实时行情 1 秒一刷新且图下方带每分钟成交量柱（累计量差分、红绿随该分钟涨跌）、日 K 为近 60 日），接口失败时图表层会明确标注未连通、不画假图。盘口档位取腾讯行情字段的五档挂单（买一至买五 / 卖一至卖五价量，2026-12-07 实测可用），随 0.3–0.5秒行情连续采样五档价量与累计成交量（留存近 5 分钟）：无逐笔源，扫盘只能按放量＋跳档（吃穿原卖档）＋卖档快速消退推断并标注「扫盘拉升（推断）」；买档厚托单突然撤单（买档大减无成交对应）、放量下砸吃买档、买档快速消退标「托单撤退警惕」扣分；静态挂单厚薄本身不判定，前提是成交量，位置决定性质（低位压单被吃偏承接、高位托单撤退偏诱多出货，同形态按涨幅/日内位置/距均价修正权重），标签带消退比例、吃穿/砸穿档数、扫档/砸档步数、量速倍数与位置等数值依据。推荐两重核心：①盘口真金白银——大单持续吃单或放量扫卖档、价格站稳不回落；②位置不追高——上限分档：常态距均价≤+2.5%，科创50当日涨≥+3%或创业板涨≥+2.5%且两市放量（折算全天较昨>+5%）时放宽至≤+4%，放宽档才用到的位置触发只作试探推荐（首笔10%，回踩均价附近吃单未撤再加10%）。两重齐即推，分时背离、板块联动、评分只作加分与理由标注，强/试探只是置信标注、不因此不推。仅硬拦所属方向退潮（昇腾退潮只拦昇腾方向）、个股失效、同方向龙头跳水带动板块崩。五档盘口无历史、吃单必须当下实时采样确认，推荐只在当下确认时按现价发布、不追认旧价。候选、大卡与分时图同源显示两重核心缺哪重。布档只观察记账、不触发；免费源只有五档、看不到500档。后台断采样恢复后首分钟标无法判定；东财备用源无五档量时标「盘口无法判定」、盘口分归零中性且禁止沿用旧档位；挂单可撤可假，只作灵活加权证据、不冒充逐笔大单。距涨停价按昨收 ×（主板 +10% / 创业板 +20%）四舍五入估算。非交易时段显示最近收盘数据，页面顶部会注明数据截至时间。行情/快讯接口断线时保留最后一次数据并明确标注、不作实时显示；涨停/跌停/炸板池断线或空返回时不保留旧数，相关判定一律标「无法判定」。中位观察组与竞价主动抢识别同源实时行情（腾讯主源 / 东财备用）：竞价快照在本页 09:15–09:25 打开时记录、09:25 定格存本机浏览器 30 天，09:25 后打开只能按开盘价与首笔量推断并标注，竞价标签均为免费源量价估算。环境量能：今日两市成交额为沪+深指数成交额累计，上一交易日全天成交额取东方财富指数日 K（上证+深证成交额，push2his/push2 节点互备）；盘中按日内量能分布折算全天预估再与上一交易日对比（开盘初期预估波动大），收盘后按全天直比，折算预估较上一交易日缩量 ≥15% 标「缩量抱团环境·不新开仓」，任一数据不可用标「无法判定」。辨识度/投机抱团（常山北明、华胜天成、荣联科技、深圳华强、云鼎科技）与逻辑容量（神州数码、拓维信息）为属性分组对照，显示两组当日平均涨跌；抱团定性在昇腾观察池逆势走强（平均为正、跑赢创业板指 ≥1.5pp 且创业板指 ≤+0.5%）、昇腾自选无连板晋级且无首板（10:00 后判定）时标「抱团投机·非二波确认」，涨停池不可用标无法判定。决策页首屏「今日推荐」只显示一处：有推荐直接以大卡显示股票、推荐时间、推荐价、理由与推荐后涨跌（覆盖昇腾/半导体/量子/稀土有色/科创50成分/新主线方向，同股同日只推一次、锁定跟踪，分时反复触动不再重复推送/记账，跨日重置）；无推荐只显示一行「今日暂无推荐」，未触发的候选在下方小行列出并写明缺哪重，不算推荐；低吸区旋极信息为 5.90–6.20 研判区、其余为均价线附近 −0.5%～+1%（无均价时按昨收），距区距离按区上/下沿计算，区内不等于推荐。荣联科技监控条突破位 12.65、失效位 12.11 为 2026-12-08 单日研判，次日自动标过期、不再按旧价位判定（图表亦不标线）；当日随行情 0.3–0.5秒刷新：触及/跌破 12.11 标失效，跌破当日均价线（成交额 ÷ 成交量）标转弱，放量站稳 12.65 标主动转强——放量为近 3 分钟量速达此前约 9 分钟均速 1.5 倍以上、站稳为连续约 1 分钟不低于 12.65，量能采样不足或非交易时段只标待确认；盘口档位同连续采样口径（扫盘拉升加分、托单撤退警惕扣分，静态厚薄不判定），备用源无五档时标无法判定。荣联监控条为展示提示，不单独触发推荐。三方整合 P0（2026-12-13 定版、12-14 开盘前上线）：决策页首屏三方结论条（依据12-11收盘、12-14盘中滚动修正、收盘后自动过期）+消费 vs 芯片抢量对照（同口径行业板块成交额占比/涨停梯队/中军量价/588170与科创50，判定相对强/真抢量/无法判定，不设占比硬线，涨停多但占比降降标相对强，缺数标无法判定不显示旧数）+自选页三只重点观察置顶（588170/盛合晶微/慧博云通，纳入排除条件带日期、12-14收盘过期，慧博只观察不推荐）+推荐证据锁定与采样质量门（触发留档时间/价格/距均价/成交增量/卖档消退/扫档步数/采样源/新鲜度，缺关键项无法判定不推，消退无增量降级、托单撤单扣分、薄盘跳价不计、断源无法判定）+新主线三档（未发现/候选待确认/已形成）+新闻催化三态（预期/兑现/证伪，只计标题、同事件去重、异动问询置顶标风险，消息不单独触发推荐）+数据健康七路（首屏每路可见来源/最后成功或尝试时间/数据年龄秒数/采用口径，空返回标无法判定不假零，备用降级标注采用口径不与主源混算，写死价位带日期自动过期）。三层关系：主线方向定往哪看、选股进观察、两重核心入场才推荐；分工为操盘手终审定版与验收、Codex工程采样与测试、Grok反方校验与失效复核，不能自己审自己。首屏五块口径：①环境情绪按成交额（折算较昨）、涨跌家数（东财指数上涨/下跌家数）、涨停/跌停、炸板率、连板高度、昨日涨停溢价（昨日涨停池个股今日涨幅均值/红盘率/开盘溢价，腾讯批量行情）定性冰点/修复/扩张/高潮/退潮并给仓位上限建议，核心数据缺失标无法判定、不新开仓、不假零；②主线强弱按梯队完整度（首板/2板/3板以上）、涨停家数、容量中军量价、行业成交额资金占比分强/中/弱/退潮，总龙头挂掉标退潮收手，消息只作线索不计分、梯队确认才算证据；③核心与300弹性每条主线只列龙头/容量中军/300或20cm弹性各一只，标身位辨识度、距均价、异动偏离风险，后排不进；④板块承接最强只标一只，按量来吃卖档站稳、成交增量校验卖档消退、供给补回、厚托单扣分、薄盘跳价降级排序，无逐笔源只作五档采样推断、不宣称主动吃单，并写明还差什么；⑤今日推荐单一出口。低吸只做强/中主线核心与300弹性分歧，环境退潮或总龙头挂掉不低吸，一致高潮不追、只给冲高分批卖与回落承接接回的做T区间提示（不下单），推荐卡写清低吸触发、失效与做T区间。数据健康细节、候选长列表、新主线挖掘与长说明默认折叠，新闻/公告在消息页签。本页仅作盯盘观察，不构成投资建议。
-      </div></details>
-    </footer>
 
     <script>
       (function () {
@@ -2503,7 +2306,7 @@
         var buySigSig = "";   // 买入信号横幅结构签名（避免每 0.3–0.5秒重建 DOM 打断闪烁动画）
         var failState = {};   // 失效条件 key -> {state, at}
         var xjBreak = null;   // 旋极破位跟踪 {amt: 破位时成交额(万)}
-        // 池状态：pending 连接中 / ok 东财主源 / backup 备用口径 / empty 主源空返回 / fail 主源未连通（empty/fail 时不显示旧数，标无法判定）
+        // 池状态：pending 连接中 / ok 主源 / backup 备用口径 / empty 主源空返回 / fail 主源未连通（empty/fail 时不显示旧数，标无法判定）
         var zt = { state: "pending", pool: [], poolCount: null, first: [], first300: [], known: {}, at: null, tryAt: null, source: "", downReason: "", backupFail: false };
         var ztInFlight = false;
         var dt = { state: "pending", count: null, at: null, tryAt: null, source: "", downReason: "", backupFail: false };
@@ -2530,7 +2333,7 @@
         var newsSrcName = "";      // 本批快讯实际来源（主接口/备用脚本源）
         var annLastFreshCount = null;  // 本批新到公告条数（null=首批）
         var priceHist = {};   // sym -> [{t, price}] 自选价格历史（异动榜降级用，近5分钟涨幅）
-        var klineData = {};   // sym -> [{d:'YYYY-MM-DD', c:close, v:vol}] 腾讯日K近12日（异动压制/竞价量比用）
+        var klineData = {};   // sym -> [{d:'YYYY-MM-DD', c:close, v:vol}] 日K近12日（异动压制/竞价量比用）
         var klineSeq = 0;     // K线 _var 唯一序号
         var yidong = {};      // sym -> {dev10, dev3, level:'red'|'yellow'|null, idxName}
         var auctionVol = {};  // sym -> 竞价成交量(手)：本页 9:25–9:31 首笔抓到才有
@@ -2555,7 +2358,7 @@
         var zbFailStreak = 0, zbRetryAt = 0;
         var moverFailStreak = 0, moverRetryAt = 0;
         var gainerFailStreak = 0, gainerRetryAt = 0;
-        var lastSrcDelaySec = null; // 腾讯行情时间戳与本机时间差（源延迟，秒）
+        var lastSrcDelaySec = null; // 行情时间戳与本机时间差（源延迟，秒）
         var sigLogOpen = false;     // 信号日志折叠状态
         var histBuyOpen = false;    // 历史买入信号折叠状态
         var histKFetching = {};     // 历史溯源日K正在拉取的 sym（避免重复请求）
@@ -2568,7 +2371,7 @@
         var recoHistOpen = false;  // 历史推荐折叠状态
         var recoSamples = {};      // sym -> [{t, price, vol, vwap}] 近 45 分钟量价采样（约2秒一采样；底背离二次探底跨度可达半小时，12分钟窗会把前低切掉）
         var entryLatch = {};       // sym -> 背离/底背离加分标注 {day,kind,troughAt,troughPrice,expiresAt,detail}：只作加分标注，不作推荐门槛
-        var minuteBackfill = { day: "", done: {}, attemptAt: {}, queue: [], busy: false, seq: 0 }; // 刷新后用腾讯分时回填量价样本（只回填结构，不追认推荐/盘口）
+        var minuteBackfill = { day: "", done: {}, attemptAt: {}, queue: [], busy: false, seq: 0 }; // 刷新后用分时回填量价样本（只回填结构，不追认推荐/盘口）
         var bookHist = {};         // sym -> [{t, bids, asks, bidVol, askVol, price, vol}] 五档+成交量连续采样（扫盘拉升/托单撤退判定用，留存近 5 分钟）
         var bookGapUntil = {};     // sym -> 采样中断恢复后无法判定截止 ms（后台断采样/备用源无五档后首分钟）
         var bookWasMissing = {};   // sym -> 上一轮无五档（备用源/挂单异常），恢复时清旧采样并进入首分钟无法判定
@@ -2598,14 +2401,14 @@
 
         /* ---------- skeleton ---------- */
         function buildSkeleton() {
-          idxBox.innerHTML = INDICES.map(function (it) {
+          if (idxBox) idxBox.innerHTML = INDICES.map(function (it) {
             return '<div class="idx" id="idx-' + it.sym + '">' +
               '<div class="name">' + it.name + '</div>' +
               '<div class="price flat">—</div>' +
               '<div class="chg flat">—</div>' +
               '<div class="amt">成交额 —</div></div>';
           }).join("");
-          wlBox.innerHTML = STOCKS.map(function (it) {
+          if (wlBox) wlBox.innerHTML = STOCKS.map(function (it) {
             return '<div class="wrow' + (it.sym === XUANJI.sym ? " xj-row" : "") + '" id="row-' + it.sym + '">' +
               '<div class="wline">' +
               '<div><div class="nm">' + it.name + '</div><div class="cd">' + it.code + ' · ' + it.dir + '</div></div>' +
@@ -2706,7 +2509,7 @@
           var p = marketPhase();
           return p.indexOf("交易中") === 0 || p === "集合竞价" || p === "午间休市";
         }
-        /* ---------- 异动压制：腾讯日K偏离值 ---------- */
+        /* ---------- 异动压制：日K偏离值 ---------- */
         function idxForStock(it) {
           if (it.code.indexOf("300") === 0 || it.code.indexOf("301") === 0 || it.code.indexOf("688") === 0) return INDICES[2]; // 创业板/科创 → 创业板指
           if (it.sym.indexOf("sh") === 0) return INDICES[0];                    // 沪市主板 → 上证指数
@@ -2981,9 +2784,9 @@
           setHtmlIfChanged(body, html);
           syncAuctionFoldHint();
         }
-        /* ---------- 盘口读法：腾讯五档挂单（字段 9–28） ----------
-           2026-12-07 实测：腾讯 qt.gtimg.cn 个股字段 9/10…17/18 = 买一至买五价/量（手），
-           19/20…27/28 = 卖一至卖五价/量，真实可用；东财 ulist 备用源只有买一/卖一价、
+        /* ---------- 盘口读法：五档挂单（字段 9–28） ----------
+           2026-12-07 实测：主源 qt.gtimg.cn 个股字段 9/10…17/18 = 买一至买五价/量（手），
+           19/20…27/28 = 卖一至卖五价/量，真实可用；备用源 ulist 备用源只有买一/卖一价、
            无五档量，走备用源时盘口标「无法判定」，不估算。
            读法（档位成交秘诀）：静态挂单厚薄本身不判定，前提是成交量。连续采样
            五档挂单与累计成交量（随 0.3–0.5秒行情、留存近 5 分钟全五档价量）。无逐笔
@@ -2997,7 +2800,7 @@
            放量扫吃+跳档+卖档消退才算量确认。加档后价格被压跌或量来砸
            买档，标抛压警惕。免费源只有五档、看不到500档，靠连续采样推断加档。卖档厚不等
            于压单、买档厚不等于承接，无量只标等量验证。后台断采样恢复后首分钟标
-           无法判定；东财备用源无五档时盘口分归零中性、禁止沿用旧档位。盘口只作
+           无法判定；备用源无五档时盘口分归零中性、禁止沿用旧档位。盘口只作
            灵活加权证据（0–30 分连续计分、不卡硬指标），单独不触发推荐、弱也不
            一票否决，更不冒充逐笔大单。 */
         function parseBook(f, price) {
@@ -3521,7 +3324,7 @@
           return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
         }
         function parseQuoteTime(s) {
-          // 腾讯时间戳格式 YYYYMMDDHHMMSS
+          // 主源时间戳格式 YYYYMMDDHHMMSS
           if (!s || s.length < 14) return null;
           var d = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8),
                            +s.slice(8, 10), +s.slice(10, 12), +s.slice(12, 14));
@@ -3628,7 +3431,7 @@
               "最后更新 " + fmtClock(lastOkAt) + " · 自动重试中");
           } else {
             setStatus("dead", "行情连接失败 · 暂无数据",
-              "正在自动重试 · 腾讯主源 / 东财备用");
+              "正在自动重试 · 主源 / 备用");
           }
         }
 
@@ -3875,7 +3678,7 @@
           // 缺日K的股票后台补拉 60 日K，回来后自动重渲染补齐收盘/次日
           Object.keys(built.needFetch).forEach(function (sym) { fetchHistKline(sym); });
         }
-        // 为历史溯源按需拉取某只股票近 60 日日K（腾讯 fqkline，与图表同一接口）
+        // 为历史溯源按需拉取某只股票近 60 日日K（主源 fqkline，与图表同一接口）
         function fetchHistKline(sym) {
           if (!sym || histKFetching[sym]) return;
           if (histKDone[sym] && Date.now() - histKDone[sym] < 300000) return; // 失败后 5 分钟可重试，不整会话待补
@@ -3942,17 +3745,17 @@
           if (okAt) t += " · 上次成功 " + fmtClock(okAt) + "（" + healthAgeTxt(okAt) + "）";
           return t;
         }
-        var POOL_MAIN_SRC = { "涨停池": "东财涨停池", "跌停池": "东财跌停池", "炸板池": "东财炸板池" };
-        var POOL_BAK_SRC = { "涨停池": "同花顺涨停池", "跌停池": "新浪扫描", "炸板池": "新浪扫描（下限）" };
-        var POOL_BAK_CAL = { "涨停池": "采用同花顺备用（无行业字段），不与主源混算",
-                             "跌停池": "采用新浪扫描估算（剔ST/北交/新股），不与主源混算",
-                             "炸板池": "采用新浪扫描下限估算（前400），不与主源混算" };
+        var POOL_MAIN_SRC = { "涨停池": "备用源涨停池", "跌停池": "备用源跌停池", "炸板池": "备用源炸板池" };
+        var POOL_BAK_SRC = { "涨停池": "备用涨停池", "跌停池": "备用源扫描", "炸板池": "备用源扫描（下限）" };
+        var POOL_BAK_CAL = { "涨停池": "采用备用源备用（无行业字段），不与主源混算",
+                             "跌停池": "采用备用源扫描估算（剔ST/北交/新股），不与主源混算",
+                             "炸板池": "采用备用源扫描下限估算（前400），不与主源混算" };
         function poolChip(label, o) {
           if (o.state === "ok") {
             var stale = o.at && isTrading() && (Date.now() - o.at.getTime() > 90000);
             return hcard(label, stale ? "warn" : "ok", stale ? "延迟" : "正常",
               o.source || POOL_MAIN_SRC[label], healthTimeTxt(o.at, o.tryAt, true),
-              "东财主源" + (stale ? "·超90秒未更新" : ""));
+              "主源" + (stale ? "·超90秒未更新" : ""));
           }
           if (o.state === "backup") return hcard(label, "warn", "备用口径",
             (o.source || POOL_BAK_SRC[label]) + "（主源" + (o.downReason === "empty" ? "空返回" : "未连通") + "）",
@@ -3974,7 +3777,7 @@
           // 空返回标无法判定不假零，备用/降级标注采用口径且不与主源混算。
           var qSrcDelay = (lastSrcDelayMs !== null && isTrading()) ? " · 源延迟约" + (lastSrcDelayMs / 1000).toFixed(1) + "秒" : "";
           if (paused) chips.push(hcard("行情", "warn", "已暂停",
-            quoteHealth.src || "腾讯主源",
+            quoteHealth.src || "主源",
             healthTimeTxt(quoteHealth.at || lastOkAt, quoteHealth.tryAt, !!(quoteHealth.at || lastOkAt)) + qSrcDelay,
             "手动暂停·不作实时"));
           else if (quoteHealth.state === "ok") {
@@ -3984,19 +3787,19 @@
               "部分 " + lastQuoteCount + "/" + ALL.length, quoteHealth.src, qTime,
               "本轮仅" + lastQuoteCount + "/" + ALL.length + "只·余为上轮"));
             else if (typeof emActive !== "undefined" && emActive) chips.push(hcard("行情", "warn",
-              "备用源·无五档", quoteHealth.src + "（腾讯断）", qTime,
-              "采用东财备用·无五档盘口无法判定"));
+              "备用源·无五档", quoteHealth.src + "（主源断）", qTime,
+              "采用备用·无五档盘口无法判定"));
             else if (isTrading() && qAge > 30) chips.push(hcard("行情", "warn", "延迟",
               quoteHealth.src, qTime, "延迟偏大·信号可能滞后"));
             else chips.push(hcard("行情", "ok", "正常", quoteHealth.src, qTime,
-              quoteHealth.src.indexOf("腾讯") === 0 ? "腾讯主源（含五档）" : "当前来源口径"));
+              quoteHealth.src.indexOf("主源") === 0 ? "主源（含五档）" : "当前来源口径"));
           } else if (quoteHealth.state === "fail") chips.push(hcard("行情", "bad",
             quoteHealth.downReason === "empty" ? "空返回·无法判定" : "断·无法判定",
-            "腾讯主源+东财备用" + (quoteHealth.trySrc ? "（尝试：" + quoteHealth.trySrc.replace("公开行情","").replace("备用行情","备用") + "）" : ""),
+            "主源+备用" + (quoteHealth.trySrc ? "（尝试：" + quoteHealth.trySrc.replace("公开行情","").replace("备用行情","备用") + "）" : ""),
             healthTimeTxt(quoteHealth.at, quoteHealth.tryAt, false),
             "无法判定·不显示假数·自动重试"));
           else chips.push(hcard("行情", "", "连接中",
-            "腾讯主源（失败切东财备用）",
+            "主源（失败切备用）",
             healthTimeTxt(quoteHealth.at, quoteHealth.tryAt, false), "待连通·暂无法判定"));
           chips.push(poolChip("涨停池", zt));
           chips.push(poolChip("跌停池", dt));
@@ -4004,7 +3807,7 @@
           // 涨速榜（附行业板块：抢量占比同源健康，附在卡内不另占一路）
           var boardExtra = "";
           if (typeof boardAmt !== "undefined") {
-            boardExtra = "附·行业板块（抢量）：东财 · " +
+            boardExtra = "附·行业板块（抢量）：备用源 · " +
               (boardAmt.state === "ok" ? "正常·" + healthTimeTxt(boardAmt.at, boardAmt.tryAt, true) + "·同口径占比"
                : boardAmt.state === "empty" ? "空返回无法判定·" + healthTimeTxt(boardAmt.at, boardAmt.tryAt, false) + "·不假零"
                : boardAmt.state === "fail" ? "断无法判定·" + healthTimeTxt(boardAmt.at, boardAmt.tryAt, false) + "·不显示旧数"
@@ -4012,47 +3815,47 @@
           }
           var boardBad = typeof boardAmt !== "undefined" && (boardAmt.state === "fail" || boardAmt.state === "empty");
           if (movers.state === "ok") chips.push(hcard("涨速榜", boardBad ? "warn" : "ok", "正常",
-            movers.src || "东财全市场涨速榜",
+            movers.src || "全市场涨速榜",
             healthTimeTxt(movers.at, movers.tryAt, true), "全市场（前60取样·前10展示）", boardExtra));
           else if (movers.state === "empty") chips.push(hcard("涨速榜", "bad", "空返回·无法判定",
-            "东财全市场涨速榜", healthTimeTxt(movers.at, movers.tryAt, false),
+            "全市场涨速榜", healthTimeTxt(movers.at, movers.tryAt, false),
             "空返回无法判定·不假零", boardExtra));
           else if (movers.state === "fail") chips.push(hcard("涨速榜", "warn", "降级自选·全市场断",
             "全市场断·降级固定候选", healthTimeTxt(movers.at, movers.tryAt, false),
             "降级口径·非全市场·不混算", boardExtra));
           else chips.push(hcard("涨速榜", "", "连接中",
-            "东财全市场涨速榜", healthTimeTxt(movers.at, movers.tryAt, false),
+            "全市场涨速榜", healthTimeTxt(movers.at, movers.tryAt, false),
             "待连通·暂无法判定", boardExtra));
           // 快讯
           if (news.state === "ok") {
             var nStale = news.at && !paused && (Date.now() - news.at.getTime() > 90000);
             chips.push(hcard("快讯", nStale ? "warn" : "ok", nStale ? "延迟" : "正常",
-              "东财财经快讯" + ((news.src || newsSrcName) ? "（" + (news.src || newsSrcName) + "）" : ""),
+              "备用源财经快讯" + ((news.src || newsSrcName) ? "（" + (news.src || newsSrcName) + "）" : ""),
               healthTimeTxt(news.at, news.tryAt, true),
               "只计标题·最新50条" + (nStale ? "·超90秒未更新" : "")));
           } else if (news.state === "empty" || news.state === "fail") chips.push(hcard("快讯", "bad",
             news.state === "empty" ? "空返回·无法判定" : "断·无法判定",
-            "东财快讯（主接口+备用源）",
+            "快讯（主接口+备用源）",
             healthTimeTxt(news.at, news.tryAt, false),
             "无法判定·不造假新闻" + (news.list.length ? "·保留最后数据已标注" : "")));
           else chips.push(hcard("快讯", "", "连接中",
-            "东财快讯（主接口切备用源）",
+            "快讯（主接口切备用源）",
             healthTimeTxt(news.at, news.tryAt, false), "待连通·暂无法判定·只计标题"));
           // 公告
           if (ann.state === "ok") {
             var aStale = ann.at && !paused && (Date.now() - ann.at.getTime() > 360000);
             chips.push(hcard("公告", aStale ? "warn" : "ok",
               ann.todayCount > 0 ? "新公告" + ann.todayCount + "条" : (aStale ? "延迟" : "正常"),
-              "东财公告接口" + (ann.src ? "（" + ann.src + "）" : ""),
+              "公告接口" + (ann.src ? "（" + ann.src + "）" : ""),
               healthTimeTxt(ann.at, ann.tryAt, true),
               "监测16只·今日新公告" + ann.todayCount + "条" + (aStale ? "·超6分钟未更新" : "")));
           } else if (ann.state === "empty" || ann.state === "fail") chips.push(hcard("公告", "bad",
             ann.state === "empty" ? "空返回·无法判定" : "断·无法判定",
-            "东财公告（直连+JSONP备用）",
+            "公告（直连+JSONP备用）",
             healthTimeTxt(ann.at, ann.tryAt, false),
             "无法判定有无新公告·不假零" + (ann.list.length ? "·保留最后数据已标注" : "")));
           else chips.push(hcard("公告", "", "连接中",
-            "东财公告（直连切JSONP备用）",
+            "公告（直连切JSONP备用）",
             healthTimeTxt(ann.at, ann.tryAt, false), "待连通·暂无法判定有无新公告"));
           setHtmlIfChanged(box, chips.join(""));
         }
@@ -4190,7 +3993,7 @@
           }
         }
         /* ---------- P0-2 消费 vs 芯片抢量 ----------
-           同口径成交额：东财行业板块同一接口同一时点求和，占比分母为
+           同口径成交额：行业板块同一接口同一时点求和，占比分母为
            两市成交额（沪+深指数）。涨停梯队取涨停池行业归类；中军量价
            取各方向容量标的（消费取板块成交额最大行业龙头样本不足时标
            无法判定，芯片取中芯国际/海光信息/寒武纪+588170）。
@@ -4222,7 +4025,7 @@
             settled = true; cleanup(); boardInFlight = false;
             boardAmt.state = empty ? "empty" : "fail";
             boardAmt.list = []; // 断源/空返回清旧数，面板标无法判定
-            boardFailStreak++; boardHostIdx++; // 换东财节点再试
+            boardFailStreak++; boardHostIdx++; // 换备用节点再试
             boardRetryAt = Date.now() + Math.min(15000 * Math.pow(2, boardFailStreak - 1), 120000);
             renderP0Grab(); renderHealth();
           }
@@ -4238,7 +4041,7 @@
             if (!list.length) { fail(true); return; }
             settled = true; cleanup(); boardInFlight = false;
             boardFailStreak = 0; boardRetryAt = 0;
-            boardAmt = { state: "ok", list: list, at: new Date(), tryAt: boardAmt.tryAt, src: "东方财富行业板块" };
+            boardAmt = { state: "ok", list: list, at: new Date(), tryAt: boardAmt.tryAt, src: "行情接口行业板块" };
             renderP0Grab(); renderHealth();
           };
           script.onerror = function () { fail(false); };
@@ -4476,14 +4279,14 @@ state: p0NewsState(title), ms: ms || 0});
 (ann.state === "ok" ? ann.list || [] : []).forEach(function (a) {
 push(a.name + "：" + a.title,
 a.displayDate? a.displayDate.slice(5) + " " + a.displayTime: "—",
-"东方财富公告", a.url, 0);
+"行情接口公告", a.url, 0);
 });
 // 快讯只计标题：重点方向命中或三态关键词命中才收录
 (news.state === "ok" ? news.list || [] : []).forEach(function (n) {
 var hit = (n.mainHits && n.mainHits.length) ||
 P0_NEWS_RISK.concat(P0_NEWS_DONE).some(function (k) { return n.title.indexOf(k)!== -1;});
 if (!hit) return;
-push(n.title, newsTimeShort(n.showtime), "东方财富快讯", n.url, n.ms || 0);
+push(n.title, newsTimeShort(n.showtime), "行情接口快讯", n.url, n.ms || 0);
 });
 var rank = { "证伪": 0, "兑现": 1, "预期": 2};
 items.sort(function (a, b) { return (rank[a.state] - rank[b.state]) || (b.ms - a.ms);});
@@ -5100,7 +4903,7 @@ renderP0News();
           if (!out.latch) out.latch = activeEntryLatch(it, q);
           return out;
         }
-        /* ---- 刷新回填：腾讯分时（1分钟粒度）补近45分钟量价样本 ----
+        /* ---- 刷新回填：分时（1分钟粒度）补近45分钟量价样本 ----
            只补背离加分样本；五档盘口无历史、吃单必须当下实时确认，推荐只在
            当下两重核心齐时按现价发布，不追认刷新前错过的价格。 */
         function ensureMinuteBackfill() {
@@ -5340,7 +5143,7 @@ renderP0News();
               if (pItem) pItem.classList.toggle("hot", promo.rate >= 50);
               pEl.textContent = promo.rate.toFixed(1) + "%";
               pSub.textContent = "昨日（" + promo.yKey + "）涨停 " + promo.base + " 只 → 今日再涨停 " + promo.hit + " 只" +
-                (zt.state === "backup" ? " · 今日涨停为同花顺备用口径" : "");
+                (zt.state === "backup" ? " · 今日涨停为备用口径" : "");
             } else if (promo.state === "fail" || zt.state === "fail" || zt.state === "empty") {
               if (pItem) pItem.classList.remove("hot");
               pEl.textContent = "无法判定";
@@ -5504,19 +5307,19 @@ renderP0News();
           }
           var ztEl = document.getElementById("mbZT"), ztSub = document.getElementById("mbZTSub");
           if (ztEl) {
-            if (zt.state === "ok") { ztEl.textContent = zt.pool.length + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 东方财富涨停池"; }
-            else if (zt.state === "backup") { ztEl.textContent = (zt.poolCount !== null ? zt.poolCount : zt.pool.length) + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 同花顺备用口径（东财主源" + (zt.downReason === "empty" ? "空返回" : "未连通") + "）"; }
+            if (zt.state === "ok") { ztEl.textContent = zt.pool.length + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 涨停池"; }
+            else if (zt.state === "backup") { ztEl.textContent = (zt.poolCount !== null ? zt.poolCount : zt.pool.length) + " 只"; if (ztSub) ztSub.textContent = "其中首板 " + zt.first.length + " 只 · 备用口径（主源" + (zt.downReason === "empty" ? "空返回" : "未连通") + "）"; }
             else if (zt.state === "fail" || zt.state === "empty") { ztEl.textContent = "无法判定"; if (ztSub) ztSub.textContent = "涨停池" + poolDownTxt(zt.state) + "，不显示旧数" + (zt.backupFail ? " · 备用也未连通" : " · 备用连接中"); }
           }
           var dtEl = document.getElementById("mbDT"), dtSub = document.getElementById("mbDTSub");
           if (dtEl) {
-            if (dt.state === "ok") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "东方财富跌停池"; }
-            else if (dt.state === "backup") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "新浪涨幅榜扫描备用估算（东财主源" + (dt.downReason === "empty" ? "空返回" : "未连通") + "）"; }
+            if (dt.state === "ok") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "跌停池"; }
+            else if (dt.state === "backup") { dtEl.textContent = dt.count + " 只"; if (dtSub) dtSub.textContent = "涨幅榜扫描备用估算（主源" + (dt.downReason === "empty" ? "空返回" : "未连通") + "）"; }
             else if (dt.state === "fail" || dt.state === "empty") { dtEl.textContent = "无法判定"; if (dtSub) dtSub.textContent = "跌停池" + poolDownTxt(dt.state) + "，不显示旧数" + (dt.backupFail ? " · 备用也未连通" : " · 备用连接中"); }
           }
         }
         /* ---------- 环境量能：两市成交额 vs 上一交易日（抱团思路量化） ----------
-           今日累计取沪+深指数成交额（与盘面条同口径）；上一交易日全天取东方财富指数日K成交额
+           今日累计取沪+深指数成交额（与盘面条同口径）；上一交易日全天取行情接口指数日K成交额
            （上证 1.000001 + 深证 0.399001，f57）。盘中按日内量能分布折算全天预估再对比，
            收盘后/非交易日按全天直比；任一数据不可用明确标无法判定，不拿旧数冒充。
            只作环境提示，不改推荐触发逻辑。 */
@@ -5576,7 +5379,7 @@ renderP0News();
                   return;
                 }
               }
-              // 当前节点失败：换下一个东财节点重试，全部失败才标无法判定（已有成功数据保留并按日期校验）
+              // 当前节点失败：换下一个备用节点重试，全部失败才标无法判定（已有成功数据保留并按日期校验）
               if (prevAmt.hostIdx < PREV_AMT_HOSTS.length - 1) {
                 prevAmt.hostIdx++;
                 fetchPrevAmount();
@@ -5710,7 +5513,7 @@ renderP0News();
             } else {
               ladder = true;
               ladderTxt = "昇腾梯队无晋级（无连板涨停）、昇腾新首板缺席（自选无首板）" +
-                (zt.state === "backup" ? "（同花顺备用口径）" : "");
+                (zt.state === "backup" ? "（备用口径）" : "");
             }
           } else {
             ladderTxt = weekend ? "周末无当日涨停池，梯队/首板无法判定"
@@ -5792,8 +5595,8 @@ renderP0News();
                 '<div class="ladder-names">' + escHtml(nameTxt) + '</div></div>';
             }
             box.innerHTML = bkRow("首板（备用口径）", zt.first) + bkRow("非首板（备用口径）", nonFirst) +
-              '<div class="ladder-empty" style="margin-top:8px;">东财主源' + (zt.downReason === "empty" ? "空返回" : "未连通") +
-              '，梯队为同花顺备用口径：只分首板/非首板' + (maxB !== null ? '，最高 ' + maxB + ' 板' : '') +
+              '<div class="ladder-empty" style="margin-top:8px;">主源' + (zt.downReason === "empty" ? "空返回" : "未连通") +
+              '，梯队为备用口径：只分首板/非首板' + (maxB !== null ? '，最高 ' + maxB + ' 板' : '') +
               '；严格连板分组无法判定，不冒充主源梯队。</div>';
             return;
           }
@@ -6288,7 +6091,7 @@ renderP0News();
           var now = shanghaiNow();
           var weekend = (now.day === 0 || now.day === 6);
           if (ztUsable() && !weekend) {
-            var srcTag = zt.state === "backup" ? "（同花顺备用口径）" : "";
+            var srcTag = zt.state === "backup" ? "（备用口径）" : "";
             if (now.mins >= 600) {
               setFail("nofirst", zt.first.length === 0 ? "on" : "off", "当日新首板 " + zt.first.length + " 只" + srcTag);
               setFail("no300", zt.first300.length === 0 ? "on" : "off", "当日 300 新首板 " + zt.first300.length + " 只" + srcTag);
@@ -6361,7 +6164,7 @@ renderP0News();
             }
           });
           evalSectorLinkage(); // 板块联动/首个跳水随每批立即判定
-          ensureMinuteBackfill(); // 刷新清内存后用腾讯分时回填近45分钟样本（异步队列，不阻塞判定）
+          ensureMinuteBackfill(); // 刷新清内存后用分时回填近45分钟样本（异步队列，不阻塞判定）
           computeYidongAll();
           evalZhongjun();
           evalFallbackLU();
@@ -7017,7 +6820,7 @@ renderP0News();
             sampleN: bk.ok ? bk.sampleN : null, lurePts: bk.ok ? bk.lurePts : null,
             maxCancelPct: bk.ok ? bk.maxCancelPct : null,
             askDropNoVol: bk.ok ? !!bk.askDropNoVol : null, thinJump: bk.ok ? !!bk.thinJump : null,
-            source: bk.ok ? "腾讯五档连续采样" : "无五档·无法判定",
+            source: bk.ok ? "五档连续采样" : "无五档·无法判定",
             freshSec: freshSec === null ? null : Math.round(freshSec * 10) / 10
           };
           // 两重齐且采样质量门过才推；强/试探只是置信标注
@@ -7271,7 +7074,7 @@ renderP0News();
         /* ---------- 收盘解读：今日已推荐个股的盘口与分时复盘 ----------
            15:00 后（或周末）在推荐列表每只下方增加：推荐时盘口状态（取锁定
            记录的盘口快照，旧记录从承接理由提取、没有标无法判定）、推荐后
-           分时走势与最高/最低/收盘相对推荐价涨跌（取当日腾讯分时 1 分钟
+           分时走势与最高/最低/收盘相对推荐价涨跌（取当日分时 1 分钟
            粒度、推荐分钟起算，分时取不到或日期不一致标无法判定、不估算）、
            判定对错一句话。分时图上同步标注推荐点位与布档点位（见图表层）。 */
         var recoReviewCache = {}; // sym -> {state: loading|ok|fail, day, date, pts, at}
@@ -7570,7 +7373,7 @@ renderP0News();
         function renderDip(scored, ebb, recoList) {
           var cardBox = document.getElementById("dipCard");
           var listBox = document.getElementById("dipList");
-          if (!cardBox || !listBox) return;
+          if (!cardBox) return;
           updatePriority();
           var todayRecs = dedupeRecoList(recoList || todayRecoList());
           var recMap = {};
@@ -7884,7 +7687,6 @@ renderP0News();
           var box = document.getElementById("valueList");
           var panel = document.getElementById("valuePanel");
           var ebbBox = document.getElementById("valueEbb");
-          if (!box) return;
           var failOn = FAIL_DEFS.filter(function (d) { return failState[d.key] && failState[d.key].state === "on"; }).length;
           var ebb = isEbb();
           if (panel) panel.classList.toggle("ebb", ebb);
@@ -7983,7 +7785,7 @@ renderP0News();
           }
         }
 
-        /* ---------- 东方财富涨停池（JSONP） ---------- */
+        /* ---------- 涨停池（JSONP） ---------- */
         function setZtStatus(html, warn) {
           var el = document.getElementById("ztStatus");
           if (el) { el.innerHTML = html; el.className = "zt-line" + (warn ? " warn" : ""); }
@@ -7994,7 +7796,7 @@ renderP0News();
           return names.join("、");
         }
         /* ---------- 池数据可靠性：主源空/断 → 标无法判定清旧数 → 切备用口径 ----------
-           涨停备用：同花顺涨停池（fetch，含首板判定）；跌停/炸板备用：新浪全市场涨幅榜扫描估算。
+           涨停备用：备用涨停池（fetch，含首板判定）；跌停/炸板备用：全市场涨幅榜扫描估算。
            备用也不可用时保持 fail/empty 状态，各处显示「无法判定」，绝不显示旧数。 */
         function poolRetryDelay(streak) { return Math.min(15000 * Math.pow(2, streak - 1), 120000); }
         function fetchJsonTimeout(url, ms) {
@@ -8046,7 +7848,7 @@ renderP0News();
               if (String(it.c).indexOf("300") === 0) new300.push(it);
             }
           });
-          var srcTag = state === "backup" ? "（同花顺备用口径）" : "";
+          var srcTag = state === "backup" ? "（备用口径）" : "";
           if (newFirst.length) {
             fireSignal("newfirst", "face", "新首板出现" + srcTag,
               "当日新首板共 <b>" + zt.first.length + " 只</b>：<b>" + escHtml(ztNameList(zt.first, 14)) + "</b>", true);
@@ -8064,12 +7866,12 @@ renderP0News();
             });
           }
           if (state === "backup") {
-            setZtStatus("涨停池：东财主源" + (zt.downReason === "empty" ? "空返回" : "未连通") +
-              "，已切同花顺备用口径 · 当日涨停 " + zt.poolCount + " 只 · 新首板 " + zt.first.length +
+            setZtStatus("涨停池：主源" + (zt.downReason === "empty" ? "空返回" : "未连通") +
+              "，已切备用口径 · 当日涨停 " + zt.poolCount + " 只 · 新首板 " + zt.first.length +
               " 只 · 300 新面孔 " + zt.first300.length + " 只 · 更新 " + fmtClock(zt.at) +
               " · 分支行业聚合无法判定", true);
           } else {
-            setZtStatus("涨停池：已连通东方财富 · 当日涨停 " + zt.poolCount + " 只 · 新首板 " +
+            setZtStatus("涨停池：已连通行情接口 · 当日涨停 " + zt.poolCount + " 只 · 新首板 " +
               zt.first.length + " 只 · 300 新面孔 " + zt.first300.length + " 只 · 更新 " + fmtClock(zt.at), false);
           }
           renderPoolDependents();
@@ -8080,8 +7882,8 @@ renderP0News();
           zt.pool = []; zt.poolCount = null; zt.first = []; zt.first300 = []; zt.source = "";
           ztFailStreak++;
           ztRetryAt = Date.now() + poolRetryDelay(ztFailStreak);
-          setZtStatus("涨停池" + poolDownTxt(state) + "（东方财富" + (state === "empty" ? "返回空池" : "接口无响应") +
-            "）· 新首板 / 300 新面孔无法判定，不显示旧数；正在启用同花顺备用口径，已启用自选涨停降级提示", true);
+          setZtStatus("涨停池" + poolDownTxt(state) + "（行情接口" + (state === "empty" ? "返回空池" : "接口无响应") +
+            "）· 新首板 / 300 新面孔无法判定，不显示旧数；正在启用备用口径，已启用自选涨停降级提示", true);
           removeSignal("newfirst");
           removeSignal("new300");
           branchCache = [];
@@ -8109,7 +7911,7 @@ renderP0News();
             }).filter(function (it) { return it.c; });
             if (!pool.length) { ztBackupFail(); return; }
             var total = resp.data.page && typeof resp.data.page.total === "number" ? resp.data.page.total : pool.length;
-            applyZtPool(pool, "backup", "同花顺涨停池", total);
+            applyZtPool(pool, "backup", "备用涨停池", total);
           }).catch(function () {
             poolBakInFlight.zt = false;
             if (zt.state !== "ok") ztBackupFail();
@@ -8117,10 +7919,10 @@ renderP0News();
         }
         function ztBackupFail() {
           zt.backupFail = true;
-          setZtStatus("涨停池" + poolDownTxt(zt.state) + " · 同花顺备用口径也未连通/空返回 · 新首板 / 300 新面孔无法判定，不显示旧数；已启用自选涨停降级提示", true);
+          setZtStatus("涨停池" + poolDownTxt(zt.state) + " · 备用口径也未连通/空返回 · 新首板 / 300 新面孔无法判定，不显示旧数；已启用自选涨停降级提示", true);
           renderPoolDependents();
         }
-        /* ---------- 新浪涨幅榜扫描（跌停/炸板备用口径） ---------- */
+        /* ---------- 涨幅榜扫描（跌停/炸板备用口径） ---------- */
         function sinaScan(asc, pages) {
           var reqs = [];
           for (var pg = 1; pg <= pages; pg++) {
@@ -8144,7 +7946,7 @@ renderP0News();
           var c = String(x.code || ""), n = String(x.name || "");
           if (c.indexOf("920") === 0 || c.indexOf("4") === 0 || c.indexOf("8") === 0) return false; // 北交口径不同，剔除
           if (n.indexOf("C") === 0 || n.indexOf("N") === 0) return false; // 新股无涨跌停限制，剔除
-          if (n.indexOf("ST") !== -1) return false; // 与东财池口径一致，剔除 ST
+          if (n.indexOf("ST") !== -1) return false; // 与备用源池口径一致，剔除 ST
           return true;
         }
         function sinaLimitPrice(x, up) {
@@ -8154,7 +7956,7 @@ renderP0News();
           var rate = (c.indexOf("300") === 0 || c.indexOf("301") === 0 || c.indexOf("688") === 0) ? 0.20 : 0.10;
           return Math.round(prev * (up ? 1 + rate : 1 - rate) * 100) / 100;
         }
-        /* ---------- 东方财富跌停池（JSONP）+ 新浪扫描备用 ---------- */
+        /* ---------- 跌停池（JSONP）+ 扫描备用 ---------- */
         function dtDown(state) {
           dt.state = state;
           dt.downReason = state;
@@ -8178,7 +7980,7 @@ renderP0News();
               return lim !== null && isFinite(price) && price <= lim + 0.001;
             });
             dt.state = "backup"; // 扫描成功且 0 只跌停是有效结果，不标无法判定
-            dt.source = "新浪涨幅榜扫描"; dt.count = hits.length; dt.at = new Date(); dt.backupFail = false;
+            dt.source = "涨幅榜扫描"; dt.count = hits.length; dt.at = new Date(); dt.backupFail = false;
             updateMarketBar(); renderEmo(); renderHealth();
           }).catch(function () {
             poolBakInFlight.dt = false;
@@ -8204,7 +8006,7 @@ renderP0News();
             var pool = (resp && resp.data && resp.data.pool) || null;
             if (!pool) { dtDown("fail"); return; }
             if (!pool.length) { dtDown("empty"); return; }
-            dt.state = "ok"; dt.source = "东方财富跌停池"; dtFailStreak = 0; dtRetryAt = 0;
+            dt.state = "ok"; dt.source = "跌停池"; dtFailStreak = 0; dtRetryAt = 0;
             dt.count = pool.length; dt.at = new Date(); dt.backupFail = false;
             updateMarketBar(); renderEmo(); renderHealth();
           };
@@ -8217,7 +8019,7 @@ renderP0News();
             beijingToday().replace(/-/g, "") + "&cb=__dtPoolCb&_=" + Date.now();
           document.head.appendChild(script);
         }
-        /* ---------- 东方财富炸板池（JSONP）+ 新浪扫描备用 ---------- */
+        /* ---------- 行情接口炸板池（JSONP）+ 扫描备用 ---------- */
         function zbDown(state) {
           zb.state = state;
           zb.downReason = state;
@@ -8241,7 +8043,7 @@ renderP0News();
               return lim !== null && isFinite(high) && isFinite(price) && high >= lim - 0.001 && price < lim - 0.001;
             });
             zb.state = "backup"; // 扫描成功且 0 只炸板是有效结果，不标无法判定
-            zb.source = "新浪涨幅榜扫描（下限估算）"; zb.count = hits.length; zb.at = new Date(); zb.backupFail = false;
+            zb.source = "涨幅榜扫描（下限估算）"; zb.count = hits.length; zb.at = new Date(); zb.backupFail = false;
             renderIndicators(); renderHealth();
           }).catch(function () {
             poolBakInFlight.zb = false;
@@ -8267,7 +8069,7 @@ renderP0News();
             var pool = (resp && resp.data && resp.data.pool) || null;
             if (!pool) { zbDown("fail"); return; }
             if (!pool.length) { zbDown("empty"); return; }
-            zb.state = "ok"; zb.source = "东方财富炸板池"; zbFailStreak = 0; zbRetryAt = 0;
+            zb.state = "ok"; zb.source = "行情接口炸板池"; zbFailStreak = 0; zbRetryAt = 0;
             zb.count = pool.length; zb.at = new Date(); zb.backupFail = false;
             renderIndicators(); renderHealth();
           };
@@ -8307,7 +8109,7 @@ renderP0News();
             if (!pool) { ztDown("fail"); return; }
             if (!pool.length) { ztDown("empty"); return; }
             ztFailStreak = 0; ztRetryAt = 0;
-            applyZtPool(pool, "ok", "东方财富涨停池", pool.length);
+            applyZtPool(pool, "ok", "涨停池", pool.length);
           };
           script.onerror = function () {
             if (settled) return;
@@ -8321,7 +8123,7 @@ renderP0News();
           document.head.appendChild(script);
         }
 
-        /* ---------- 盘中谁在拉：全市场涨速榜（东方财富 clist，JSONP） ---------- */
+        /* ---------- 盘中谁在拉：全市场涨速榜（行情接口 clist，JSONP） ---------- */
         function fmtAmtYuan(yuan) {
           if (!isFinite(yuan)) return "—";
           if (yuan >= 100000000) return (yuan / 100000000).toFixed(2) + "亿";
@@ -8363,7 +8165,7 @@ renderP0News();
           var mainHits = movers.list.slice(0, 10).filter(function (m) { return !!moverDirLabel(m.code); });
           if (st) {
             st.className = "mover-status";
-            st.textContent = "涨速榜：东方财富全市场 · 更新 " + (movers.at ? fmtClock(movers.at) : "—") +
+            st.textContent = "涨速榜：行情接口全市场 · 更新 " + (movers.at ? fmtClock(movers.at) : "—") +
               (mainHits.length ? " · 前10中已跟踪方向 " + mainHits.length + " 只：" + mainHits.map(function (m) { return m.name + "（" + moverDirLabel(m.code) + "）"; }).join("、") + " — 已跟踪方向资金在拉" : " · 前10无已跟踪方向 — 拉升在跟踪之外，结合新主线挖掘与分支面板看");
           }
           evalNewMainline();
@@ -8414,7 +8216,7 @@ renderP0News();
           renderHealth();
           evalNewMainline();
         }
-        // 东财 clist 统一解析：现价/涨幅/涨速/成交额/开盘涨幅（竞价结果）/流通市值/所属行业
+        // 备用源 clist 统一解析：现价/涨幅/涨速/成交额/开盘涨幅（竞价结果）/流通市值/所属行业
         // 行业字段拿不到时 industry 为空，新主线该路明确标无法判定，不猜题材
         function parseClistItem(d) {
           var open = parseFloat(d.f17), prev = parseFloat(d.f18);
@@ -8447,7 +8249,7 @@ renderP0News();
             var diff = resp && resp.data && resp.data.diff;
             if (!diff) { moverFail(false); return; }
             if (!diff.length) { moverFail(true); return; }
-            movers.state = "ok"; moverFailStreak = 0; moverRetryAt = 0; movers.at = new Date(); movers.src = "东财全市场涨速榜";
+            movers.state = "ok"; moverFailStreak = 0; moverRetryAt = 0; movers.at = new Date(); movers.src = "全市场涨速榜";
             movers.list = diff.map(parseClistItem).filter(function (m) { return m.code && isFinite(m.speed); });
             if (!movers.list.length) { moverFail(true); return; }
             renderMovers(); renderHealth();
@@ -8708,7 +8510,7 @@ renderP0News();
           return true;
         }
         function nmThemeShare(theme) {
-          // 概念成分映射：主题 -> 行业关键词，占比取东财行业板块同口径成交额
+          // 概念成分映射：主题 -> 行业关键词，占比取行业板块同口径成交额
           var kws = [theme];
           (typeof RADAR_THEMES !== "undefined" ? RADAR_THEMES : []).forEach(function (th) {
             if (th.name === theme) kws = kws.concat(th.ind || []);
@@ -9055,7 +8857,7 @@ renderP0News();
             "&fields=f12,f104,f105,f106&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
           document.head.appendChild(script);
         }
-        // 昨日涨停溢价：昨日涨停池个股今日涨幅均值/中位/红盘率 + 开盘溢价均值（腾讯批量行情）
+        // 昨日涨停溢价：昨日涨停池个股今日涨幅均值/中位/红盘率 + 开盘溢价均值（批量行情）
         function fetchYesterdayPremium(force) {
           if (yPremiumInFlight) return;
           if (!force && Date.now() - yPremiumAt < 60000) return;
@@ -9471,7 +9273,11 @@ renderP0News();
                   escHtml(c.identity) + '" aria-label="' + escHtml(c.name) + ' 点开看分时日K"><span class="bf-role">' +
                   escHtml(c.role) + "</span> <b>" + escHtml(c.name) + "</b> <small>" + escHtml(c.identity) +
                   '</small> <span class="' + cls(isFinite(c.pct) ? c.pct : 0) + '">' +
-                  fmtPrice(c.price) + " " + fmtPct(c.pct) + "</span></span>";
+                  fmtPrice(c.price) + " " + fmtPct(c.pct) + '</span> <small class="bf-vwap">距均价' +
+                  (c.vsVwap === null ? "—" : fmtSigned(c.vsVwap)) +
+                  (yidong[c.sym] && yidong[c.sym].level === "red" ? " · 异动压制" :
+                   yidong[c.sym] && yidong[c.sym].level === "yellow" ? " · 接近异动" : "") +
+                  "</small></span>";
               }).join("");
               var meta = d.core.filter(function (c) { return c.name; }).map(function (c) {
                 var risk = bfRiskTxt(c.sym, c.code, c.board, c.pct);
@@ -9578,38 +9384,6 @@ renderP0News();
               : '<div class="bf-miss" style="color:var(--up-ink);">分歧低吸触发已齐，见下方今日推荐。</div>') +
             tHtml);
         }
-        function simplifyFirstScreen() {
-          var dip = document.getElementById("dipWrap");
-          if (!dip) return;
-          if (!document.getElementById("dipMoreFold")) {
-            var det = document.createElement("details");
-            det.className = "dip-more"; det.id = "dipMoreFold";
-            det.innerHTML = "<summary>候选长列表与监控（折叠）</summary>";
-            ["rlMonitor", "dipList"].forEach(function (id) {
-              var el = document.getElementById(id);
-              if (el) det.appendChild(el);
-            });
-            var note = dip.querySelector(".dip-note");
-            if (note) det.appendChild(note);
-            dip.appendChild(det);
-          }
-          if (!document.getElementById("moreFold")) {
-            var more = document.createElement("details");
-            more.className = "more-fold"; more.id = "moreFold";
-            more.innerHTML = "<summary>更多（折叠）：新主线挖掘 · 三方结论 · 抱团思路</summary>";
-            ["nmWrap", "p0Verdict"].forEach(function (id) {
-              var el = document.getElementById(id);
-              if (el) more.appendChild(el);
-            });
-            var bt = document.querySelector(".baotuan");
-            if (bt) more.appendChild(bt);
-            if (window.innerWidth < 640) {
-              var hf = document.querySelector(".health-fold");
-              if (hf) more.appendChild(hf);
-            }
-            dip.parentNode.insertBefore(more, dip.nextSibling);
-          }
-        }
         /* ---------- 操盘手页：看市场 / 新主线 / 买入记录（实时更新） ----------
            与决策页同源数据：结论/指数/涨跌停/联动/方向强弱、新主线四路
            判定与观察池、今日买入锁定记录与近期历史。随每批行情刷新。 */
@@ -9617,7 +9391,7 @@ renderP0News();
           var mBox = document.getElementById("traderMarket");
           var nBox = document.getElementById("traderNewMain");
           var bBox = document.getElementById("traderBuys");
-          if (!mBox || !nBox || !bBox) return;
+          if (!bBox) return;
           var upd = document.getElementById("traderUpdated");
           if (upd) setTextIfChanged(upd, "自动刷新中（0.3–0.5秒）" +
             (lastQuoteTime ? " · 数据时间 " + fmtClock(lastQuoteTime) : " · 等待首笔行情"));
@@ -9664,15 +9438,12 @@ renderP0News();
                   " · 涨速 " + fmtSigned(m.speed);
               }).join("；")
             : "全市场涨速榜未连通，暂无法判定谁在拉";
-          setHtmlIfChanged(mBox,
-            '<div class="trader-line"><b>' + escHtml(concl ? concl.textContent : "判定中") + "</b></div>" +
+          if (mBox) setHtmlIfChanged(mBox,
             '<div class="trader-line">' + idxTxt("sh000001", "上证") + " · " + idxTxt("sz399001", "深证") +
               " · " + idxTxt("sz399006", "创业板") + " · " + idxTxt("sh000688", "科创50") +
               (amtOk ? " · 两市成交额 " + fmtAmt(amtSum) : "") + "</div>" +
             '<div class="trader-line">' + ztTxt + " · " + dtTxt + " · " + zbTxt +
               " · " + escHtml(sectorState.text) + "</div>" +
-            (envLine ? '<div class="trader-line">环境量能：' + escHtml(envLine.textContent) + "</div>" : "") +
-            (btLine ? '<div class="trader-line">' + escHtml(btLine.textContent) + "</div>" : "") +
             (dirCells ? '<div class="trader-grid">' + dirCells + "</div>" : "") +
             '<div class="trader-line"><b>盘中谁在拉：</b>' + moverTxt + "</div>");
           // --- 新主线 ---
@@ -9724,7 +9495,7 @@ renderP0News();
                 '<div class="trader-row-why">所属方向：' + escHtml(rec.theme) + " · " + escHtml(pk.reason) + "</div></div>";
             });
           });
-          setHtmlIfChanged(nBox, nHtml);
+          if (nBox) setHtmlIfChanged(nBox, nHtml);
           // --- 买入记录 ---
           // 操盘手已同步买入（固定记账，不依赖本机推荐锁定记录）
           var syncedBuys = [{
@@ -9848,8 +9619,8 @@ renderP0News();
           }
           if (zt.state === "backup") {
             branchCache = [];
-            box.innerHTML = '<div class="branch-empty">同花顺备用口径无行业字段，分支聚合无法判定，不冒充主源分支。</div>';
-            if (verdict) { verdict.className = "branch-verdict"; verdict.textContent = "分支判定：涨停池走同花顺备用口径（首板可判），但无行业聚合，资金轮动方向无法判定。"; }
+            box.innerHTML = '<div class="branch-empty">备用口径无行业字段，分支聚合无法判定，不冒充主源分支。</div>';
+            if (verdict) { verdict.className = "branch-verdict"; verdict.textContent = "分支判定：涨停池走备用口径（首板可判），但无行业聚合，资金轮动方向无法判定。"; }
             return;
           }
           if (zt.state !== "ok") {
@@ -9916,7 +9687,7 @@ renderP0News();
           evalFenli();
         }
 
-        /* ---------- 个股公告：自选 + 中位观察（东方财富公告接口 JSONP） ---------- */
+        /* ---------- 个股公告：自选 + 中位观察（公告接口 JSONP） ---------- */
         function annIsToday(it) {
           var today = beijingToday();
           return it.displayDate === today || it.noticeDate === today;
@@ -9929,14 +9700,14 @@ renderP0News();
           if (st) {
             if (ann.state === "ok") {
               st.className = "news-status";
-              st.textContent = "公告：已连通东方财富公告接口 · 监测自选 10（含燕东微、盛合晶微）+ 中位观察 3 + 量子 2 + 异动观察 1 共 16 只 · 今日新公告 " +
+              st.textContent = "公告：已连通公告接口 · 监测自选 10（含燕东微、盛合晶微）+ 中位观察 3 + 量子 2 + 异动观察 1 共 16 只 · 今日新公告 " +
                 ann.todayCount + " 条" +
                 (ann.list.length && ann.list[0].displayDate ? " · 最新一条 " + ann.list[0].displayDate.slice(5) + " " + ann.list[0].displayTime : "") +
                 (annLastFreshCount === null ? "" : (annLastFreshCount > 0 ? " · 本次新到 " + annLastFreshCount + " 条" : " · 本次无新公告")) +
                 " · 更新 " + (ann.at ? fmtClock(ann.at) : "—") + " · 约 2 分钟刷新";
             } else if (ann.state === "fail" || ann.state === "empty") {
               st.className = "news-status warn";
-              st.textContent = (ann.state === "empty" ? "公告空返回·无法判定（东方财富公告接口返回空）" : "公告接口未连通（东方财富公告接口无响应）") + " · 无法判定有无新公告，不造假、不显示假零；将自动重试。" +
+              st.textContent = (ann.state === "empty" ? "公告空返回·无法判定（公告接口返回空）" : "公告接口未连通（公告接口无响应）") + " · 无法判定有无新公告，不造假、不显示假零；将自动重试。" +
                 (ann.list.length ? "以下为最后一次数据（" + (ann.at ? fmtClock(ann.at) : "—") + "）。" : "");
             }
           }
@@ -10083,9 +9854,9 @@ renderP0News();
           }
         }
 
-        /* ---------- 消息面：东方财富财经快讯（脚本标签加载 ajaxResult） ---------- */
+        /* ---------- 消息面：财经快讯（脚本标签加载 ajaxResult） ---------- */
         var MAIN_KWS = ["华为", "昇腾", "鲲鹏", "鸿蒙", "DeepSeek", "算力", "信创", "燕东微", "半导体", "先进封装", "盛合晶微", "机器人", "量子", "稀土", "有色"];
-        // ind：东财行业名关键词，新主线挖掘把竞价/涨速的行业聚合归并到同一题材与快讯路对齐
+        // ind：行业名关键词，新主线挖掘把竞价/涨速的行业聚合归并到同一题材与快讯路对齐
         var RADAR_THEMES = [
           { name: "量子信息", kws: ["量子"], ind: ["量子"] },
           { name: "机器人", kws: ["人形机器人", "具身智能", "机器人", "减速器", "灵巧手"], ind: ["机器人", "自动化设备", "电机"] },
@@ -10137,7 +9908,7 @@ renderP0News();
         function newsFail(empty) {
           news.state = empty ? "empty" : "fail";
           newsThemeStats = []; newsHot = [];
-          setNewsStatus("快讯" + (empty ? "空返回·无法判定（东方财富财经快讯主备两路无可用快讯）" : "接口未连通（东方财富财经快讯主备两路均无响应）") + " · 消息面暂无法判定，不造假新闻；将每 30 秒自动重试。已保留最后一次数据（如有）。", true);
+          setNewsStatus("快讯" + (empty ? "空返回·无法判定（财经快讯主备两路无可用快讯）" : "接口未连通（财经快讯主备两路均无响应）") + " · 消息面暂无法判定，不造假新闻；将每 30 秒自动重试。已保留最后一次数据（如有）。", true);
           if (!news.list.length) {
             var ml = document.getElementById("newsMainList");
             if (ml) ml.innerHTML = '<div class="news-empty">快讯未连通，重点方向相关消息暂无法显示，不造假。</div>';
@@ -10242,7 +10013,7 @@ renderP0News();
             var nfb = document.getElementById("newsFoldBtn");
             if (nfb) { var ns = nfb.querySelector("span"); if (ns) ns.textContent = newsTlOpen ? "收起全部快讯" : "展开全部快讯（" + list.length + " 条）"; }
           }
-          setNewsStatus("快讯：已连通东方财富财经快讯" + (newsSrcName ? "（" + newsSrcName + "）" : "") + " · 本批 " + list.length + " 条 · 重点方向相关 " + mainItems.length + " 条" +
+          setNewsStatus("快讯：已连通财经快讯" + (newsSrcName ? "（" + newsSrcName + "）" : "") + " · 本批 " + list.length + " 条 · 重点方向相关 " + mainItems.length + " 条" +
             (newsHot.length ? " · 消息异动：" + newsHot.map(function (s) { return s.name; }).join("、") : "") +
             " · 最新一条 " + newsTimeShort(list[0].showtime) +
             " · 更新 " + (news.at ? fmtClock(news.at) : "—") + " · 约 30 秒刷新", false);
@@ -10327,7 +10098,7 @@ renderP0News();
             script.src = "https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_50_1_.html?_=" + Date.now();
             document.head.appendChild(script);
           }
-          // 主路：fetch 直连 JSON 接口（np-listapi，允许跨域，不依赖脚本执行）
+          // 主路：fetch 直连 JSON 接口
           if (window.fetch) {
             var ctrl = null, abortTimer = null;
             try {
@@ -10362,7 +10133,7 @@ renderP0News();
           });
         })();
 
-        /* ---------- 腾讯日K：异动压制偏离值 / 竞价量比原料（脚本标签 _var 方式） ---------- */
+        /* ---------- 日K：异动压制偏离值 / 竞价量比原料（脚本标签 _var 方式） ---------- */
         function fetchKline(sym, isIndex) {
           var varName = "__kl_" + sym + "_" + (++klineSeq);
           var settled = false;
@@ -10399,17 +10170,17 @@ renderP0News();
           INDICES.forEach(function (it) { fetchKline(it.sym, true); });
         }
 
-        /* ---------- JSONP fetch：腾讯主源 + 东财备用源自动切换 ----------
-           2026-12-07 故障修复：此前只有腾讯单源，腾讯超时/连不上时全页断粮、
+        /* ---------- JSONP fetch：主源 + 备用源自动切换 ----------
+           2026-12-07 故障修复：此前只有主源单源，主源超时/连不上时全页断粮、
            只能对同一死源指数退避重试，表现为「行情没刷新」。现改为双源：
-           腾讯连续失败 ≥2 次即切东财备用源（ulist 批量行情，字段映射回腾讯
+           主源连续失败 ≥2 次即切备用源（ulist 批量行情，字段映射回主源
            字段位，下游渲染/信号/竞价逻辑零改动），备用源期间每 45 秒探测
-           一次腾讯主源，恢复后自动切回。 */
-        var emActive = false;      // 当前是否走东财备用源
-        var txProbeAt = 0;         // 备用源期间下次探测腾讯主源的时间
+           一次主源，恢复后自动切回。 */
+        var emActive = false;      // 当前是否走备用源
+        var txProbeAt = 0;         // 备用源期间下次探测主源的时间
         var emHostIdx = 0;
         var EM_HOSTS = ["82.push2.eastmoney.com", "push2.eastmoney.com", "91.push2.eastmoney.com"];
-        var lastSrcName = "腾讯公开行情";
+        var lastSrcName = "公开行情";
         function markPollStart() {
           var nowMs = Date.now();
           if (lastPollStartedAt) lastPollIntervalMs = nowMs - lastPollStartedAt;
@@ -10483,11 +10254,11 @@ renderP0News();
           if (inFlight || paused) return;
           if (Date.now() < quoteRetryAt) { scheduleNextQuote(false); return; } // 退避到点自动重试
           if (emActive && Date.now() < txProbeAt) { fetchQuotesEm(); return; }
-          fetchQuotesTx(emActive); // emActive 时本次为探测腾讯主源
+          fetchQuotesTx(emActive); // emActive 时本次为探测主源
         }
         function fetchQuotesTx(isProbe) {
           inFlight = true;
-          quoteHealth.tryAt = new Date(); quoteHealth.trySrc = "腾讯公开行情";
+          quoteHealth.tryAt = new Date(); quoteHealth.trySrc = "公开行情";
           markPollStart();
           var items = ALL.concat(nmWatchItems()); // 新主线观察池个股同批接入实时行情与五档采样
           var symbols = items.map(function (it) { return it.sym; }).join(",");
@@ -10516,7 +10287,7 @@ renderP0News();
             }
             noteQuoteFail();
             if (quoteFailStreak >= 2 && !emActive) {
-              // 腾讯连续失败 ≥2 次：切东财备用源，清除退避让备用源下一轮立即接管（恢复首批成功提速至300ms）
+              // 主源连续失败 ≥2 次：切备用源，清除退避让备用源下一轮立即接管（恢复首批成功提速至300ms）
               emActive = true;
               txProbeAt = Date.now() + 45000;
               quoteFailStreak = 0; quoteRetryAt = 0;
@@ -10544,7 +10315,7 @@ renderP0News();
               cleanup();
               inFlight = false;
               emActive = false;
-              quoteSuccess("腾讯公开行情", got);
+              quoteSuccess("公开行情", got);
             } else {
               fail("empty"); // 脚本返回但无可用行情 = 空返回，标无法判定不假零
             }
@@ -10563,7 +10334,7 @@ renderP0News();
         }
         function fetchQuotesEm() {
           inFlight = true;
-          quoteHealth.tryAt = new Date(); quoteHealth.trySrc = "东方财富备用行情";
+          quoteHealth.tryAt = new Date(); quoteHealth.trySrc = "备用行情";
           markPollStart();
           var host = EM_HOSTS[emHostIdx % EM_HOSTS.length];
           var settled = false;
@@ -10579,7 +10350,7 @@ renderP0News();
             settled = true;
             cleanup();
             inFlight = false;
-            emHostIdx++; // 换一个东财节点再试
+            emHostIdx++; // 换一个备用节点再试
             noteQuoteFail();
             lastFetchMs = fetchStartedAt ? Date.now() - fetchStartedAt : null;
             failStatus(reason);
@@ -10597,7 +10368,7 @@ renderP0News();
             ALL.concat(nmWatchItems()).forEach(function (it) {
               var d = byCode[it.code];
               if (!d || !isFinite(parseFloat(d.f2))) return;
-              // 映射到腾讯字段位，renderQuote / buildTags / 竞价快照共用同一解析
+              // 映射到主源字段位，renderQuote / buildTags / 竞价快照共用同一解析
               var f = [];
               for (var i = 0; i < 40; i++) f.push("0");
               f[3] = String(d.f2);                            // 现价
@@ -10618,7 +10389,7 @@ renderP0News();
               settled = true;
               cleanup();
               inFlight = false;
-              quoteSuccess("东方财富备用行情", got);
+              quoteSuccess("备用行情", got);
             } else {
               fail("empty");
             }
@@ -10637,7 +10408,7 @@ renderP0News();
           if (timer) { clearTimeout(timer); timer = null; }
         }
 
-        /* ---------- 图表层：分时 / 日K（Canvas 手绘，腾讯 ifzq 接口，不引外部图表库） ---------- */
+        /* ---------- 图表层：分时 / 日K（Canvas 手绘，图表接口，不引外部图表库） ---------- */
         var chart = { open: false, it: null, tab: "minute", seq: 0, timer: null, liveTimer: null,
                       min: null, minState: "idle", minAt: null, minDate: "",
                       k: null, kState: "idle" };
@@ -10753,12 +10524,12 @@ renderP0News();
           var lvlTxt = isXJ ? " · 已标 6.99 压力 / 5.83 失效" : chart.it.sym === RONGLIAN.sym
             ? (rlLevelsExpired() ? " · 荣联 12.65/12.11 为 " + RL_LEVEL_DAY.slice(5) + " 单日研判，已过期不标线" : " · 已标 12.65 突破 / 12.11 失效") : "";
           if (chart.tab === "minute") {
-            if (chart.minState === "ok") st.textContent = "分时 · " + (chart.minDate || "最近交易日") + " · 腾讯分时接口" + (chart.minAt ? " · 更新 " + fmtClock(chart.minAt) : "") + (isTrading() ? " · 线头1秒刷新·线身1分钟粒度约5秒拉取" : " · 非交易时段显示最近交易日") + (chart.min && chart.min.volOk ? " · 下方每分钟量柱" : " · 分时量无法判定（接口无累计量）") + lvlTxt + chartMarkStatusTxt() + chartGateTxt();
-            else if (chart.minState === "fail") st.textContent = "分时接口未连通（腾讯 minute 接口无响应），不画假图 · 关闭后重新点开可重试";
+            if (chart.minState === "ok") st.textContent = "分时 · " + (chart.minDate || "最近交易日") + " · 分时接口" + (chart.minAt ? " · 更新 " + fmtClock(chart.minAt) : "") + (isTrading() ? " · 线头1秒刷新·线身1分钟粒度约5秒拉取" : " · 非交易时段显示最近交易日") + (chart.min && chart.min.volOk ? " · 下方每分钟量柱" : " · 分时量无法判定（接口无累计量）") + lvlTxt + chartMarkStatusTxt() + chartGateTxt();
+            else if (chart.minState === "fail") st.textContent = "分时接口未连通（主源 minute 接口无响应），不画假图 · 关闭后重新点开可重试";
             else st.textContent = "分时数据连接中…";
           } else {
-            if (chart.kState === "ok") st.textContent = "日 K · 近 60 个交易日 · 红涨绿跌 · 含 MA5 / MA10 / MA20 与成交量 · 腾讯日 K 接口" + lvlTxt;
-            else if (chart.kState === "fail") st.textContent = "日 K 接口未连通（腾讯 fqkline 接口无响应），不画假图 · 关闭后重新点开可重试";
+            if (chart.kState === "ok") st.textContent = "日 K · 近 60 个交易日 · 红涨绿跌 · 含 MA5 / MA10 / MA20 与成交量 · 日K 接口" + lvlTxt;
+            else if (chart.kState === "fail") st.textContent = "日 K 接口未连通（主源 fqkline 接口无响应），不画假图 · 关闭后重新点开可重试";
             else st.textContent = "日 K 数据连接中…";
           }
         }
@@ -11577,7 +11348,6 @@ renderP0News();
         });
 
         relocatePanels();
-        simplifyFirstScreen();
         setupRulesFolds();
         buildSkeleton();
         buildFailRows();
