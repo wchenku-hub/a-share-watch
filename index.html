@@ -2200,6 +2200,23 @@
         .bf-stock-tag { display: none; }
         .bf-stock { gap: 5px; }
       }
+      /* ===== 解盘（09:25–10:00 靠前，10:00 后下移）：时间线短句，最多 3 条 =====
+         order 与相邻块同值、靠 DOM 先后定序：top 与今日推荐同为 1 且在其后，
+         bottom 与板块承接最强同为 5 且在其后；不改现有 1–5 编号与顺序。 */
+      #jiepanWrap { order: 1 !important; }
+      #jiepanWrap[data-place="bottom"] { order: 5 !important; }
+      #jiepanWrap[hidden] { display: none !important; }
+      .jiepan-line { display: flex; gap: 9px; align-items: baseline; padding: 6px 1px; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+      .jiepan-line:first-child { padding-top: 7px; }
+      .jiepan-line:last-child { border-bottom: none; padding-bottom: 1px; }
+      .jiepan-line.latest { color: var(--ink); font-weight: 700; }
+      .jiepan-time { flex: none; font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--amber-ink); font-variant-numeric: tabular-nums; }
+      .jiepan-line:not(.latest) .jiepan-time { color: var(--ink-3); }
+      .jiepan-txt { min-width: 0; }
+      @media (max-width: 640px) {
+        .jiepan-line { font-size: 13px; gap: 7px; padding: 5px 0; }
+        .jiepan-time { font-size: 12px; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2221,6 +2238,11 @@
       <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>今日推荐</span></div>
         <div id="dipCard"><div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div></div>
+      </section>
+
+      <section class="bf-panel" id="jiepanWrap" aria-label="解盘" hidden>
+        <div class="bf-head"><span class="bf-title">解盘</span></div>
+        <div id="jiepanBody"></div>
       </section>
 
       <section class="envbar" id="envBar" aria-label="环境情绪">
@@ -3513,6 +3535,7 @@
           if (typeof yPremium !== "undefined" && yPremium) yPremium = { state: "pending", avg: null, openAvg: null, median: null, redRatio: null, n: 0, total: 0, at: null, day: "", why: "" };
           if (typeof bfExtraQuotes !== "undefined") bfExtraQuotes = {};
           if (typeof bfDynItems !== "undefined") { bfDynItems = []; bfDynSig = ""; }
+          if (typeof jiepanState !== "undefined") jiepanState = { sig: "", lines: [] }; // 跨日清解盘，不沿用昨日解读
           ann = { state: "pending", list: [], at: null, tryAt: null, src: "", trySrc: "", known: {}, seenInit: false, unseenNew: false, todayCount: 0 };
           news = { state: "pending", list: [], at: null, tryAt: null, src: "" }; newsSrcName = ""; newsKnownIds = {}; newsSeenInit = false; newsFreshIds = {}; newsLastFreshCount = null; newsHot = []; newsThemeStats = [];
           if (typeof kline60 !== "undefined") { kline60 = {}; kline60At = {}; }
@@ -9058,6 +9081,7 @@ renderP0News();
         var yPremiumSeq = 0;
         var yPremiumInFlight = false, yPremiumAt = 0;
         var bfCache = { at: 0, dirs: null, env: null };
+        var jiepanState = { sig: "", lines: [] }; // 解盘时间线：证据签名变化才新增一条，最多留最新 3 条
         var bfItemRegistry = {}; // 主线成分股登记：非自选个股点开也能看分时/日K（findItem 兜底）
         var lastDipInfos = [];
         var bfExtraQuotes = {}; // 动态核心股补抓行情（开盘/昨收/均价），不进五档判定
@@ -9177,6 +9201,181 @@ renderP0News();
             rows.map(function (r) {
               return escHtml(r.name) + " <span class=\"num " + cls(r.prem) + "\">" + fmtSigned(r.prem) + "</span>";
             }).join(" · ");
+        }
+        /* ---------- 解盘：09:25 竞价定格后靠前 35 分钟，10:00 后自动移到下面 ----------
+           只用页面已有证据（bfCompute 的 env/dirs + 竞价核心溢价同源口径）做
+           结构定性：修复还是亏钱效应、谁有主动性/先手、低位新方向、旧线核心
+           是否失效/退潮、相对独立抗跌与情绪博弈区分。不给买卖指令。
+           证据签名变化才新增一条时间线短句，最多留最新 3 条，防每 tick 刷屏；
+           缺数只显示一条无法判定，不拿旧解读冒充实时。 */
+        function bfAuctionAvg(coreDirs) {
+          // 与 bfAuctionHtml 同源：核心股开盘价/昨收-1 的均值；非今日行情不计
+          var seen = {}, vals = [], today = beijingToday();
+          (coreDirs || []).forEach(function (d) {
+            (d.core || []).forEach(function (c) {
+              if (!c.sym || !c.name || seen[c.sym]) return;
+              seen[c.sym] = 1;
+              var q = bfQuoteAny(c.sym);
+              if (!q || !isFinite(q.open) || q.open <= 0 || !isFinite(q.prevClose) || q.prevClose <= 0) return;
+              var day = q.day || (q.qt ? quoteDay(q.qt) : "");
+              if (day && day !== today) return;
+              vals.push((q.open / q.prevClose - 1) * 100);
+            });
+          });
+          return vals.length ? vals.reduce(function (a, v) { return a + v; }, 0) / vals.length : null;
+        }
+        function jiepanPlacement(mins, weekday) {
+          if (weekday === 0 || weekday === 6) return "hidden"; // 周末不显示
+          if (mins < 565 || mins > 900) return "hidden"; // 09:25 前、15:00 后不显示
+          return mins < 600 ? "top" : "bottom"; // 09:25–10:00 靠前，10:00 起下移
+        }
+        function jpNum(v) { return typeof v === "number" && isFinite(v); }
+        function jpSigned(v) { return (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }
+        function jiepanPremBand(v) {
+          if (!jpNum(v)) return "na";
+          return v >= 1 ? "hi" : v >= 0 ? "pos" : v >= -1 ? "neg" : "bad";
+        }
+        function jiepanSignature(env, dirs, auctionAvg) {
+          dirs = dirs || [];
+          var top2 = dirs.slice(0, 2).map(function (d) { return d.name + ":" + (d.grade || ""); }).join(",");
+          var ebb = dirs.filter(function (d) { return d.leaderDead || d.grade === "退潮"; })
+            .map(function (d) { return d.name; }).join(",");
+          return [(env && env.phase) || "", top2, ebb,
+            jiepanPremBand(env ? env.prem : null), jiepanPremBand(auctionAvg)].join("|");
+        }
+        function jiepanBuildLines(env, dirs, auctionAvg, hhmm) {
+          dirs = dirs || [];
+          var prem = env && jpNum(env.prem) ? env.prem : null;
+          var auc = jpNum(auctionAvg) ? auctionAvg : null;
+          var known = dirs.filter(function (d) { return d.grade && d.grade !== "无法判定"; });
+          var missing = [];
+          if (!env || !env.phase || env.phase === "无法判定") {
+            missing.push(env && env.missing && env.missing.length ? env.missing.join("、") : "环境情绪");
+          }
+          if (!known.length) missing.push("主线强弱");
+          if (prem === null && auc === null) missing.push("昨日涨停溢价/竞价核心溢价");
+          if (missing.length) {
+            return [hhmm + " 解盘无法判定（缺" + missing.join("、") + "，不拿旧解读冒充实时）"];
+          }
+          var top = dirs[0] && (dirs[0].grade === "强" || dirs[0].grade === "中") && !dirs[0].leaderDead
+            ? dirs[0] : null;
+          var ebb = dirs.filter(function (d) { return d.leaderDead || d.grade === "退潮"; });
+          var phase = env.phase;
+          var premBad = (prem !== null && prem < -1) || (auc !== null && auc < -1);
+          var premGood = (prem !== null && prem >= 0) || (auc !== null && auc >= 0);
+          var repair = (phase === "修复" || phase === "扩张" || phase === "高潮") && !premBad && premGood;
+          var weak = phase === "退潮" || phase === "冰点" || premBad;
+          var evParts = [];
+          if (prem !== null) evParts.push("昨日涨停溢价" + jpSigned(prem));
+          if (auc !== null) evParts.push("竞价核心溢价" + jpSigned(auc));
+          var ev = evParts.length ? "（" + evParts.join("·") + "）" : "";
+          var clauses = [];
+          if (phase === "高潮" && repair) {
+            clauses.push("情绪高潮、竞价溢价不差" + ev + "，" +
+              (top ? top.name + "有先手，后续看分歧承接" : "主线先手未确认"));
+          } else if (repair) {
+            clauses.push("竞价修复亏钱效应" + ev + "，" +
+              (top ? top.name + "有先手" : "但主线未确认谁有先手，不硬凑"));
+          } else if (weak) {
+            clauses.push("亏钱效应未修复" + ev + "，先看核心承接");
+          } else {
+            clauses.push("竞价修复未确认" + ev + "，亏钱效应还在，先看核心承接");
+          }
+          if (top) {
+            var leader = top.leader || (top.core && top.core[0]);
+            var capacity = top.capacity || (top.core && top.core[1]);
+            var named = [];
+            if (leader && leader.name && (jpNum(leader.pct) || (jpNum(leader.board) && leader.board >= 1))) {
+              named.push("龙头" + leader.name);
+            }
+            if (capacity && capacity.name && (!leader || capacity.name !== leader.name) &&
+                (jpNum(capacity.pct) || (jpNum(capacity.board) && capacity.board >= 1))) {
+              named.push("中军" + capacity.name);
+            }
+            var active = top.name + "有主动性" + (named.length ? "，" + named.join("、") : "，核心待确认");
+            if (jpNum(top.ztCount) && top.ztCount >= 5) active += "，梯队有扩散（涨停" + top.ztCount + "只）";
+            clauses.push(active);
+          } else if (!repair) {
+            clauses.push("暂无强/中主线确认主动性");
+          }
+          var lowCands = dirs.filter(function (d) {
+            return (d.grade === "强" || d.grade === "中") && !d.leaderDead &&
+              jpNum(d.ztFirst) && d.ztFirst >= 3 && jpNum(d.maxBoard) && d.maxBoard <= 2;
+          }).sort(function (a, b) {
+            return (b.ztFirst - a.ztFirst) || ((b.score || 0) - (a.score || 0));
+          });
+          var low = lowCands.filter(function (d) { return !top || d.name !== top.name; })[0] ||
+            lowCands[0] || null;
+          if (low && top && low.name === top.name) {
+            clauses.push("低位扩散主要在" + low.name + "，首板" + low.ztFirst + "只、最高" + low.maxBoard + "板");
+          } else if (low) {
+            clauses.push("低位新方向看" + low.name + "，首板" + low.ztFirst + "只、最高" + low.maxBoard + "板");
+          } else {
+            clauses.push("低位新方向未确认，不硬凑");
+          }
+          if (ebb.length) {
+            var ebbTxt = ebb.slice(0, 2).map(function (d) { return d.name; }).join("、") +
+              "核心失效/退潮，只剩活口看承接";
+            var indep = null;
+            ebb.forEach(function (d) {
+              (d.core || []).forEach(function (c) {
+                if (!indep && c.name && jpNum(c.vsVwap) && c.vsVwap >= 0 &&
+                    jpNum(c.pct) && c.pct >= -1) indep = c;
+              });
+            });
+            if (indep) ebbTxt += "，" + indep.name + "相对独立抗跌，其余情绪博弈品种退潮明显";
+            clauses.push(ebbTxt);
+          }
+          // 短句最多3条：超出部分（如低位+退潮同时成立）合并进第3条，不丢信息
+          if (clauses.length > 3) {
+            clauses = clauses.slice(0, 2).concat([clauses.slice(2).join("；")]);
+          }
+          clauses[0] = hhmm + " " + clauses[0];
+          return clauses;
+        }
+        function renderJiepan(bf) {
+          var wrap = document.getElementById("jiepanWrap");
+          var body = document.getElementById("jiepanBody");
+          if (!wrap || !body || !bf) return;
+          var now = shanghaiNow();
+          var place = jiepanPlacement(now.mins, now.day);
+          if (place === "hidden") {
+            wrap.hidden = true;
+            setHtmlIfChanged(body, "");
+            return;
+          }
+          var anchor = document.getElementById(place === "top" ? "dipWrap" : "supportWrap");
+          if (anchor && anchor.parentNode && wrap.previousElementSibling !== anchor) {
+            anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+          }
+          wrap.setAttribute("data-place", place);
+          wrap.hidden = false;
+          function pad(n) { return (n < 10 ? "0" : "") + n; }
+          var hhmm = pad(Math.floor(now.mins / 60)) + ":" + pad(now.mins % 60);
+          var dirs = bf.dirs || [];
+          var coreDirs = dirs.filter(function (d) { return d.grade !== "退潮"; }).slice(0, 2);
+          if (!coreDirs.length && dirs.length) coreDirs = dirs.slice(0, 1);
+          var auctionAvg = bfAuctionAvg(coreDirs);
+          var clauses = jiepanBuildLines(bf.env, dirs, auctionAvg, hhmm);
+          var isNa = clauses.length === 1 && clauses[0].indexOf("解盘无法判定") !== -1;
+          if (isNa) {
+            // 缺数只显示这一条；已存时间线不展示、不冒充实时，数据恢复后再按签名续上
+            setHtmlIfChanged(body, '<div class="jiepan-line latest"><span class="jiepan-time">' +
+              escHtml(clauses[0].slice(0, 5)) + '</span><span class="jiepan-txt">' +
+              escHtml(clauses[0].slice(6)) + "</span></div>");
+            return;
+          }
+          var sig = jiepanSignature(bf.env, dirs, auctionAvg);
+          if (sig !== jiepanState.sig) {
+            jiepanState.sig = sig;
+            jiepanState.lines.unshift(clauses.join("；") + "。");
+            jiepanState.lines = jiepanState.lines.slice(0, 3);
+          }
+          setHtmlIfChanged(body, jiepanState.lines.map(function (line, i) {
+            return '<div class="jiepan-line' + (i === 0 ? " latest" : "") +
+              '"><span class="jiepan-time">' + escHtml(line.slice(0, 5)) +
+              '</span><span class="jiepan-txt">' + escHtml(line.slice(6)) + "</span></div>";
+          }).join(""));
         }
         function bfNormTheme(name) {
           if (!name) return "";
@@ -10119,6 +10318,7 @@ renderP0News();
               : '<div class="bf-empty">核心无法判定：主线梯队未确认，后排不进。</div>');
           }
           renderSupportStrongest(bf);
+          renderJiepan(bf); // 解盘随现有渲染刷新：到点自动下移，签名变化才新增一条
         }
         function bfSupplyRefill(sym) {
           var arr = bookHist[sym] || [];
