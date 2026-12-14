@@ -2382,6 +2382,16 @@
           if (!el || el.className === clsName) return false;
           el.className = clsName; return true;
         }
+        // JSONP 回调清理：超时/完成先换 noop 保留 120 秒，迟到响应不再抛
+        // "__xxx is not defined"；到期且仍是该 noop 才删（防误删新一轮回调）。
+        function retireCb(name) {
+          if (!name) return;
+          var noop = function () {};
+          try { window[name] = noop; } catch (e) { return; }
+          setTimeout(function () {
+            try { if (window[name] === noop) delete window[name]; } catch (e) {}
+          }, 120000);
+        }
 
         var prevPrice = {};
         var lastOkAt = null;      // 本地时间：最后一次成功更新
@@ -3472,14 +3482,17 @@
           nmWatch = {}; nmRenderSig = ""; restoreNmWatch();
           branchCache = []; fenli = { active: false, moverNames: [], branchNames: [] };
           klineData = {}; yidong = {}; histKFetching = {}; histKDone = {};
-          promo = { state: "pending", rate: null, hit: 0, base: 0, yKey: "" }; promoBaseCodes = null;
+          promo = { state: "pending", rate: null, hit: 0, base: 0, yKey: "" }; promoBaseCodes = null; promoBaseItems = [];
+          if (typeof yPremium !== "undefined" && yPremium) yPremium = { state: "pending", avg: null, openAvg: null, median: null, redRatio: null, n: 0, total: 0, at: null, day: "", why: "" };
+          if (typeof bfExtraQuotes !== "undefined") bfExtraQuotes = {};
+          if (typeof bfDynItems !== "undefined") { bfDynItems = []; bfDynSig = ""; }
           ann = { state: "pending", list: [], at: null, tryAt: null, src: "", trySrc: "", known: {}, seenInit: false, unseenNew: false, todayCount: 0 };
           news = { state: "pending", list: [], at: null, tryAt: null, src: "" }; newsSrcName = ""; newsKnownIds = {}; newsSeenInit = false; newsFreshIds = {}; newsLastFreshCount = null; newsHot = []; newsThemeStats = [];
           if (typeof kline60 !== "undefined") { kline60 = {}; kline60At = {}; }
           buildSkeleton(); buildFailRows();
           renderSignalLog(); renderRecoHistory(); renderTodayRecoList(todayRecoList());
           renderDip([], false, todayRecoList()); renderRonglian(); updateTomorrowStale(); renderHealth();
-          fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(); fetchPrevAmount();
+          fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(true); fetchPrevAmount();
           fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchGainers(); fetchBoardAmt(); fetchNews(); fetchAnnouncements();
           renderP0All();
           renderNewMainline();
@@ -3785,7 +3798,7 @@
             settled = true;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            retireCb(varName);
             delete histKFetching[sym];
             var node = resp && resp.data && resp.data[sym];
             var arr = node && (node.qfqday || node.day);
@@ -5032,7 +5045,7 @@ renderP0News();
             settled = true;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            retireCb(varName);
             var node = resp && resp.data && resp.data[sym];
             var dayNode = node && node.data;
             var arr = dayNode && dayNode.data;
@@ -5253,12 +5266,17 @@ renderP0News();
           promo.state = "ok"; promo.hit = hit; promo.base = base; promo.rate = hit / base * 100;
           renderIndicators();
         }
-        function fetchPromoBase() {
+        var promoBaseInFlight = false, promoBaseAt = 0;
+        function fetchPromoBase(force) {
+          if (promoBaseInFlight) return;
+          if (!force && Date.now() - promoBaseAt < (promoBaseItems.length ? 300000 : 60000)) return;
           if (!emoDates.length) emoDates = buildEmoDates();
           if (emoDates.length < 2) return;
+          promoBaseInFlight = true; promoBaseAt = Date.now();
           var y = emoDates[emoDates.length - 2];
           promo.yKey = y.label;
           emoFetchPool("zt", y.key, function (pool) {
+            promoBaseInFlight = false;
             if (pool) {
               var codes = {};
               pool.forEach(function (it) { if (it.c) codes[String(it.c)] = true; });
@@ -5267,7 +5285,13 @@ renderP0News();
                 .map(function (it) { return { code: String(it.c), name: it.n || "", board: lbcOfItem(it) }; });
               computePromo();
               if (typeof fetchYesterdayPremium === "function") fetchYesterdayPremium(true);
-            } else if (promo.state !== "ok") { promo.state = "fail"; renderIndicators(); }
+            } else {
+              if (promo.state !== "ok") { promo.state = "fail"; renderIndicators(); }
+              if (typeof yPremium !== "undefined" && yPremium.state !== "ok") {
+                yPremium.state = "fail"; yPremium.why = "昨日涨停池未连通/空返回";
+                if (typeof bfCache !== "undefined") { bfCache.at = 0; renderBoardFramework(); }
+              }
+            }
           });
         }
 
@@ -5426,7 +5450,7 @@ renderP0News();
             settled = true;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            retireCb(cbName);
             done(rows);
           }
           window[cbName] = function (resp) {
@@ -5749,7 +5773,7 @@ renderP0News();
             settled = true;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            retireCb(cbName);
             done(pool);
           }
           window[cbName] = function (resp) {
@@ -7210,7 +7234,7 @@ renderP0News();
             settled = true;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            retireCb(varName);
             var node = resp && resp.data && resp.data[sym];
             var dayNode = node && node.data;
             var arr = dayNode && dayNode.data;
@@ -7994,13 +8018,13 @@ renderP0News();
           zt.poolCount = (typeof totalCount === "number" && totalCount > 0) ? totalCount : pool.length;
           zt.backupFail = false;
           zt.first = pool.filter(function (it) { return lbcOfItem(it) === 1; });
-          zt.first300 = zt.first.filter(function (it) { return String(it.c || "").indexOf("300") === 0; });
+          zt.first300 = zt.first.filter(function (it) { var c = String(it.c || ""); return c.indexOf("300") === 0 || c.indexOf("301") === 0; });
           var newFirst = [], new300 = [];
           zt.first.forEach(function (it) {
             if (it.c && !zt.known[it.c]) {
               zt.known[it.c] = true;
               newFirst.push(it);
-              if (String(it.c).indexOf("300") === 0) new300.push(it);
+              if (String(it.c).indexOf("300") === 0 || String(it.c).indexOf("301") === 0) new300.push(it);
             }
           });
           var srcTag = state === "backup" ? "（备用口径）" : "";
@@ -8959,21 +8983,69 @@ renderP0News();
            吃卖档一律按五档连续采样推断，不宣称主动吃单。 */
         var breadth = { state: "pending", up: null, down: null, flat: null, at: null, tryAt: null };
         var breadthInFlight = false, breadthHostIdx = 0, breadthRetryAt = 0, breadthFailStreak = 0;
-        var yPremium = { state: "pending", avg: null, openAvg: null, median: null, redRatio: null, n: 0, total: 0, at: null, day: "" };
+        var yPremium = { state: "pending", avg: null, openAvg: null, median: null, redRatio: null, n: 0, total: 0, at: null, day: "", why: "" };
+        var yPremiumSeq = 0;
         var yPremiumInFlight = false, yPremiumAt = 0;
         var bfCache = { at: 0, dirs: null, env: null };
         var bfItemRegistry = {}; // 主线成分股登记：非自选个股点开也能看分时/日K（findItem 兜底）
         var lastDipInfos = [];
         var bfExtraQuotes = {}; // 动态核心股补抓行情（开盘/昨收/均价），不进五档判定
         var bfExtraInFlight = false, bfExtraAt = 0;
+        var bfDynItems = [];    // 主线前3方向个股+核心股动态订阅（进主/备批量行情，去重封顶）
+        var bfDynSig = "";
+        var BF_DYN_PER_DIR = 20, BF_DYN_MAX = 72;
+        function bfUpdateDynItems(dirs) {
+          var picked = [], seenDir = {};
+          (dirs || []).slice(0, 3).forEach(function (d) { if (!seenDir[d.name]) { seenDir[d.name] = 1; picked.push(d); } });
+          (dirs || []).filter(function (d) { return d.grade !== "退潮"; }).slice(0, 2)
+            .forEach(function (d) { if (!seenDir[d.name]) { seenDir[d.name] = 1; picked.push(d); } });
+          var fixed = {};
+          ALL.forEach(function (it) { fixed[it.sym] = 1; });
+          Object.keys(nmWatch || {}).forEach(function (sym) { fixed[sym] = 1; });
+          var out = [], seen = {};
+          picked.forEach(function (d) {
+            var cands = [];
+            (d.core || []).forEach(function (c) {
+              if (c.sym && c.code) cands.push({ sym: c.sym, name: c.name, code: c.code, board: c.board, pct: c.pct, amtYuan: c.amtYuan });
+            });
+            (d.members || []).slice().sort(function (a, b) {
+              return ((b.board || 0) - (a.board || 0)) ||
+                ((isFinite(b.pct) ? b.pct : -99) - (isFinite(a.pct) ? a.pct : -99)) ||
+                ((isFinite(b.amtYuan) ? b.amtYuan : -1) - (isFinite(a.amtYuan) ? a.amtYuan : -1));
+            }).forEach(function (m) { cands.push(m); });
+            var perDir = 0;
+            cands.forEach(function (m) {
+              if (perDir >= BF_DYN_PER_DIR || out.length >= BF_DYN_MAX) return;
+              if (!m.sym || !m.code || fixed[m.sym] || seen[m.sym]) return;
+              seen[m.sym] = 1; perDir++;
+              out.push({ sym: m.sym, name: m.name || m.code, code: m.code, dir: d.name });
+            });
+          });
+          var sig = out.map(function (x) { return x.sym; }).join(",");
+          if (sig === bfDynSig) return;
+          bfDynItems.forEach(function (old) { // 退出订阅的清采样，防无限增长
+            if (!seen[old.sym]) { delete quotes[old.sym]; delete bookHist[old.sym]; delete priceHist[old.sym]; delete prevPrice[old.sym]; }
+          });
+          bfDynItems = out; bfDynSig = sig;
+        }
+        function quoteItemsAll() { // 固定+新主线观察+主线动态，去重封顶后进批量行情
+          var out = [], seen = {};
+          ALL.concat(nmWatchItems()).concat(typeof bfDynItems !== "undefined" ? bfDynItems : [])
+            .forEach(function (it) { if (it && it.sym && !seen[it.sym]) { seen[it.sym] = 1; out.push(it); } });
+          return out;
+        }
         function bfQuoteAny(sym) { return quotes[sym] || bfExtraQuotes[sym] || null; }
         // 核心股若不在固定行情批内，15 秒补抓一次开盘/昨收/均价，供竞价溢价与做T区间
         function fetchCoreQuotes(coreDirs) {
           if (bfExtraInFlight || Date.now() - bfExtraAt < 15000) return;
           var syms = [], seen = {};
           (coreDirs || []).forEach(function (d) {
-            d.core.forEach(function (c) {
-              if (c.sym && !quotes[c.sym] && !seen[c.sym]) { seen[c.sym] = 1; syms.push(c.sym); }
+            var cands = (d.core || []).concat((d.members || []).slice().sort(function (a, b) {
+              return ((b.board || 0) - (a.board || 0)) ||
+                ((isFinite(b.pct) ? b.pct : -99) - (isFinite(a.pct) ? a.pct : -99));
+            }).slice(0, BF_DYN_PER_DIR));
+            cands.forEach(function (c) {
+              if (c.sym && !quotes[c.sym] && !seen[c.sym] && syms.length < BF_DYN_MAX) { seen[c.sym] = 1; syms.push(c.sym); }
             });
           });
           if (!syms.length) return;
@@ -9051,7 +9123,7 @@ renderP0News();
           function cleanup() {
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window.__breadthCb; } catch (e) { window.__breadthCb = undefined; }
+            retireCb("__breadthCb");
           }
           function fail(empty) {
             if (settled) return;
@@ -9084,47 +9156,104 @@ renderP0News();
             "&fields=f12,f104,f105,f106&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
           document.head.appendChild(script);
         }
-        // 昨日涨停溢价：昨日涨停池个股今日涨幅均值/中位/红盘率 + 开盘溢价均值（批量行情）
+        // 昨日涨停溢价：昨日涨停池个股今日涨幅均值/中位/红盘率 + 开盘溢价均值。
+        // 主源腾讯批量，样本不足/失败切东财 ulist 批量；缺数写明真实原因不假零。
         function fetchYesterdayPremium(force) {
           if (yPremiumInFlight) return;
           if (!force && Date.now() - yPremiumAt < 60000) return;
           var items = (typeof promoBaseItems !== "undefined" && promoBaseItems) || [];
-          if (!items.length) return;
-          yPremiumInFlight = true; yPremiumAt = Date.now();
-          var syms = items.map(function (x) { return nmSymOf(x.code); });
-          var script = document.createElement("script");
-          var settled = false;
-          var killer = setTimeout(function () { finish(false); }, 10000);
-          function finish(ok) {
-            if (settled) return;
-            settled = true; clearTimeout(killer);
-            if (script.parentNode) script.parentNode.removeChild(script);
-            yPremiumInFlight = false;
-            if (!ok && yPremium.state !== "ok") { yPremium.state = "fail"; bfCache.at = 0; renderBoardFramework(); }
+          if (!items.length) {
+            if (yPremium.state !== "ok") {
+              yPremium.state = "fail"; yPremium.why = "昨日涨停池未连通/为空";
+            }
+            if (typeof fetchPromoBase === "function") fetchPromoBase(false);
+            return;
           }
-          script.onload = function () {
-            var pcts = [], opens = [], red = 0, dayOk = 0;
-            var expectDay = emoDates.length ? emoDates[emoDates.length - 1].key : "";
-            syms.forEach(function (sym) {
-              var raw = window["v_" + sym];
-              if (typeof raw !== "string" || raw.length < 10) return;
-              var f = raw.split("~");
-              var pct = parseFloat(f[32]), open = parseFloat(f[5]), prev = parseFloat(f[4]);
-              var qDay = String(f[30] || "").slice(0, 8);
-              if (expectDay && qDay && qDay !== expectDay) return; // 行情日与昨日池次日对不上，不冒充溢价
-              if (!isFinite(pct)) return;
-              dayOk++; pcts.push(pct); if (pct > 0) red++;
-              if (isFinite(open) && open > 0 && isFinite(prev) && prev > 0) opens.push((open / prev - 1) * 100);
+          yPremiumInFlight = true; yPremiumAt = Date.now();
+          var seen = {}, syms = [];
+          items.forEach(function (x) {
+            var sym = nmSymOf(x.code);
+            if (!seen[sym] && syms.length < 300) { seen[sym] = 1; syms.push(sym); }
+          });
+          var expectDay = emoDates.length ? emoDates[emoDates.length - 1].key : "";
+          var need = Math.max(5, Math.ceil(syms.length * 0.5));
+          function settle(rows, srcWhy) {
+            var pcts = [], opens = [], red = 0, dayMiss = 0;
+            rows.forEach(function (r) {
+              if (expectDay && r.day && r.day !== expectDay) { dayMiss++; return; }
+              if (!isFinite(r.pct)) return;
+              pcts.push(r.pct); if (r.pct > 0) red++;
+              if (isFinite(r.open) && r.open > 0 && isFinite(r.prev) && r.prev > 0) opens.push((r.open / r.prev - 1) * 100);
             });
-            if (pcts.length < Math.max(5, items.length * 0.5)) { finish(false); return; }
+            if (pcts.length < need) return { ok: false, why: srcWhy + "样本" + pcts.length + "/" + syms.length +
+              (dayMiss ? "·行情日不符" + dayMiss + "只" : "") };
             pcts.sort(function (a, b) { return a - b; });
             function avg(arr) { return arr.length ? arr.reduce(function (a, b) { return a + b; }, 0) / arr.length : null; }
             yPremium = { state: "ok", avg: avg(pcts), openAvg: avg(opens),
               median: pcts[Math.floor(pcts.length / 2)], redRatio: red / pcts.length * 100,
-              n: pcts.length, total: items.length, at: new Date(), day: promo.yKey || "" };
-            bfCache.at = 0; finish(true); renderBoardFramework();
+              n: pcts.length, total: syms.length, at: new Date(), day: promo.yKey || "", why: "" };
+            return { ok: true };
+          }
+          function finish(ok, why) {
+            yPremiumInFlight = false;
+            if (!ok && yPremium.state !== "ok") { yPremium.state = "fail"; yPremium.why = why || "昨日涨停池/行情缺数"; }
+            bfCache.at = 0; renderBoardFramework();
+          }
+          function tryEm(txWhy) {
+            var cbName = "__yPremCb_" + (++yPremiumSeq);
+            var settled = false;
+            var script = document.createElement("script");
+            var killer = setTimeout(function () { done(null, "备用行情超时"); }, 10000);
+            function done(rows, why) {
+              if (settled) return;
+              settled = true; clearTimeout(killer);
+              if (script.parentNode) script.parentNode.removeChild(script);
+              retireCb(cbName);
+              if (!rows) { finish(false, txWhy + "；" + why); return; }
+              var r = settle(rows, "备用行情");
+              finish(r.ok, r.ok ? "" : txWhy + "；" + r.why);
+            }
+            window[cbName] = function (resp) {
+              var diff = resp && resp.data && resp.data.diff;
+              if (!diff || !diff.length) { done(null, "备用行情空返回"); return; }
+              done(diff.map(function (d) {
+                return { pct: parseFloat(d.f3), open: parseFloat(d.f17), prev: parseFloat(d.f18),
+                  day: d.f124 ? emTimeStr(d.f124).slice(0, 8) : "" };
+              }));
+            };
+            script.onerror = function () { done(null, "备用行情未连通"); };
+            var secids = syms.map(function (sym) { return emSecid(sym); }).join(",");
+            script.src = "https://" + EM_HOSTS[yPremiumSeq % EM_HOSTS.length] +
+              "/api/qt/ulist.np/get?cb=" + cbName + "&secids=" + secids +
+              "&fields=f12,f3,f17,f18,f124&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
+            document.head.appendChild(script);
+          }
+          var script = document.createElement("script");
+          var settledTx = false;
+          var killerTx = setTimeout(function () {
+            if (settledTx) return; settledTx = true;
+            if (script.parentNode) script.parentNode.removeChild(script);
+            tryEm("主行情超时");
+          }, 10000);
+          script.onload = function () {
+            if (settledTx) return; settledTx = true; clearTimeout(killerTx);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            var rows = [];
+            syms.forEach(function (sym) {
+              var raw = window["v_" + sym];
+              if (typeof raw !== "string" || raw.length < 10) return;
+              var f = raw.split("~");
+              rows.push({ pct: parseFloat(f[32]), open: parseFloat(f[5]), prev: parseFloat(f[4]),
+                day: String(f[30] || "").slice(0, 8) });
+            });
+            var r = settle(rows, "主行情");
+            if (r.ok) finish(true); else tryEm(r.why);
           };
-          script.onerror = function () { finish(false); };
+          script.onerror = function () {
+            if (settledTx) return; settledTx = true; clearTimeout(killerTx);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            tryEm("主行情未连通");
+          };
           script.src = "https://qt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now();
           document.head.appendChild(script);
         }
@@ -9192,8 +9321,7 @@ renderP0News();
             phase: phase, cap: cap, score: score, why: why, missing: missing };
         }
         function bfQuoteOf(code) {
-          var sym = nmSymOf(code);
-          var q = quotes[sym];
+          var q = bfQuoteAny(nmSymOf(code));
           return q && isFinite(q.price) ? q : null;
         }
         function bfRiskTxt(sym, code, board, pct) {
@@ -9301,8 +9429,12 @@ renderP0News();
             }), function (m) { return m.board ? m.board + "板·方向最高身位" : isFinite(m.pct) ? "涨幅居前·辨识度" : "待判定"; });
             var capKnown = { "sz000034": 1, "sz002261": 1, "sh600839": 1, "sh688172": 1, "sh688820": 1,
               "sh688981": 1, "sh688041": 1, "sh688256": 1, "sh601899": 1, "sh600111": 1 };
+            function is20cm(m) { return m.code.indexOf("300") === 0 || m.code.indexOf("301") === 0 || m.code.indexOf("688") === 0; }
             var capacity = pickRole("容量中军", list.slice().sort(function (a, b) {
-                return ((isFinite(b.amtYuan) ? b.amtYuan : -1) - (isFinite(a.amtYuan) ? a.amtYuan : -1)) ||
+                // 容量优先非20cm（已知大容量除外），不抢300/301/688弹性候选
+                var ta = (is20cm(a) && !capKnown[a.sym]) ? 1 : 0, tb = (is20cm(b) && !capKnown[b.sym]) ? 1 : 0;
+                return (ta - tb) ||
+                  ((isFinite(b.amtYuan) ? b.amtYuan : -1) - (isFinite(a.amtYuan) ? a.amtYuan : -1)) ||
                   ((capKnown[b.sym] || 0) - (capKnown[a.sym] || 0));
               }),
               function (m) { return isFinite(m.amtYuan) ? "成交额" + fmtAmtYuan(m.amtYuan) + "·容量承接" : "容量候选"; });
@@ -9310,8 +9442,8 @@ renderP0News();
               return m.code.indexOf("300") === 0 || m.code.indexOf("301") === 0 || m.code.indexOf("688") === 0;
             }).sort(function (a, b) { return (isFinite(b.pct) ? b.pct : -99) - (isFinite(a.pct) ? a.pct : -99); }),
               function (m) { return (m.code.indexOf("688") === 0 ? "科创20cm" : "创业板20cm") + (isFinite(m.pct) ? "·弹性居前" : "·待判定"); });
-            var capQ = capacity.sym ? quotes[capacity.sym] : null;
-            var leaderQ = leader.sym ? quotes[leader.sym] : null;
+            var capQ = capacity.sym ? bfQuoteAny(capacity.sym) : null;
+            var leaderQ = leader.sym ? bfQuoteAny(leader.sym) : null;
             var leaderDead = !!(leaderQ && isFinite(leaderQ.pct) &&
               (leaderQ.pct <= -5 || (leaderQ.pct <= -3 && leader.vsVwap !== null && leader.vsVwap < 0 &&
                 avgPct !== null && avgPct < -1.5))) || (name === "华为昇腾" && isEbb());
@@ -9486,6 +9618,10 @@ renderP0News();
             var gradeTxt = r.score === null ? "无法判定" : r.label + " " + r.score;
             var tagParts = [];
             if (r.role) tagParts.push(r.role === "300/20cm弹性" ? "弹性" : r.role === "容量中军" ? "中军" : r.role);
+            if (r.role !== "300/20cm弹性") { // 301/300 是创业板20cm、688科创20cm，标签须明示
+              if (m.code.indexOf("300") === 0 || m.code.indexOf("301") === 0) tagParts.push("创业板20cm");
+              else if (m.code.indexOf("688") === 0) tagParts.push("科创20cm");
+            }
             if (m.board !== null && m.board !== undefined && m.board >= 2) tagParts.push(m.board + "板");
             else if (m.board === 1) tagParts.push("首板");
             if (yidong[m.sym] && yidong[m.sym].level === "red") tagParts.push("异动压制");
@@ -9505,6 +9641,7 @@ renderP0News();
           var envBox = document.getElementById("envMetrics");
           if (!envBox) return;
           var bf = bfCompute(), env = bf.env, dirs = bf.dirs;
+          bfUpdateDynItems(dirs); // 前3方向个股+核心进下一批主/备批量行情，回来重排强弱
           dirs.forEach(function (d) {
             (d.members || []).forEach(function (m) {
               if (m.sym) bfItemRegistry[m.sym] = { sym: m.sym, name: m.name, code: m.code, dir: d.name };
@@ -9553,7 +9690,7 @@ renderP0News();
               (yPremium.openAvg === null ? "无法判定" : "<span class=\"num " + cls(yPremium.openAvg) + "\">" + fmtSigned(yPremium.openAvg) + "</span>") +
               " · 中位 " + (yPremium.median === null ? "无法判定" : fmtSigned(yPremium.median))
             : "<b>昨日涨停溢价</b> 无法判定（" +
-              (yPremium.state === "pending" ? "读取中" : "昨日涨停池/行情缺数") + "，不假零）");
+              (yPremium.state === "pending" ? "读取中" : (yPremium.why || "昨日涨停池/行情缺数")) + "，不假零）");
           // 3 主线强弱（前 3 条主线；每条下直接列个股 名→代码→强弱→涨跌，最强在前）
           var sBody = document.getElementById("strengthBody");
           var sBadge = document.getElementById("strengthBadge");
@@ -9585,7 +9722,7 @@ renderP0News();
             var coreDirs = dirs.filter(function (d) { return d.grade !== "退潮"; }).slice(0, 2);
             var ebbOnly = !coreDirs.length && dirs.length;
             if (ebbOnly) coreDirs = dirs.slice(0, 1);
-            fetchCoreQuotes(coreDirs);
+            fetchCoreQuotes(dirs.slice(0, 3).concat(coreDirs));
             var aucLine = document.getElementById("auctionCoreLine");
             if (aucLine) setHtmlIfChanged(aucLine, bfAuctionHtml(coreDirs));
             setHtmlIfChanged(cBody, coreDirs.length ? coreDirs.map(function (d) {
@@ -10152,7 +10289,7 @@ renderP0News();
             function cleanup() {
               clearTimeout(killer);
               if (script.parentNode) script.parentNode.removeChild(script);
-              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+              retireCb(cbName);
             }
             window[cbName] = function (resp) { cleanup(); finish(resp); };
             script.onerror = function () { cleanup(); finish(null); };
@@ -10473,7 +10610,7 @@ renderP0News();
             var resp = null;
             try { resp = window[varName]; } catch (e) {}
             finish();
-            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            retireCb(varName);
             var node = resp && resp.data && resp.data[sym];
             var arr = node && (node.qfqday || node.day);
             if (!arr || !arr.length) return; // 接口失败不造假：无数据则不打异动标签
@@ -10584,7 +10721,7 @@ renderP0News();
           inFlight = true;
           quoteHealth.tryAt = new Date(); quoteHealth.trySrc = "公开行情";
           markPollStart();
-          var items = ALL.concat(nmWatchItems()); // 新主线观察池个股同批接入实时行情与五档采样
+          var items = quoteItemsAll(); // 新主线观察池+主线前3方向动态个股同批接入实时行情与五档采样
           var symbols = items.map(function (it) { return it.sym; }).join(",");
           var script = document.createElement("script");
           var settled = false;
@@ -10651,10 +10788,22 @@ renderP0News();
         function emSecid(sym) {
           return (sym.indexOf("sh") === 0 ? "1." : "0.") + sym.slice(2);
         }
-        function emTimeStr(sec) {
+        function emTimeStr(sec) { // 东财 f124 为 epoch 秒，一律换算北京时间，不随浏览器时区漂移
           var d = new Date(sec * 1000);
           function p(n) { return (n < 10 ? "0" : "") + n; }
-          return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+          try {
+            var parts = new Intl.DateTimeFormat("en-US", {
+              timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+              hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+            }).formatToParts(d);
+            var o = {};
+            parts.forEach(function (x) { o[x.type] = x.value; });
+            return o.year + o.month + o.day + p(+o.hour % 24) + o.minute + o.second;
+          } catch (e) {
+            var bj = new Date(d.getTime() + 8 * 3600000); // 上海=UTC+8 无夏令时
+            return "" + bj.getUTCFullYear() + p(bj.getUTCMonth() + 1) + p(bj.getUTCDate()) +
+              p(bj.getUTCHours()) + p(bj.getUTCMinutes()) + p(bj.getUTCSeconds());
+          }
         }
         function fetchQuotesEm() {
           inFlight = true;
@@ -10667,7 +10816,7 @@ renderP0News();
           function cleanup() {
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window.__quoteEmCb; } catch (e) { window.__quoteEmCb = undefined; }
+            retireCb("__quoteEmCb");
           }
           function fail(reason) {
             if (settled) return;
@@ -10689,7 +10838,7 @@ renderP0News();
             diff.forEach(function (d) { if (d && d.f12) byCode[String(d.f12)] = d; });
             var got = 0;
             resetDailyIfNeeded();
-            ALL.concat(nmWatchItems()).forEach(function (it) {
+            quoteItemsAll().forEach(function (it) {
               var d = byCode[it.code];
               if (!d || !isFinite(parseFloat(d.f2))) return;
               // 映射到主源字段位，renderQuote / buildTags / 竞价快照共用同一解析
@@ -10719,7 +10868,7 @@ renderP0News();
             }
           };
           script.onerror = function () { fail(); };
-          var secids = ALL.concat(nmWatchItems()).map(function (it) { return emSecid(it.sym); }).join(",");
+          var secids = quoteItemsAll().map(function (it) { return emSecid(it.sym); }).join(",");
           script.src = "https://" + host + "/api/qt/ulist.np/get?cb=__quoteEmCb&secids=" + secids +
             "&fields=f12,f2,f3,f4,f5,f6,f15,f16,f17,f18,f124&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
           document.head.appendChild(script);
@@ -10873,7 +11022,7 @@ renderP0News();
             chart.minInFlight = false;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            retireCb(varName);
             if (!chart.open || !chart.it || chart.it.sym !== sym) return;
             var node = resp && resp.data && resp.data[sym];
             var dayNode = node && node.data;
@@ -10940,7 +11089,7 @@ renderP0News();
             settled = true;
             clearTimeout(killer);
             if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[varName]; } catch (e) { window[varName] = undefined; }
+            retireCb(varName);
             var node = resp && resp.data && resp.data[sym];
             var arr = node && (node.qfqday || node.day);
             var rows = null;
@@ -11711,7 +11860,7 @@ renderP0News();
         setInterval(function () {
           if (document.hidden || paused) return;
           fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchGainers(); fetchBoardAmt();
-          fetchBreadth(); fetchYesterdayPremium(false);
+          fetchBreadth(); fetchPromoBase(false); fetchYesterdayPremium(false);
         }, 15000);
         setInterval(renderFreshness, 250); // 新鲜度数据年龄走字（只读展示，差异写入，不在触发路径）
         // 实时刷新看门狗：交易时段行情超过 2 秒没更新且无在途请求，立即重拉，防轮询链断裂页面假死
@@ -11724,7 +11873,7 @@ renderP0News();
         renderSetupStats();
         renderTodayRecoList(todayRecoList());
         renderTrader();
-        setInterval(function () { if (!document.hidden && !paused) { fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(); fetchPrevAmount(); } }, 300000);
+        setInterval(function () { if (!document.hidden && !paused) { fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(true); fetchPrevAmount(); } }, 300000);
         startTimer();
       })();
     </script>
