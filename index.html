@@ -2109,11 +2109,9 @@
       .envbar > .env-head { order: 1; }
       .envbar > .env-metrics { order: 2; }
       .envbar > #yPremLine { order: 3; }
-      .envbar > #newsResoLine { order: 3; }
+      .envbar > #mainNewsLine { order: 3; }
       .nr-badge { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 7px; white-space: nowrap; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel); }
       .nr-badge.on { background: var(--up); border-color: var(--up); color: #fff; }
-      .nr-badge.off { border-color: var(--amber); color: var(--amber-ink); background: var(--amber-dim); }
-      .nr-badge.na { border-style: dashed; color: var(--ink-3); }
       .envbar > .env-verdict { order: 4; margin: 6px 0 0; }
       .envbar > .env-line, .envbar > .env-more { order: 5; }
       @media (max-width: 640px) {
@@ -2213,7 +2211,7 @@
         <div class="env-head"><span class="env-title"><span class="bf-no">2</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
         <div class="env-metrics" id="envMetrics"></div>
         <div class="bf-oneline" id="yPremLine"><b>昨日涨停溢价</b> 无法判定（读取中，不假零）</div>
-        <div class="bf-oneline" id="newsResoLine"><b>新闻共振</b> <span class="nr-badge na">无法判定</span> 快讯连接中，不编造新闻</div>
+        <div class="bf-oneline" id="mainNewsLine" hidden></div>
         <div class="env-verdict" id="envVerdict">环境判定中…等待成交额、涨跌停池与昨日涨停溢价数据。</div>
       </section>
 
@@ -9755,12 +9753,9 @@ renderP0News();
           });
           return near.length ? near[0] : null;
         }
-        /* ---------- 新闻共振简短条（环境情绪内一行） ----------
-           快讯标题搜主线关键词（DeepSeek/英伟达/华为昇腾/昇腾950＋当前
-           强/中主线名），只作线索、不单独触发推荐，推荐仍只上主线核心。
-           共振看大盘同步：指数＋主线梯队＋核心股三灯齐亮才标
-           「新闻共振·看核心」（成交额量能作旁证）；单有消息、三灯未齐标
-           「消息未共振·不追」；证伪类标不追；缺数/未开盘标无法判定。 */
+        /* ---------- 主线消息简短条（环境情绪内一行） ----------
+           只分有消息 / 没消息：快讯标题命中主线关键词就显示最新一条，
+           没命中就不显示这一行，不上判定标准。 */
         var NR_KWS = [
           { kw: "昇腾950", dirs: ["华为昇腾"] },
           { kw: "Ascend 950", dirs: ["华为昇腾"] },
@@ -9774,16 +9769,6 @@ renderP0News();
         var NR_DIR_ALIAS = { "消费内需": ["消费"], "稀土有色": ["稀土", "有色"],
           "量子信息": ["量子"], "AI应用": ["大模型", "AI应用"],
           "华为昇腾": ["昇腾"], "半导体": ["芯片"] };
-        // 纯判定：ev 四灯 true/false/null（null=无法判定）
-        function newsResoJudge(ev) {
-          if (ev.risk) return { state: "risk", txt: "消息证伪·不追" };
-          var need = [ev.idx, ev.ladder, ev.core];
-          if (need.some(function (x) { return x === null || x === undefined; })) {
-            return { state: "na", txt: "共振无法判定" };
-          }
-          if (ev.idx && ev.ladder && ev.core) return { state: "on", txt: "新闻共振·看核心" };
-          return { state: "off", txt: "消息未共振·不追" };
-        }
         // 从快讯标题挑最新一条今日主线新闻（只计标题）；dirNames=当前强/中主线名
         function newsResoPick(list, dirNames, todayStr) {
           var dyn = [];
@@ -9812,78 +9797,29 @@ renderP0News();
           if (best) best.count = count;
           return best;
         }
-        function renderNewsReso(bfArg) {
-          var box = document.getElementById("newsResoLine");
+        function renderMainNews(bfArg) {
+          var box = document.getElementById("mainNewsLine");
           if (!box) return;
           try {
-            if (typeof news === "undefined" || news.state === "pending") {
-              setHtmlIfChanged(box, "<b>新闻共振</b> <span class=\"nr-badge na\">无法判定</span> 快讯连接中，不编造新闻");
-              return;
-            }
-            if (news.state !== "ok" || !news.list || !news.list.length) {
-              setHtmlIfChanged(box, "<b>新闻共振</b> <span class=\"nr-badge na\">无法判定</span> 快讯未连通/空返回，不编造新闻");
-              return;
-            }
+            if (typeof news === "undefined" || news.state !== "ok" ||
+                !news.list || !news.list.length) { box.hidden = true; return; }
             var bf = bfArg || bfCompute();
             var strongDirs = (bf.dirs || []).filter(function (d) {
               return d.grade === "强" || d.grade === "中";
             }).slice(0, 3);
             var pick = newsResoPick(news.list,
               strongDirs.map(function (d) { return d.name; }), beijingToday());
-            if (!pick) {
-              setHtmlIfChanged(box, "<b>新闻共振</b> <span class=\"nr-badge na\">暂无</span> 今日暂无主线相关新闻（DeepSeek/英伟达/昇腾950/当前主线）");
-              return;
-            }
-            var dir = null;
-            pick.dirs.forEach(function (name) {
-              if (dir && (dir.grade === "强" || dir.grade === "中")) return;
-              (bf.dirs || []).forEach(function (d) {
-                if (bfNormTheme(d.name) === bfNormTheme(name) &&
-                    (!dir || d.grade === "强" || d.grade === "中")) dir = d;
-              });
-            });
-            var today = beijingToday();
-            function idxQ(sym) {
-              var q = quotes[sym];
-              return (q && isFinite(q.pct) && q.qt && quoteDay(q.qt) === today) ? q.pct : null;
-            }
-            var sh = idxQ("sh000001"), cyb = idxQ("sz399006"), kc = idxQ("sh000688");
-            var idxKnown = sh !== null || cyb !== null || kc !== null;
-            var idx = !idxKnown ? null
-              : !!((kc !== null && kc >= 0.8) || (cyb !== null && cyb >= 0.8) ||
-                   (sh !== null && sh >= 0.4));
-            var amtRatio = idxKnown && bf.env ? bf.env.amtRatio : null;
-            var amt = (amtRatio === null || amtRatio === undefined) ? null : amtRatio >= 1.05;
-            var ladder = !idxKnown || !dir || dir.ztCount === null ? null
-              : !!((dir.grade === "强" || dir.grade === "中") &&
-                   (dir.ztCount >= 3 || dir.ladder >= 2));
-            var corePcts = dir ? (dir.core || []).filter(function (c) {
-              return c.sym && isFinite(c.pct);
-            }).map(function (c) { return c.pct; }) : [];
-            var core = !idxKnown || !corePcts.length ? null
-              : (corePcts.reduce(function (a, x) { return a + x; }, 0) / corePcts.length >= 1.5 &&
-                 corePcts.filter(function (x) { return x > 0; }).length >=
-                   Math.min(2, corePcts.length));
-            var risk = typeof p0NewsState === "function" &&
-              p0NewsState(pick.item.title) === "证伪";
-            var judge = newsResoJudge({ idx: idx, amt: amt, ladder: ladder, core: core, risk: risk });
-            function lamp(v) { return v === null ? "—" : v ? "✓" : "✗"; }
-            var dirTxt = dir ? dir.name : pick.dirs[0];
+            if (!pick) { box.hidden = true; box.title = ""; return; }
             var timeTxt = typeof newsTimeShort === "function"
               ? newsTimeShort(pick.item.showtime) : String(pick.item.showtime || "").slice(11, 19);
+            box.hidden = false;
             setHtmlIfChanged(box,
-              "<b>新闻共振</b> <span class=\"nr-badge " +
-              (judge.state === "on" ? "on" : judge.state === "na" ? "na" : "off") + "\">" +
-              escHtml(judge.txt) + "</span> " +
-              escHtml(pick.kw) + "→" + escHtml(dirTxt) + " " + escHtml(timeTxt) +
+              "<b>主线消息</b> <span class=\"nr-badge on\">有消息</span> " +
+              escHtml(pick.kw) + "→" + escHtml(pick.dirs[0]) + " " + escHtml(timeTxt) +
               (pick.count > 1 ? "（今日" + pick.count + "条）" : "") +
-              " · 指数" + lamp(idx) + " 量能" + lamp(amt) +
-              " 梯队" + lamp(ladder) + " 核心" + lamp(core) +
-              (judge.state === "on" ? " · 推荐仍只上核心" : ""));
+              " · " + escHtml(pick.item.title));
             box.title = pick.item.title;
-          } catch (e) {
-            setHtmlIfChanged(box, "<b>新闻共振</b> <span class=\"nr-badge na\">无法判定</span> 数据未齐，不编造新闻");
-          }
+          } catch (e) { box.hidden = true; }
         }
         function bfStocksHtml(d) {
           var rows = bfStockRows(d).slice(0, 4); // 每条主线只列最靠前 4 只，保持精简
@@ -9969,7 +9905,7 @@ renderP0News();
               " · 中位 " + (yPremium.median === null ? "无法判定" : fmtSigned(yPremium.median))
             : "<b>昨日涨停溢价</b> 无法判定（" +
               (yPremium.state === "pending" ? "读取中" : (yPremium.why || "昨日涨停池/行情缺数")) + "，不假零）");
-          renderNewsReso(bf); // 新闻共振一行：随行情与主线梯队同步判定
+          renderMainNews(bf); // 主线消息一行：有消息显示、没消息不显示
           // 3 主线强弱（前 3 条主线；每条下直接列个股 名→代码→强弱→涨跌，最强在前）
           var sBody = document.getElementById("strengthBody");
           var sBadge = document.getElementById("strengthBadge");
@@ -10673,7 +10609,7 @@ renderP0News();
           }
           renderHealth();
           evalNewMainline();
-          renderNewsReso();
+          renderMainNews();
           if (typeof updateNavBadges === "function") updateNavBadges();
         }
         function renderNews() {
@@ -10777,7 +10713,7 @@ renderP0News();
           }
           evalNewMainline();
           renderP0News();
-          renderNewsReso();
+          renderMainNews();
           if (typeof updateNavBadges === "function") updateNavBadges();
         }
         function parseNewsItems(raw, isFast) {
