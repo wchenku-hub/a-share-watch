@@ -3507,7 +3507,9 @@
           else { panel.classList.remove("stale"); tag.textContent = "先验证后进攻"; }
         }
         /* ---------- status ---------- */
+        var statusMode = "";
         function setStatus(mode, main, sub) {
+          statusMode = mode;
           dot.className = "dot " + mode;
           statusText.textContent = main;
           statusSub.textContent = sub;
@@ -3526,6 +3528,12 @@
           }
         }
         function failStatus(reason) {
+          // 单次失败但最近 20 秒内刚成功更新过：行情仍新鲜，不误报中断
+          // （主源空响应切备用/备用换 host 期间的瞬时失败由新鲜度兜底；
+          //   真断时数据年龄超 20 秒，renderFreshness 会再切到中断态）
+          if (lastOkAt && Date.now() - lastOkAt.getTime() < 20000) {
+            okStatus(); renderHealth(); return;
+          }
           quoteHealth.state = "fail";
           quoteHealth.downReason = reason || "fail";
           renderHealth();
@@ -3978,6 +3986,12 @@
           }
           var ageMs = Math.max(0, Date.now() - lastOkAt.getTime());
           var age = Math.round(ageMs / 1000);
+          // 顶部状态与数据新鲜度对齐：已恢复（年龄≤20秒）却还挂中断→纠正；
+          // 真断（交易时段年龄>25秒）却还挂正常→切中断，不靠单次失败事件定性
+          if (!paused && isTrading()) {
+            if (ageMs <= 20000 && statusMode === "dead") okStatus();
+            else if (ageMs > 25000 && statusMode !== "dead") failStatus(quoteHealth.downReason || "fail");
+          }
           var src = lastSrcDelaySec;
           var actualTxt = lastPollIntervalMs !== null ? Math.round(lastPollIntervalMs) + "ms" : "—";
           if (paused) {
@@ -8982,10 +8996,10 @@ renderP0News();
            一致高潮不追，只给做T兑现区间提示，不下单。无逐笔源，盘口
            吃卖档一律按五档连续采样推断，不宣称主动吃单。 */
         var breadth = { state: "pending", up: null, down: null, flat: null, at: null, tryAt: null };
-        var breadthInFlight = false, breadthHostIdx = 0, breadthRetryAt = 0, breadthFailStreak = 0;
+        var breadthInFlight = false, breadthHostIdx = 0, breadthRetryAt = 0, breadthFailStreak = 0, breadthSeq = 0;
         var yPremium = { state: "pending", avg: null, openAvg: null, median: null, redRatio: null, n: 0, total: 0, at: null, day: "", why: "" };
         var yPremiumSeq = 0;
-        var yPremiumInFlight = false, yPremiumAt = 0;
+        var yPremiumInFlight = false, yPremiumAt = 0, yPremiumHostIdx = 0;
         var bfCache = { at: 0, dirs: null, env: null };
         var bfItemRegistry = {}; // 主线成分股登记：非自选个股点开也能看分时/日K（findItem 兜底）
         var lastDipInfos = [];
@@ -9117,44 +9131,58 @@ renderP0News();
           if (breadthInFlight || Date.now() < breadthRetryAt) return;
           breadthInFlight = true;
           breadth.tryAt = new Date();
-          var settled = false;
-          var script = document.createElement("script");
-          var killer = setTimeout(function () { fail(); }, 8000);
-          function cleanup() {
-            clearTimeout(killer);
-            if (script.parentNode) script.parentNode.removeChild(script);
-            retireCb("__breadthCb");
-          }
-          function fail(empty) {
-            if (settled) return;
-            settled = true; cleanup(); breadthInFlight = false;
-            breadth.state = empty ? "empty" : "fail";
-            breadth.up = breadth.down = breadth.flat = null; // 断源清旧数，标无法判定不假零
-            breadthFailStreak++; breadthHostIdx++;
-            breadthRetryAt = Date.now() + Math.min(15000 * Math.pow(2, breadthFailStreak - 1), 120000);
-            bfCache.at = 0; renderBoardFramework();
-          }
-          window.__breadthCb = function (resp) {
-            if (settled) return;
-            var diff = resp && resp.data && resp.data.diff;
-            if (!diff || !diff.length) { fail(!!diff); return; }
-            var up = 0, down = 0, flat = 0, hit = 0;
-            diff.forEach(function (d) {
-              var u = parseFloat(d.f104), dn = parseFloat(d.f105), fl = parseFloat(d.f106);
-              if (isFinite(u) && isFinite(dn) && u + dn > 100) { up += u; down += dn; flat += isFinite(fl) ? fl : 0; hit++; }
-            });
-            if (!hit || up + down < 1000) { fail(true); return; }
-            settled = true; cleanup(); breadthInFlight = false;
-            breadthFailStreak = 0; breadthRetryAt = 0;
-            breadth = { state: "ok", up: up, down: down, flat: flat, at: new Date(), tryAt: breadth.tryAt };
-            bfCache.at = 0; renderBoardFramework();
-          };
-          script.onerror = function () { fail(false); };
+          // 东财三 host 并行竞速（82/push2/91）：任一 host 先回有效数据即采用，
+          // 单 host 超时/未连通/空返回不拖累整轮；三 host 全失败才标无法判定
           var hosts = ["82.push2.eastmoney.com", "push2.eastmoney.com", "91.push2.eastmoney.com"];
-          script.src = "https://" + hosts[breadthHostIdx % hosts.length] +
-            "/api/qt/ulist.np/get?cb=__breadthCb&secids=1.000001,0.399001" +
-            "&fields=f12,f104,f105,f106&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
-          document.head.appendChild(script);
+          var done = false, fails = 0, sawEmpty = false;
+          function hostFail(empty) {
+            if (done) return;
+            if (empty) sawEmpty = true;
+            if (++fails < hosts.length) return;
+            done = true; breadthInFlight = false;
+            breadth.state = sawEmpty ? "empty" : "fail";
+            breadth.up = breadth.down = breadth.flat = null; // 断源清旧数，标无法判定不假零
+            breadthFailStreak++;
+            // 短退避：5s→10s→20s 封顶 30s，配合 15 秒轮询尽快恢复，不长锁
+            breadthRetryAt = Date.now() + Math.min(5000 * Math.pow(2, breadthFailStreak - 1), 30000);
+            bfCache.at = 0; renderBoardFramework();
+          }
+          hosts.forEach(function (host, hi) {
+            var cbName = "__breadthCb_" + (++breadthSeq);
+            var settled = false;
+            var script = document.createElement("script");
+            var killer = setTimeout(function () { fail(false); }, 6000);
+            function cleanup() {
+              clearTimeout(killer);
+              if (script.parentNode) script.parentNode.removeChild(script);
+              retireCb(cbName);
+            }
+            function fail(empty) {
+              if (settled) return;
+              settled = true; cleanup(); hostFail(empty);
+            }
+            window[cbName] = function (resp) {
+              if (settled || done) { if (!settled) { settled = true; cleanup(); } return; }
+              var diff = resp && resp.data && resp.data.diff;
+              if (!diff || !diff.length) { fail(!!diff); return; }
+              var up = 0, down = 0, flat = 0, hit = 0;
+              diff.forEach(function (d) {
+                var u = parseFloat(d.f104), dn = parseFloat(d.f105), fl = parseFloat(d.f106);
+                if (isFinite(u) && isFinite(dn) && u + dn > 100) { up += u; down += dn; flat += isFinite(fl) ? fl : 0; hit++; }
+              });
+              if (!hit || up + down < 1000) { fail(true); return; }
+              settled = true; cleanup();
+              done = true; breadthInFlight = false;
+              breadthFailStreak = 0; breadthRetryAt = 0; breadthHostIdx = hi;
+              breadth = { state: "ok", up: up, down: down, flat: flat, at: new Date(), tryAt: breadth.tryAt };
+              bfCache.at = 0; renderBoardFramework();
+            };
+            script.onerror = function () { fail(false); };
+            script.src = "https://" + host +
+              "/api/qt/ulist.np/get?cb=" + cbName + "&secids=1.000001,0.399001" +
+              "&fields=f12,f104,f105,f106&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
+            document.head.appendChild(script);
+          });
         }
         // 昨日涨停溢价：昨日涨停池个股今日涨幅均值/中位/红盘率 + 开盘溢价均值。
         // 主源腾讯批量，样本不足/失败切东财 ulist 批量；缺数写明真实原因不假零。
@@ -9196,45 +9224,74 @@ renderP0News();
           }
           function finish(ok, why) {
             yPremiumInFlight = false;
+            if (!ok) yPremiumAt = Date.now() - 45000; // 失败不长锁：下一轮 15 秒轮询即重试
             if (!ok && yPremium.state !== "ok") { yPremium.state = "fail"; yPremium.why = why || "昨日涨停池/行情缺数"; }
             bfCache.at = 0; renderBoardFramework();
           }
           function tryEm(txWhy) {
-            var cbName = "__yPremCb_" + (++yPremiumSeq);
-            var settled = false;
-            var script = document.createElement("script");
-            var killer = setTimeout(function () { done(null, "备用行情超时"); }, 10000);
-            function done(rows, why) {
-              if (settled) return;
-              settled = true; clearTimeout(killer);
-              if (script.parentNode) script.parentNode.removeChild(script);
-              retireCb(cbName);
-              if (!rows) { finish(false, txWhy + "；" + why); return; }
-              var r = settle(rows, "备用行情");
-              finish(r.ok, r.ok ? "" : txWhy + "；" + r.why);
+            // 备用东财三 host 并行竞速（82/push2/91）+ 分批 100 只：
+            // 任一 host 先回即采用，单 host 超时/未连通/空返回不拖累整轮
+            var hosts = ["82.push2.eastmoney.com", "push2.eastmoney.com", "91.push2.eastmoney.com"];
+            var batches = [];
+            for (var i = 0; i < syms.length; i += 100) batches.push(syms.slice(i, i + 100));
+            var allRows = [], whys = [], pending = batches.length;
+            function batchDone(rows, why) {
+              if (rows) allRows = allRows.concat(rows);
+              else if (why) whys.push(why);
+              if (--pending > 0) return;
+              if (!allRows.length) { finish(false, txWhy + "；备用行情" + (whys[0] || "未连通") + "（三host均失败）"); return; }
+              var r = settle(allRows, "备用行情");
+              finish(r.ok, r.ok ? "" : txWhy + "；" + r.why + (whys.length ? "·" + whys[0] : ""));
             }
-            window[cbName] = function (resp) {
-              var diff = resp && resp.data && resp.data.diff;
-              if (!diff || !diff.length) { done(null, "备用行情空返回"); return; }
-              done(diff.map(function (d) {
-                return { pct: parseFloat(d.f3), open: parseFloat(d.f17), prev: parseFloat(d.f18),
-                  day: d.f124 ? emTimeStr(d.f124).slice(0, 8) : "" };
-              }));
-            };
-            script.onerror = function () { done(null, "备用行情未连通"); };
-            var secids = syms.map(function (sym) { return emSecid(sym); }).join(",");
-            script.src = "https://" + EM_HOSTS[yPremiumSeq % EM_HOSTS.length] +
-              "/api/qt/ulist.np/get?cb=" + cbName + "&secids=" + secids +
-              "&fields=f12,f3,f17,f18,f124&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
-            document.head.appendChild(script);
+            batches.forEach(function (batch) {
+              var batchDoneCalled = false, fails = 0, whys2 = [];
+              hosts.forEach(function (host, hi) {
+                var cbName = "__yPremCb_" + (++yPremiumSeq);
+                var settled = false;
+                var script = document.createElement("script");
+                var killer = setTimeout(function () { done(null, "超时"); }, 6000);
+                function done(rows, why) {
+                  if (settled) return;
+                  settled = true; clearTimeout(killer);
+                  if (script.parentNode) script.parentNode.removeChild(script);
+                  retireCb(cbName);
+                  if (batchDoneCalled) return;
+                  if (rows) {
+                    batchDoneCalled = true; yPremiumHostIdx = hi;
+                    batchDone(rows); return;
+                  }
+                  whys2.push(why || "未连通");
+                  if (++fails >= hosts.length) {
+                    batchDoneCalled = true;
+                    batchDone(null, whys2[0]);
+                  }
+                }
+                window[cbName] = function (resp) {
+                  var diff = resp && resp.data && resp.data.diff;
+                  if (!diff || !diff.length) { done(null, "空返回"); return; }
+                  done(diff.map(function (d) {
+                    return { pct: parseFloat(d.f3), open: parseFloat(d.f17), prev: parseFloat(d.f18),
+                      day: d.f124 ? emTimeStr(d.f124).slice(0, 8) : "" };
+                  }));
+                };
+                script.onerror = function () { done(null, "未连通"); };
+                var secids = batch.map(function (sym) { return emSecid(sym); }).join(",");
+                script.src = "https://" + host +
+                  "/api/qt/ulist.np/get?cb=" + cbName + "&secids=" + secids +
+                  "&fields=f12,f3,f17,f18,f124&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&_=" + Date.now();
+                document.head.appendChild(script);
+              });
+            });
           }
+          // 主行情已知切备用（腾讯空响应/断）时不再白等腾讯，直接走东财轮换
+          if (typeof emActive !== "undefined" && emActive) { tryEm("主行情未连通"); return; }
           var script = document.createElement("script");
           var settledTx = false;
           var killerTx = setTimeout(function () {
             if (settledTx) return; settledTx = true;
             if (script.parentNode) script.parentNode.removeChild(script);
             tryEm("主行情超时");
-          }, 10000);
+          }, 3500);
           script.onload = function () {
             if (settledTx) return; settledTx = true; clearTimeout(killerTx);
             if (script.parentNode) script.parentNode.removeChild(script);
