@@ -2286,6 +2286,26 @@
         .flow-chart, .flow-empty { min-height: 132px; }
         .flow-breadth { height: 34px; }
       }
+
+      /* ===== 竞价预判（09:15观察候选→09:27定强弱→09:31确认）：今日推荐内一小块，预留高度不跳 ===== */
+      .auc-pred { margin-top: 8px; border: 1px solid rgba(232,177,58,.5); background: rgba(232,177,58,.07); border-radius: 10px; padding: 8px 11px; min-height: 58px; font-size: 12.5px; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .auc-pred.buy { border-color: var(--up); background: var(--up-dim); }
+      .auc-pred.nobuy { border-color: var(--line); background: var(--panel-2); }
+      .auc-pred .ap-head { font-weight: 800; font-size: 13px; }
+      .auc-pred .ap-head .ap-stage { color: var(--amber-ink); }
+      .auc-pred.buy .ap-head .ap-stage { color: var(--up-ink); }
+      .auc-pred .ap-cands { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
+      .auc-pred .ap-cand b { font-size: 13.5px; }
+      .auc-pred .ap-cand .ap-role { color: var(--amber-ink); font-weight: 700; font-size: 11px; }
+      .auc-pred .ap-cand.dim { color: var(--ink-2); }
+      .auc-pred .ap-note { color: var(--ink-2); margin-top: 2px; }
+      .auc-pred .ap-zone { font-family: var(--mono); font-weight: 700; }
+      .auc-pred .ap-zone .zb { color: var(--up-ink); }
+      .auc-pred .ap-zone .zs { color: var(--amber-ink); }
+      @media (max-width: 640px) { .auc-pred { font-size: 12px; min-height: 54px; padding: 7px 9px; } }
+      /* 操盘手栏目与底栏已删：底部不再预留导航高度 */
+      body { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+      .bottom-nav { display: none !important; }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2307,6 +2327,7 @@
       <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>今日推荐</span></div>
         <div id="dipCard"><div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div></div>
+        <div class="auc-pred" id="aucPred" aria-label="竞价预判"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
         <div class="plan-line" id="planLine" aria-label="交易计划"><b>交易计划</b> 暂无（无信号空仓，不凑计划） <span class="plan-note">交易计划输出·非券商执行接口·手动确认</span></div>
       </section>
 
@@ -2349,16 +2370,6 @@
 
       </div>
 
-      <div class="page" data-page-panel="trader" id="page-trader">
-        <section class="panel trader-hold" aria-label="操盘手持仓">
-          <h2>操盘手持仓 <span class="tag">空仓</span> <span class="note" id="traderUpdated">随行情自动更新</span></h2>
-          <div id="traderBuys"><div class="news-empty">读取账户…</div></div>
-        </section>
-        <section class="panel" aria-label="操盘手看市场">
-          <h2>看市场 <span class="tag">实时</span></h2>
-          <div id="traderMarket"><div class="news-empty">等待首笔行情…</div></div>
-        </section>
-      </div>
     </main>
 
     <!-- 图表层：分时 / 日K（全屏浮层，打开时不中断后台行情与信号判定） -->
@@ -2380,12 +2391,6 @@
       </div>
     </div>
 
-    <nav class="bottom-nav" aria-label="功能导航">
-      <div class="bottom-nav-inner">
-        <button class="nav-btn active" type="button" data-page-target="decision" aria-label="决策"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">决策</span><span class="nav-sub">推荐·环境·主线·核心·承接</span></button>
-        <button class="nav-btn" type="button" data-page-target="trader" aria-label="操盘手"><span class="nav-dot" aria-hidden="true"></span><span class="nav-label">操盘手</span><span class="nav-sub">空仓</span></button>
-      </div>
-    </nav>
 
     <script>
       (function () {
@@ -3677,6 +3682,7 @@
           entryLatch = {}; minuteBackfill = { day: "", done: {}, attemptAt: {}, queue: [], busy: false, seq: 0 };
           bookGapUntil = {}; bookWasMissing = {}; bookHiddenAt = null;
           aucSnaps = {}; aucSnapLastQt = {};
+          aucPredTrack = {}; aucPredKlineTried = {};
           valueOrder = null; valueOrderAt = 0; valueTierCache = {};
           zt = { state: "pending", pool: [], poolCount: null, first: [], first300: [], known: {}, at: null, tryAt: null, source: "", downReason: "", backupFail: false };
           dt = { state: "pending", count: null, at: null, tryAt: null, source: "", downReason: "", backupFail: false };
@@ -6525,7 +6531,6 @@ renderP0News();
           renderAuctionBar();
           updateStatusSummary();
           renderP0All();
-          renderTrader();
         }
 
         /* ---------- 性价比评分 / 低吸候选 ---------- */
@@ -9685,7 +9690,6 @@ renderP0News();
               : "新主线：未发现";
           }
           updatePriority();
-          renderTrader();
         }
 
         /* ---------- 首屏五块判定：环境情绪 / 主线强弱 / 核心弹性 / 承接最强 ----------
@@ -10819,6 +10823,298 @@ renderP0News();
               (isFinite(m.pct) ? fmtPct(m.pct) : "—") + "</span></div>" + plan.html + "</div>";
           }).join("") + "</div>";
         }
+        /* ---------- 竞价预判：临盘三段，不盘前写死 ----------
+           09:15–09:25 只观察列候选（不下推荐结论）；09:27 结合竞价结果+
+           开盘前承接定强弱出候选（唯一首选+备选）；09:31 开盘1分钟量来
+           吃卖档站稳才确认唯一推荐，没站稳明确不买。先认可主线（动态排名
+           最强且梯队/核心联动成立，退潮/弱不认可），再从龙头/容量中军/
+           300弹性里选竞价主动抢、溢价合理、竞价量足、联动者；不凑。
+           09:27/09:31 结论当日锁定（localStorage），页面未开期间不补造。 */
+        /*AUCPRED-PURE-START*/
+        function aucPredStage(mins, weekday) {
+          if (weekday === 0 || weekday === 6) return "wait";
+          if (mins < 555) return "wait";
+          if (mins < 565) return "observe";   // 09:15–09:25 观察候选
+          if (mins < 567) return "settle";    // 09:25–09:27 竞价定格，等定强弱
+          if (mins < 571) return "rank";      // 09:27–09:31 定强弱出候选
+          return "confirm";                   // 09:31 起快速判断确认
+        }
+        function aucPredZone(c) {
+          var a = c.aucPrice, prev = c.prevClose, prem = c.prem;
+          if (!(a > 0) || !(prev > 0) || prem === null || prem === undefined) return null;
+          if (prem > 2) return { lo: a * 0.99, hi: a * 1.005, stop: a * 0.985 };
+          return { lo: prev, hi: Math.max(a, prev * 1.005), stop: prev * 0.99 };
+        }
+        function aucPredEvaluate(inp) {
+          var dir = inp.dir || null, cores = (inp.cores || []).filter(function (c) { return c && c.name; });
+          var known = cores.filter(function (c) { return c.prem !== null && c.prem !== undefined && isFinite(c.prem); });
+          var red = known.filter(function (c) { return c.prem > 0; }).length;
+          var premAvg = known.length ? known.reduce(function (x, c) { return x + c.prem; }, 0) / known.length : null;
+          var out = { recognized: false, dataMissing: false, why: "", dirName: dir ? dir.name : "",
+            grade: dir ? dir.grade : "", candidates: [], premAvg: premAvg, red: red };
+          if (!dir || !dir.grade || dir.grade === "无法判定") {
+            out.dataMissing = true; out.why = "主线强弱无法判定（数据未齐），不认可、不凑"; return out;
+          }
+          if (dir.grade === "退潮" || dir.leaderDead) {
+            out.why = dir.name + "退潮/总龙头挂掉，不认可主线"; return out;
+          }
+          if (dir.grade === "弱") { out.why = "最强方向" + dir.name + "仅弱，梯队/核心未成立，不认可"; return out; }
+          if (inp.envPhase === "退潮") { out.why = "环境退潮，不认可主线、不开仓"; return out; }
+          if (known.length < 2) {
+            out.dataMissing = true; out.why = dir.name + "核心竞价数据未齐（" + known.length + "/3），无法判定不凑"; return out;
+          }
+          var ladderOk = (dir.ztCount !== null && dir.ztCount !== undefined && dir.ztCount >= 3) ||
+            (dir.ladder || 0) >= 2 || red >= 2;
+          if (!ladderOk) { out.why = dir.name + "梯队/核心联动未成立（涨停" +
+            (dir.ztCount === null || dir.ztCount === undefined ? "无法判定" : dir.ztCount) +
+            "、核心红盘" + red + "/3），不认可"; return out; }
+          if (premAvg !== null && premAvg < -1) {
+            out.why = dir.name + "核心竞价溢价均值" + premAvg.toFixed(1) + "%，承接弱，不认可"; return out;
+          }
+          out.recognized = true;
+          out.why = "认可主线" + dir.name + "（动态排名最强·" + dir.grade + "，核心红盘" + red + "/3）";
+          var roleBonus = { "容量中军": 4, "龙头": 3, "300/20cm弹性": 2 };
+          out.candidates = cores.map(function (c) {
+            var is20 = c.code && (c.code.indexOf("300") === 0 || c.code.indexOf("301") === 0 || c.code.indexOf("688") === 0);
+            var cap = is20 ? 9 : 6, miss = [];
+            if (c.prem === null || c.prem === undefined || !isFinite(c.prem)) miss.push("竞价无法判定");
+            else if (c.prem < 0) miss.push("竞价弱" + c.prem.toFixed(1) + "%");
+            else if (c.prem < 0.3) miss.push("溢价不足");
+            else if (c.prem > cap) miss.push("高开过热不追");
+            if (c.ratio === null || c.ratio === undefined || !isFinite(c.ratio)) miss.push("竞价量比无法判定");
+            else if (c.ratio < 0.8) miss.push("竞价量不足（量比≈" + c.ratio.toFixed(1) + "）");
+            if (c.rise !== null && c.rise !== undefined && isFinite(c.rise) && c.rise < -0.5) miss.push("竞价尾段回落");
+            var others = known.filter(function (x) { return x.sym !== c.sym; });
+            var otherRed = others.filter(function (x) { return x.prem > 0; }).length;
+            if (!others.length) miss.push("联动无法判定");
+            else if (!otherRed) miss.push("板块联动未成立");
+            if (c.ydRed) miss.push("异动压制");
+            if (c.board !== null && c.board !== undefined && c.board >= 5) miss.push(c.board + "板异动风险只看不买");
+            var score = roleBonus[c.role] || 0;
+            if (isFinite(c.prem)) {
+              score += c.prem >= 1 && c.prem <= 4 ? 30 - Math.abs(c.prem - 2.5) * 3
+                : c.prem >= 0.3 && c.prem < 1 ? 18
+                : c.prem > 4 ? Math.max(0, 22 - (c.prem - 4) * 4) : c.prem * 5;
+            }
+            if (isFinite(c.ratio)) score += Math.min(c.ratio, 3) * 8;
+            if (isFinite(c.rise)) score += Math.max(-1, Math.min(2, c.rise)) * 6;
+            score += otherRed * 5;
+            if (c.board >= 2 && c.board <= 4) score += 3;
+            var z = aucPredZone(c);
+            return { sym: c.sym, name: c.name, code: c.code, role: c.role, prem: c.prem,
+              ratio: c.ratio, rise: c.rise, board: c.board, aucPrice: c.aucPrice, prevClose: c.prevClose,
+              score: Math.round(score * 10) / 10, miss: miss, eligible: !miss.length,
+              zoneLo: z ? z.lo : null, zoneHi: z ? z.hi : null, stop: z ? z.stop : null };
+          }).sort(function (a, b) {
+            return ((b.eligible ? 1 : 0) - (a.eligible ? 1 : 0)) || (b.score - a.score);
+          });
+          return out;
+        }
+        function aucPredConfirm(cands, ctx) {
+          // 09:31 确认：按09:27强弱顺序逐只验开盘1分钟承接，首个站稳者为唯一推荐
+          var elig = (cands || []).filter(function (c) { return c.eligible; });
+          var firstMiss = null;
+          for (var i = 0; i < elig.length; i++) {
+            var c = elig[i], x = (ctx && ctx[c.sym]) || {}, miss = [];
+            if (!x.recognized) miss.push("主线已不认可");
+            if (!(x.price > 0)) miss.push("现价无法判定");
+            else {
+              if (x.open > 0 && x.price < x.open * 0.998) miss.push("开盘价站不稳");
+              if (c.prevClose > 0 && x.price < c.prevClose) miss.push("跌回昨收下方");
+              if (x.vsVwap !== null && x.vsVwap !== undefined && isFinite(x.vsVwap) && x.vsVwap < -0.3) miss.push("均价下方承接弱");
+              if (c.zoneHi && x.price > c.zoneHi * 1.015) miss.push("已冲过买区不追高");
+              if (c.stop && x.price < c.stop) miss.push("已破失效位");
+            }
+            if (!x.bookKnown) miss.push("盘口无法判定");
+            else if (!x.eatOk) miss.push("量未吃卖档站稳");
+            if (!miss.length) return { buy: c, miss: [] };
+            if (!firstMiss) firstMiss = { cand: c, miss: miss };
+          }
+          return { buy: null, miss: firstMiss ? firstMiss.miss : ["无合格候选"],
+            cand: firstMiss ? firstMiss.cand : null };
+        }
+        /*AUCPRED-PURE-END*/
+        var aucPredTrack = {};   // sym -> {basePrem, baseMins, vol30} 竞价尾段抢筹/开盘量增跟踪
+        var aucPredKlineTried = {};
+        var AUC_PRED_KEY = "agu_aucpred_v1";
+        function aucPredLoad() {
+          try {
+            var o = JSON.parse(window.localStorage.getItem(AUC_PRED_KEY) || "null");
+            return (o && o.date === beijingToday()) ? o : { date: beijingToday() };
+          } catch (e) { return { date: beijingToday() }; }
+        }
+        function aucPredSave(o) {
+          try { window.localStorage.setItem(AUC_PRED_KEY, JSON.stringify(o)); } catch (e) {}
+        }
+        function aucPredGather(bf, mins) {
+          var dirs = (bf && bf.dirs) || [], dir = dirs[0] || null;
+          if (!dir) return { dir: null, cores: [], envPhase: bf && bf.env ? bf.env.phase : "" };
+          // 核心股日K按需补拉（竞价量比原料），竞价窗前备齐
+          if (mins >= 540 && mins <= 572) {
+            (dir.core || []).forEach(function (c, i) {
+              if (c.sym && !klineData[c.sym] && aucPredKlineTried[c.sym] !== beijingToday()) {
+                aucPredKlineTried[c.sym] = beijingToday();
+                setTimeout(function () { try { fetchKline(c.sym, false); } catch (e) {} }, i * 120);
+              }
+            });
+          }
+          var cores = (dir.core || []).filter(function (c) { return c.name && c.sym; }).map(function (c) {
+            var m = { sym: c.sym, name: c.name, code: c.code };
+            var auc = bfAuctionMark(m), q = bfQuoteAny(c.sym);
+            var today = beijingToday();
+            var prem = (auc.day === today) ? auc.prem : null; // 非今日竞价不冒充
+            var tr = aucPredTrack[c.sym] || (aucPredTrack[c.sym] = {});
+            if (prem !== null && mins >= 555 && mins <= 560) { tr.basePrem = prem; tr.baseMins = mins; }
+            if (q && mins >= 570 && mins <= 575 && !tr.vol30 && isFinite(q.vol) && q.vol > 0) tr.vol30 = q.vol;
+            var volForRatio = auctionVol[c.sym] || tr.vol30 || (mins < 570 && q ? q.vol : null);
+            return { sym: c.sym, name: c.name, code: c.code, role: c.role, board: c.board,
+              prem: prem, aucPrice: prem !== null ? auc.aucPrice : null,
+              prevClose: auc.prevClose, ratio: volForRatio ? aucRatioOf(c.sym, volForRatio) : null,
+              rise: (prem !== null && tr.basePrem !== undefined && tr.baseMins <= 561) ? prem - tr.basePrem : null,
+              ydRed: !!(yidong[c.sym] && yidong[c.sym].level === "red") };
+          });
+          return { dir: { name: dir.name, grade: dir.grade, leaderDead: dir.leaderDead,
+              ztCount: dir.ztCount, ladder: dir.ladder },
+            cores: cores, envPhase: bf && bf.env ? bf.env.phase : "", rawDir: dir };
+        }
+        function aucPredConfirmCtx(cands, recognizedNow) {
+          var ctx = {};
+          (cands || []).forEach(function (c) {
+            var q = quotes[c.sym] || bfQuoteAny(c.sym);
+            var bk = null;
+            try { bk = evalBook({ sym: c.sym }); } catch (e) {}
+            var supInfo = null;
+            (lastDipInfos || []).forEach(function (x) { if (x.s && x.s.it && x.s.it.sym === c.sym) supInfo = x; });
+            var eatOk = !!(supInfo && supInfo.sup && (supInfo.sup.confirmed || supInfo.sup.bookOk)) ||
+              !!(bk && bk.ok && (bk.bigEat || bk.sweepThree ||
+                (bk.eatBuckets >= 2 && bk.tradedVol > 0) ||
+                (bk.eatBuckets >= 1 && bk.askDropPct > 10 && bk.tradedVol > 0)) &&
+                bk.event !== "lure" && bk.event !== "pressure" &&
+                (bk.priceChg === null || bk.priceChg === undefined || bk.priceChg >= -0.05));
+            ctx[c.sym] = { recognized: recognizedNow,
+              price: q && isFinite(q.price) ? q.price : null,
+              open: q && isFinite(q.open) ? q.open : null,
+              vsVwap: q && isFinite(q.vwap) && q.vwap > 0 && isFinite(q.price) ? (q.price / q.vwap - 1) * 100 : null,
+              bookKnown: !!(bk && bk.ok), eatOk: eatOk };
+          });
+          return ctx;
+        }
+        function aucPredCandTxt(c, label) {
+          var role = c.role === "容量中军" ? "中军" : c.role === "300/20cm弹性" ? "弹性" : c.role;
+          return '<span class="ap-cand' + (c.eligible ? "" : " dim") + '"><span class="ap-role">' +
+            escHtml(label + "·" + role) + '</span> <b>' + escHtml(c.name) + "</b> " + escHtml(c.code || "") +
+            " 竞价" + (c.prem === null || c.prem === undefined ? "无法判定" : fmtSigned(c.prem)) +
+            " 量比" + (c.ratio === null || c.ratio === undefined ? "无法判定" : "≈" + c.ratio.toFixed(1)) +
+            (c.rise !== null && c.rise !== undefined && isFinite(c.rise) ? " 尾段" + fmtSigned(c.rise) : "") +
+            (c.miss && c.miss.length ? " · 差：" + escHtml(c.miss.join("、")) : "") + "</span>";
+        }
+        function aucPredZoneTxt(c) {
+          if (!c || !c.zoneLo) return "";
+          return ' <span class="ap-zone">买区 <span class="zb">' + fmtPrice(c.zoneLo) + "–" + fmtPrice(c.zoneHi) +
+            '</span> 失效 <span class="zs">' + fmtPrice(c.stop) + "</span></span>";
+        }
+        function renderAucPred(bf) {
+          var box = document.getElementById("aucPred");
+          if (!box) return;
+          var now = shanghaiNow(), mins = now.mins;
+          var stage = aucPredStage(mins, now.day);
+          var store = aucPredLoad();
+          function set(cls, html) {
+            if (box.className !== "auc-pred" + cls) box.className = "auc-pred" + cls;
+            setHtmlIfChanged(box, html);
+          }
+          // 已锁定09:31结论：当日展示（带现价对照失效位）
+          if (store.v31) {
+            var v = store.v31;
+            if (v.buy) {
+              var q = quotes[v.buy.sym] || bfQuoteAny(v.buy.sym);
+              var live = q && isFinite(q.price)
+                ? " · 现价 " + fmtPrice(q.price) + (v.buy.stop && q.price < v.buy.stop ? "（已破失效位，放弃）" : "") : "";
+              set(" buy", '<span class="ap-head"><span class="ap-stage">竞价预判 · 09:31确认</span> 推荐买 ' +
+                escHtml(v.buy.name) + " " + escHtml(v.buy.code || "") + "</span>" + aucPredZoneTxt(v.buy) +
+                '<div class="ap-note">' + escHtml(v.why) + live +
+                " · 放弃：破失效位/跌回昨收站不回/主线核心联动消失/量不来反砸卖档</div>");
+            } else {
+              set(" nobuy", '<span class="ap-head"><span class="ap-stage">竞价预判 · 09:31确认</span> 不买</span>' +
+                '<div class="ap-note">' + escHtml(v.why) + " · 不凑，等今日推荐两重核心触发</div>");
+            }
+            return;
+          }
+          if (stage === "wait") {
+            set("", '<span class="ap-head"><span class="ap-stage">竞价预判</span></span>' +
+              '<div class="ap-note">临盘看：09:15–09:25 观察候选 · 09:27 定强弱出候选 · 09:31 开盘1分钟量来吃卖档站稳才确认推荐买谁，没站稳明确不买</div>');
+            return;
+          }
+          var inp = aucPredGather(bf, mins);
+          var ev = aucPredEvaluate(inp);
+          if (stage === "observe" || stage === "settle") {
+            var head = stage === "observe" ? "竞价预判 · 观察候选（不下结论）" : "竞价预判 · 竞价定格，09:27定强弱";
+            if (!ev.recognized) {
+              set(" nobuy", '<span class="ap-head"><span class="ap-stage">' + head + "</span></span>" +
+                '<div class="ap-note">' + escHtml(ev.why) + " · 候选不列，09:27仍未认可明确不买</div>");
+              return;
+            }
+            var order = stableOrderIds("aucpred", ev.candidates.map(function (c) { return c.sym; }), false);
+            var bySym = {};
+            ev.candidates.forEach(function (c) { bySym[c.sym] = c; });
+            var shown = order.map(function (sym) { return bySym[sym]; }).filter(Boolean);
+            set("", '<span class="ap-head"><span class="ap-stage">' + head + "</span> " + escHtml(ev.why) + "</span>" +
+              '<div class="ap-cands">' + shown.map(function (c, i) {
+                return aucPredCandTxt(c, "候选" + (i + 1));
+              }).join("") + "</div>" +
+              '<div class="ap-note">只观察：09:27定强弱出首选/备选，09:31吃卖档站稳才确认推荐</div>');
+            return;
+          }
+          // 09:27 定强弱：锁定候选（数据未齐可重试到09:30，之后按当时证据定）
+          if (!store.s27 && mins <= 572) {
+            if (!ev.dataMissing || mins >= 570) {
+              store.s27 = { at: mins, recognized: ev.recognized, why: ev.why,
+                dirName: ev.dirName, candidates: ev.candidates };
+              aucPredSave(store);
+            }
+          }
+          if (!store.s27) {
+            set(" nobuy", '<span class="ap-head"><span class="ap-stage">竞价预判</span> 今日未定格</span>' +
+              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 看今日推荐两重核心触发，明日09:15观察候选</div>');
+            return;
+          }
+          var s27 = store.s27;
+          var elig = (s27.candidates || []).filter(function (c) { return c.eligible; });
+          if (stage === "rank") {
+            if (!s27.recognized || !elig.length) {
+              set(" nobuy", '<span class="ap-head"><span class="ap-stage">竞价预判 · 09:27定强弱</span> 无候选</span>' +
+                '<div class="ap-note">' + escHtml(s27.recognized
+                  ? s27.why + "，但核心竞价未达标：" + ((s27.candidates[0] && s27.candidates[0].miss.join("、")) || "无合格核心")
+                  : s27.why) + " · 09:31明确不买，不凑</div>");
+              return;
+            }
+            set("", '<span class="ap-head"><span class="ap-stage">竞价预判 · 09:27定强弱</span> ' +
+              escHtml(s27.why) + "</span>" +
+              '<div class="ap-cands">' + elig.slice(0, 2).map(function (c, i) {
+                return aucPredCandTxt(c, i === 0 ? "首选" : "备选");
+              }).join("") + "</div>" +
+              '<div class="ap-note">候选已定，尚未推荐：' + aucPredZoneTxt(elig[0]) +
+              " · 09:31开盘1分钟量来吃卖档站稳才确认，没站稳明确不买</div>");
+            return;
+          }
+          // 09:31 快速判断确认（09:31–09:32内触发即锁，09:33按证据定不买）
+          var recognizedNow = ev.recognized && ev.dirName === s27.dirName;
+          var conf = aucPredConfirm(s27.candidates, aucPredConfirmCtx(s27.candidates, recognizedNow));
+          if (conf.buy || mins >= 573 || !elig.length) {
+            store.v31 = conf.buy
+              ? { at: mins, buy: conf.buy, why: s27.why + "；09:31开盘量来吃卖档站稳确认" }
+              : { at: mins, buy: null, why: !s27.recognized ? s27.why
+                  : !elig.length ? s27.why + "，但核心竞价未达标，无合格候选"
+                  : (conf.cand ? conf.cand.name : "首选") + "未确认：" + conf.miss.join("、") };
+            aucPredSave(store);
+            renderAucPred(bf);
+            return;
+          }
+          set("", '<span class="ap-head"><span class="ap-stage">竞价预判 · 09:31确认中</span> ' +
+            escHtml(elig[0].name) + "</span>" + aucPredZoneTxt(elig[0]) +
+            '<div class="ap-note">等开盘1分钟量来吃卖档站稳确认推荐，没站稳明确不买 · 差：' +
+            escHtml(conf.miss.join("、")) + "</div>");
+        }
         function renderBoardFramework() {
           var envBox = document.getElementById("envMetrics");
           if (!envBox) return;
@@ -10958,6 +11254,7 @@ renderP0News();
           }
           renderSupportStrongest(bf);
           renderJiepan(bf); // 解盘随现有渲染刷新：到点自动下移，签名变化才新增一条
+          renderAucPred(bf); // 竞价预判随现有渲染刷新：09:15观察→09:27定强弱→09:31确认
         }
         function bfSupplyRefill(sym) {
           var arr = bookHist[sym] || [];
@@ -11494,232 +11791,6 @@ renderP0News();
             setHtmlIfChanged(body, '<div class="flow-empty">板块资金流连接中…等待行业/概念板块主力净流入数据，不编数。</div>');
           }
         }
-        /* ---------- 操盘手页：看市场 / 新主线 / 买入记录（实时更新） ----------
-           与决策页同源数据：结论/指数/涨跌停/联动/方向强弱、新主线四路
-           判定与观察池、今日买入锁定记录与近期历史。随每批行情刷新。 */
-        function renderTrader() {
-          var mBox = document.getElementById("traderMarket");
-          var nBox = document.getElementById("traderNewMain");
-          var bBox = document.getElementById("traderBuys");
-          if (!bBox) return;
-          var upd = document.getElementById("traderUpdated");
-          if (upd) setTextIfChanged(upd, "自动刷新中（0.3–0.5秒）" +
-            (lastQuoteTime ? " · 数据时间 " + fmtClock(lastQuoteTime) : " · 等待首笔行情"));
-          // --- 看市场 ---
-          var concl = document.getElementById("conclusionText");
-          var envLine = document.getElementById("envLine");
-          var btLine = document.getElementById("baotuanLine");
-          function idxTxt(sym, name) {
-            var q = quotes[sym];
-            return name + " " + (q && isFinite(q.pct) ? fmtPct(q.pct) : "—");
-          }
-          var amtSum = 0, amtOk = false;
-          ["sh000001", "sz399001"].forEach(function (sym) {
-            var q = quotes[sym];
-            if (q && isFinite(q.amtWan)) { amtSum += q.amtWan; amtOk = true; }
-          });
-          var ztTxt = ztUsable()
-            ? ("涨停 " + (zt.poolCount !== null && zt.poolCount !== undefined ? zt.poolCount : zt.pool.length) +
-               " 只 · 首板 " + zt.first.length + " 只")
-            : "涨停无法判定";
-          var dtTxt = (dt.state === "ok" || dt.state === "backup") && dt.count !== null
-            ? "跌停 " + dt.count + " 只" : "跌停无法判定";
-          var zbTxt = (zb.state === "ok" || zb.state === "backup") && zb.count !== null
-            ? "炸板 " + zb.count + " 只" : "炸板无法判定";
-          // 方向强弱：固定候选按方向平均涨跌 + 该方向最强一只
-          var dirGroups = {};
-          CANDIDATE_FIXED.forEach(function (it) {
-            var q = quotes[it.sym];
-            if (!q || !isFinite(q.pct)) return;
-            var g = dirGroups[it.dir] || (dirGroups[it.dir] = { sum: 0, n: 0, best: null });
-            g.sum += q.pct; g.n++;
-            if (!g.best || q.pct > g.best.pct) g.best = { it: it, pct: q.pct };
-          });
-          var dirCells = Object.keys(dirGroups).map(function (dir) {
-            var g = dirGroups[dir], avg = g.sum / g.n;
-            return '<div class="trader-cell"><div class="k">' + escHtml(dir) + " · " + g.n + ' 只平均</div>' +
-              '<div class="v ' + cls(avg) + '">' + fmtPct(avg) + '</div>' +
-              '<div class="trader-row-meta">最强 ' + escHtml(g.best.it.name) + " " + fmtPct(g.best.pct) + "</div></div>";
-          }).join("");
-          var moverTxt = (movers.state === "ok" && movers.list.length)
-            ? movers.list.slice(0, 3).map(function (m) {
-                var dl = moverDirLabel(m.code);
-                return escHtml(m.name) + (dl ? "（" + escHtml(dl) + "）" : "") + " " + fmtPct(m.pct) +
-                  " · 涨速 " + fmtSigned(m.speed);
-              }).join("；")
-            : "全市场涨速榜未连通，暂无法判定谁在拉";
-          if (mBox) setHtmlIfChanged(mBox,
-            '<div class="trader-line">' + idxTxt("sh000001", "上证") + " · " + idxTxt("sz399001", "深证") +
-              " · " + idxTxt("sz399006", "创业板") + " · " + idxTxt("sh000688", "科创50") +
-              (amtOk ? " · 两市成交额 " + fmtAmt(amtSum) : "") + "</div>" +
-            '<div class="trader-line">' + ztTxt + " · " + dtTxt + " · " + zbTxt +
-              " · " + escHtml(sectorState.text) + "</div>" +
-            (dirCells ? '<div class="trader-grid">' + dirCells + "</div>" : "") +
-            '<div class="trader-line"><b>盘中谁在拉：</b>' + moverTxt + "</div>");
-          // --- 新主线 ---
-          var locked = nmTodayList();
-          var cands = nmState.candidates || [];
-          var themes = nmState.themes || [];
-          var oneLit = themes.filter(function (g) { return g.lit === 1; });
-          var recoMap = {};
-          recoCoreOnly(todayRecoList()).forEach(function (r) { recoMap[r.sym] = r; });
-          var nHtml = "";
-          if (cands.length) {
-            nHtml += '<div class="trader-line"><b>新主线' +
-              cands.map(function (g) {
-                return escHtml(g.tier || "候选待确认") + "：" + escHtml(g.theme) + "（" + nmRouteNames(g).join("+") + " " + g.lit + "路同亮）";
-              }).join("；") + "</b> — 已选股进观察池，主线核心+两重核心齐才买入锁定，非核心不上。</div>";
-          } else if (locked.length) {
-            nHtml += '<div class="trader-line"><b>今日已报新主线：' +
-              locked.map(function (r) { return escHtml(r.theme); }).join("、") +
-              "</b> — 观察池跟踪中，四路信号当前回落至两路以下。</div>";
-          } else {
-            nHtml += '<div class="trader-line"><b>新主线未发现</b> · 四路信号不足两路同亮' +
-              (oneLit.length ? "（仅一路亮：" + oneLit.map(function (g) {
-                return escHtml(g.theme) + "·" + nmRouteNames(g).join("");
-              }).join("、") + "，未达门槛不报）" : "") +
-              "。机器人/量子/半导体等方向同口径盯着，有两路同亮立即报。</div>";
-          }
-          locked.forEach(function (rec) {
-            nHtml += '<div class="trader-line" style="margin-top:6px;"><b>' + escHtml(rec.theme) + "</b> · " +
-              escHtml(String(rec.time || "").slice(0, 5)) + " 报出 · " +
-              escHtml((rec.routes || []).join("+")) + "同亮</div>";
-            nmSanitizePicks(rec.picks).forEach(function (pk) {
-              if (!pk.name) {
-                nHtml += '<div class="trader-row"><div class="trader-row-top">' +
-                  '<span class="tm-role">' + escHtml(pk.role) + '</span>' +
-                  '<span class="trader-row-meta">暂无候选 · ' + escHtml(pk.reason) + "</span></div></div>";
-                return;
-              }
-              var q = quotes[pk.sym];
-              var price = (q && isFinite(q.price)) ? q.price : pk.priceAt;
-              var pct = (q && isFinite(q.pct)) ? q.pct : pk.pctAt;
-              var rec2 = recoMap[pk.sym];
-              nHtml += '<div class="trader-row" data-dip-sym="' + escHtml(pk.sym) + '" role="button" tabindex="0">' +
-                '<div class="trader-row-top"><span class="tm-role">' + escHtml(pk.role) + "</span>" +
-                '<span class="trader-row-name">' + escHtml(pk.name) + "</span>" +
-                '<span class="tm-role">' + escHtml(rec.theme) + "</span>" +
-                '<span class="trader-row-meta">' + fmtPrice(price) + ' <span class="' + cls(pct) + '">' + fmtPct(pct) + "</span>" +
-                (rec2 ? " · 已买入锁定 " + escHtml(String(rec2.time || "").slice(0, 5)) : " · 观察中，等两重核心") +
-                "</span></div>" +
-                '<div class="trader-row-why">所属方向：' + escHtml(rec.theme) + " · " + escHtml(pk.reason) + "</div></div>";
-            });
-          });
-          if (nBox) setHtmlIfChanged(nBox, nHtml);
-          // --- 买入记录 ---
-          // 操盘手已同步买入（固定记账，不依赖本机推荐锁定记录）
-          var syncedBuys = [{
-            day: "2026-12-14", time: "14:49", sym: "sh688172", name: "燕东微", code: "688172",
-            dir: "半导体", price: 49.27, shares: 1200, amount: 59124, positionPct: 19.7,
-            cash: 240860.63,
-            sellDay: "2026-12-15", sellTime: "09:33", sellPrice: 47.82,
-            settleDay: "2026-12-15", settleTotal: 298201.02,
-            settlePnl: -1798.98, settlePnlPct: -0.60,
-            reason: "操盘手自己判断半导体主线，当日 +5.28%、成交额约 18.24 亿元，尾盘承接未撤。次日竞价中偏弱、低开跌破 48.5 元失效位且放量下行无反抽，09:33 按 47.82 元卖出，账户空仓。"
-          }];
-          function syncedBuyRow(r) {
-            var q = quotes[r.sym];
-            var hasLive = !!(q && isFinite(q.price) && q.price > 0);
-            var live = hasLive ? (q.price / r.price - 1) * 100 : null;
-            var pnl = hasLive ? (q.price - r.price) * r.shares : null;
-            var mktVal = hasLive ? q.price * r.shares : null;
-            function money(v) {
-              return (v > 0 ? "+" : v < 0 ? "-" : "") +
-                Math.abs(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-            var sold = isFinite(r.sellPrice);
-            var holdLine = sold
-              ? '<div class="trader-row-why"><b>已卖出 · 当前空仓</b> ' + escHtml(r.sellDay + " " + r.sellTime) +
-                " 以 " + r.sellPrice.toFixed(2) + " 元卖出 " + r.shares + " 股，不再持有" + escHtml(r.name) + "。</div>"
-              : hasLive
-              ? '<div class="trader-row-why"><b>持仓现价 ' + fmtPrice(q.price) + " 元</b>" +
-                (isFinite(q.pct) ? ' <span class="' + cls(q.pct) + '">' + fmtPct(q.pct) + "</span>" : "") +
-                " · 持仓市值 " + mktVal.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 元" +
-                ' · 浮动盈亏 <span class="' + cls(pnl) + '"><b>' + money(pnl) + " 元（" +
-                (live > 0 ? "+" : "") + live.toFixed(2) + "%）</b></span>" +
-                " · 数据时间 " + (q.qt ? fmtClock(q.qt) : (lastQuoteTime ? fmtClock(lastQuoteTime) : "—")) +
-                " · 随行情自动刷新</div>"
-              : '<div class="trader-row-why">持仓现价等待行情返回 · 自动刷新中，数据时间 —</div>';
-            var settleLine = sold
-              ? '<div class="trader-row-why"><b>' + escHtml(r.settleDay) + ' 结算 · 操盘手账户空仓</b>' +
-                " · 总资产 " + r.settleTotal.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 元" +
-                ' · 一周盈亏 <span class="' + cls(r.settlePnl) + '"><b>' + money(r.settlePnl) + " 元（" +
-                r.settlePnlPct.toFixed(2) + "%）</b></span></div>"
-              : "";
-            return '<div class="trader-row" data-dip-sym="' + escHtml(r.sym) + '" role="button" tabindex="0">' +
-              '<div class="trader-row-top"><span class="trader-row-meta">' + escHtml(r.day + " " + r.time) + "</span>" +
-              '<span class="trader-row-name">' + escHtml(r.name) + "</span>" +
-              '<span class="trader-row-meta">' + escHtml(r.code) + "</span>" +
-              '<span class="tm-role">' + escHtml(r.dir) + "</span>" +
-              '<span class="tm-role">操盘手买入</span>' +
-              '<span class="trader-row-meta">买入价 ' + r.price.toFixed(2) + " 元 × " + r.shares + " 股 = " +
-              r.amount.toLocaleString("zh-CN") + " 元 · 买入仓位 " + r.positionPct.toFixed(1) +
-              "% · 买入后现金余 " + r.cash.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 元" +
-              "</span></div>" + holdLine + settleLine +
-              '<div class="trader-row-why">' + escHtml(r.reason) + "</div></div>";
-          }
-          var todayStr = beijingToday();
-          var syncedToday = syncedBuys.filter(function (r) { return r.day === todayStr; });
-          var syncedPast = syncedBuys.filter(function (r) { return r.day !== todayStr; });
-          var today = recoCoreOnly(todayRecoList()).filter(function (r) {
-            return !syncedToday.some(function (s) { return s.sym === r.sym; });
-          });
-          var bHtml = "";
-          if (syncedBuys.length && syncedBuys.every(function (r) { return isFinite(r.sellPrice); }) && !today.length) {
-            var lastSettle = syncedBuys[syncedBuys.length - 1];
-            bHtml += '<div class="trader-line"><b>当前空仓</b> · 总资产 ' +
-              lastSettle.settleTotal.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-              ' 元 · 一周盈亏 <span class="down"><b>-1,798.98 元（-0.60%）</b></span></div>';
-          }
-          if (syncedToday.length || today.length) {
-            bHtml += '<div class="trader-line"><b>今日买入 ' + (syncedToday.length + today.length) + ' 只</b> · 同股同日只记首次</div>';
-            bHtml += syncedToday.map(syncedBuyRow).join("");
-            bHtml += today.map(function (r) {
-              var q = quotes[r.sym];
-              var live = (q && isFinite(q.price) && r.price > 0) ? (q.price / r.price - 1) * 100 : null;
-              var tierTxt = r.tierLabel || "已买入";
-              return '<div class="trader-row" data-dip-sym="' + escHtml(r.sym) + '" role="button" tabindex="0">' +
-                '<div class="trader-row-top"><span class="trader-row-meta">' + escHtml(String(r.time || "")) + "</span>" +
-                '<span class="trader-row-name">' + escHtml(r.name) + "</span>" +
-                '<span class="tm-role">' + escHtml(directionOfSym(r.sym, r.dir)) + "</span>" +
-                '<span class="tm-role">' + escHtml(tierTxt) + (r.invalidAt ? " · 已失效" : "") + "</span>" +
-                '<span class="trader-row-meta">买入价 ' + Number(r.price).toFixed(2) +
-                (q && isFinite(q.price) ? " · 现价 " + fmtPrice(q.price) : "") +
-                (live !== null ? ' · 买入后 <span class="' + cls(live) + '">' + fmtSigned(live) + "</span>" : "") +
-                " · 评分 " + r.score + "</span></div>" +
-                '<div class="trader-row-why">' +
-                escHtml((r.reasons && r.reasons[0]) || r.entryPath || "") +
-                (r.invalidAt ? "｜失效：" + escHtml(r.invalidWhy || "") : "") + "</div></div>";
-            }).join("");
-          } else {
-            bHtml += '<div class="trader-line"><b>今日暂无买入记录</b> · 操盘手买入后同步记在这里，不硬凑。</div>';
-          }
-          var store = loadRecoStore(), hist = [];
-          Object.keys(store).sort().forEach(function (day) {
-            if (day === todayStr) return;
-            dedupeRecoList(store[day] || []).forEach(function (r) {
-              if (syncedPast.some(function (s) { return s.sym === r.sym && s.day === day; })) return;
-              hist.push(r);
-            });
-          });
-          hist.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
-          if (syncedPast.length || hist.length) {
-            bHtml += '<div class="trader-line" style="margin-top:8px;"><b>近期买入记录</b></div>' +
-              syncedPast.map(syncedBuyRow).join("") +
-              hist.slice(0, 8).map(function (r) {
-                var ret = (typeof r.retPct === "number" && isFinite(r.retPct))
-                  ? ' · 当日收盘 <span class="' + cls(r.retPct) + '">' + fmtSigned(r.retPct) + "</span>" : "";
-                return '<div class="trader-row" data-dip-sym="' + escHtml(r.sym) + '" role="button" tabindex="0">' +
-                  '<div class="trader-row-top"><span class="trader-row-meta">' +
-                  escHtml(r.day + " " + String(r.time || "")) + "</span>" +
-                  '<span class="trader-row-name">' + escHtml(r.name) + "</span>" +
-                  '<span class="tm-role">' + escHtml(directionOfSym(r.sym, r.dir)) + "</span>" +
-                  '<span class="trader-row-meta">买入价 ' + Number(r.price).toFixed(2) + ret + "</span></div></div>";
-              }).join("");
-          }
-          setHtmlIfChanged(bBox, bHtml);
-        }
-
         /* ---------- 分支与新主线候选：涨停池按行业聚合 ---------- */
         function hybkOf(it) { return it.hybk || it.hy || it.bk || "未分类"; }
         function renderBranches() {
@@ -13305,7 +13376,6 @@ renderP0News();
             var t = btn.getAttribute("data-page-target");
             var alert = false;
             if (t === "decision" && (ebb || (typeof nmState !== "undefined" && nmState.candidates && nmState.candidates.length))) alert = true; // 买入信号已锁定不反复闪烁提醒
-            if (t === "trader" && ((typeof nmState !== "undefined" && nmState.candidates && nmState.candidates.length) || hasBuy)) alert = true;
             if (t === "market" && typeof fenli !== "undefined" && fenli.active && (fenli.moverNames.length || fenli.branchNames.length)) alert = true;
             if (t === "news" && ((typeof newsHot !== "undefined" && newsHot.length) || (typeof ann !== "undefined" && ann.unseenNew))) alert = true;
             // don't flash the page you're already looking at
@@ -13316,7 +13386,6 @@ renderP0News();
         function switchPage(name) {
           currentPage = name;
           document.body.setAttribute("data-page", name);
-          if (name === "trader" && typeof renderTrader === "function") renderTrader();
           if (name === "news") {
             if (typeof ann !== "undefined") ann.unseenNew = false;
             if (!news.at || Date.now() - news.at.getTime() > 15000) fetchNews();
@@ -13378,7 +13447,7 @@ renderP0News();
           });
         });
         /* ---------- 低吸大卡 / 候选行 / 新主线选股 / 操盘手行：点开分时日K ---------- */
-        ["dipWrap", "nmWrap", "page-trader", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
+        ["dipWrap", "nmWrap", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
           var wrapEl = document.getElementById(id);
           if (!wrapEl) return;
           wrapEl.addEventListener("click", function (ev) {
@@ -13550,7 +13619,6 @@ renderP0News();
         renderPlanLine();
         renderSetupStats();
         renderTodayRecoList(todayRecoList());
-        renderTrader();
         setInterval(function () { if (!document.hidden && !paused) { fetchEmoHistory(); fetchKlinesAll(); fetchPromoBase(true); fetchPrevAmount(); } }, 300000);
         startTimer();
       })();
