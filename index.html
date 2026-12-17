@@ -2375,6 +2375,31 @@
       /* 操盘手栏目与底栏已删：底部不再预留导航高度 */
       body { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
       .bottom-nav { display: none !important; }
+
+      /* ===== 临盘手感记录：盘前选→盘中实时→盘后总结，一块三行不堆模块 ===== */
+      #linpanWrap { order: 6 !important; }
+      .lp-row { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 9px; padding: 8px 1px; border-bottom: 1px dashed var(--line); align-items: start; }
+      .lp-row:last-of-type { border-bottom: none; }
+      .lp-stage { font-size: 12px; font-weight: 900; text-align: center; border-radius: 6px; padding: 3px 4px; white-space: nowrap; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); }
+      .lp-row.now .lp-stage { background: var(--accent); border-color: var(--accent); color: var(--on-amber); }
+      .lp-row.buy .lp-stage { background: #d92d39; border-color: #d92d39; color: #fff; }
+      .lp-main { font-size: 14px; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .lp-sub { font-size: 12px; color: var(--ink-2); line-height: 1.6; margin-top: 2px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .lp-sub b { color: var(--ink); }
+      .lp-none { font-size: 13px; color: var(--ink-3); line-height: 1.55; padding-top: 2px; }
+      .lp-judge { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+      .lp-tag { font-size: 12px; font-weight: 800; border-radius: 6px; padding: 2px 8px; white-space: nowrap; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel-2); }
+      .lp-tag.ok { background: #d92d39; border-color: #d92d39; color: #fff; }
+      .lp-tag.bad { background: var(--down); border-color: var(--down); color: #fff; }
+      .lp-tag.na { border-style: dashed; color: var(--ink-3); }
+      .lp-hist { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 7px; }
+      .lp-hist > summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--ink-2); padding: 4px 2px; min-height: 2rem; display: flex; align-items: center; }
+      .lp-hist > summary::-webkit-details-marker { display: none; }
+      .lp-hist > summary::after { content: " ▸"; color: var(--ink-3); }
+      .lp-hist[open] > summary::after { content: " ▾"; }
+      .lp-hist-row { font-size: 12.5px; color: var(--ink-2); line-height: 1.65; padding: 5px 2px; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .lp-hist-row:last-child { border-bottom: none; }
+      .lp-hist-row b { color: var(--ink); }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2393,8 +2418,8 @@
 
     <main class="wrap">
       <div class="page active" data-page-panel="decision" id="page-value">
-      <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>今日推荐</span></div>
+      <section class="dipwrap" id="dipWrap" aria-label="临盘手感·支持买入">
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span></div>
         <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite" hidden></div>
         <div id="dipCard"><div class="dip-none quiet">暂无可买主线</div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
@@ -2437,6 +2462,11 @@
       <section class="bf-panel" id="supportWrap" aria-label="板块承接最强">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">5</span>板块承接最强</span><span class="bf-badge na" id="supportBadge">判定中</span></div>
         <div id="supportBody"><div class="bf-empty">承接判定中…等待五档连续采样（约 1 分钟成形）。</div></div>
+      </section>
+
+      <section class="bf-panel" id="linpanWrap" aria-label="临盘手感记录">
+        <div class="bf-head"><span class="bf-title">临盘手感记录</span><span class="bf-main-hint">盘前选 · 盘中实时 · 盘后总结</span><span class="bf-badge na" id="linpanBadge">判定中</span></div>
+        <div id="linpanBody"><div class="lp-none">记录判定中…等待主线强弱与行情。</div></div>
       </section>
 
       </div>
@@ -11783,6 +11813,206 @@ renderP0News();
             '<span class="apr-note">只推支持买入 · 只认一条主线 · 现价在买区马上能买 · 横虚线只是辅助</span></div>';
           setHtmlIfChanged(box, head + rowHtmls.join(""));
         }
+
+        /* ---------- 临盘手感记录：盘前选→盘中实时→盘后总结 ----------
+           复用现有判定不另起标准：盘前只认动态排名最强一条+前排核心，
+           盘中只记已触发的支持买入一只（锁定时间/价格/理由，与推荐同源），
+           盘后按收盘最强方向与推荐后涨跌判对错。按日存 localStorage 30 天，
+           页面未开期间不补造：盘前没打开就写未记录，不拿盘中结果倒填。 */
+        var LINPAN_KEY = "agu_linpan_v1";
+        /*LINPAN-PURE-START*/
+        function linpanStage(day, mins) {
+          if (day === 0 || day === 6) return "休市";
+          if (mins < 570) return "盘前";
+          if (mins < 900) return "盘中";
+          return "盘后";
+        }
+        // 盘前候选：只取排名最强一条；未确认主线也只标候选，不冒充主线
+        function linpanPreFromDir(d, role, qualify) {
+          if (!d || !d.name || !d.grade || d.grade === "无法判定") return null;
+          var cores = (d.core || []).filter(function (c) { return c && c.name; })
+            .map(function (c) { return { role: c.role || "", name: c.name, code: c.code || "" }; });
+          var isMain = !!(role && role.isMain);
+          var miss = qualify && qualify.miss ? qualify.miss : [];
+          return { dir: d.name, grade: d.grade, isMain: isMain, cores: cores,
+            verify: isMain
+              ? "09:27 竞价核心不弱 · 09:31 量来吃卖档站稳、现价在买区才推，只推前排核心一只"
+              : "未确认主线·不接" + (miss.length ? "（差" + miss.join("、") + "）" : "") +
+                " · 补齐梯队/热度/核心回流且 09:31 吃卖档站稳才推，轮动不凑" };
+        }
+        // 盘后对错：认主线看收盘最强是否盘前那条；选核心看推荐是否在盘前
+        // 前排核心内；买点看是否失效与推荐后收盘涨跌。无触发不算错。
+        function linpanPostJudge(pre, reco, closeDir) {
+          var main = !pre ? { cls: "na", txt: "认主线 无法判定（盘前未记录）" }
+            : !closeDir ? { cls: "na", txt: "认主线 无法判定（收盘强弱缺数）" }
+            : closeDir === pre.dir ? { cls: "ok", txt: "认主线 对（" + pre.dir + "收盘仍最强）" }
+            : { cls: "bad", txt: "认主线 错（盘前选" + pre.dir + "，收盘最强" + closeDir + "）" };
+          var core = !reco ? { cls: "na", txt: "选核心 未触发（无支持买入）" }
+            : !pre ? { cls: "na", txt: "选核心 无法判定（盘前未记录）" }
+            : (pre.cores || []).some(function (c) { return c.name === reco.name; })
+              ? { cls: "ok", txt: "选核心 对（" + reco.name + "在盘前前排核心）" }
+              : { cls: "bad", txt: "选核心 偏（" + reco.name + "不在盘前前排核心）" };
+          var buy = !reco ? { cls: "na", txt: "买点 未触发（没买不算错）" }
+            : reco.invalidAt ? { cls: "bad", txt: "买点 错（已失效" + (reco.invalidWhy ? "：" + reco.invalidWhy : "") + "）" }
+            : typeof reco.retPct !== "number" || !isFinite(reco.retPct)
+              ? { cls: "na", txt: "买点 无法判定（收盘价未记）" }
+            : reco.retPct >= 0 ? { cls: "ok", txt: "买点 对（推荐后收盘 +" + reco.retPct.toFixed(1) + "%）" }
+            : reco.retPct >= -1 ? { cls: "na", txt: "买点 未兑现（推荐后收盘 " + reco.retPct.toFixed(1) + "%）" }
+            : { cls: "bad", txt: "买点 错（推荐后收盘 " + reco.retPct.toFixed(1) + "%）" };
+          return { main: main, core: core, buy: buy };
+        }
+        /*LINPAN-PURE-END*/
+        function loadLinpanStore() {
+          try {
+            var raw = window.localStorage.getItem(LINPAN_KEY);
+            var o = raw ? JSON.parse(raw) : {};
+            return (o && typeof o === "object") ? o : {};
+          } catch (e) { return {}; }
+        }
+        function saveLinpanStore(store) {
+          try {
+            var keys = Object.keys(store).sort();
+            while (keys.length > 30) { delete store[keys.shift()]; }
+            window.localStorage.setItem(LINPAN_KEY, JSON.stringify(store));
+          } catch (e) {}
+        }
+        function renderLinpan(bf) {
+          var body = document.getElementById("linpanBody");
+          if (!body) return;
+          try {
+            var now = shanghaiNow(), today = beijingToday();
+            var stage = linpanStage(now.day, now.mins);
+            var dirs = (bf && bf.dirs) || [];
+            var top = dirs[0] || null;
+            var store = loadLinpanStore();
+            var rec = store[today] || {};
+            var changed = false;
+            // 盘前选：09:25 前可随数据更新候选，09:25 起锁定；盘中/盘后不倒填
+            if (stage === "盘前" && top) {
+              var cand = linpanPreFromDir(top, mainlineDirRole(top, dirs), mainlineDirQualify(top));
+              if (cand && (!rec.pre || now.mins < 565)) {
+                var nextPre = { dir: cand.dir, grade: cand.grade, isMain: cand.isMain,
+                  cores: cand.cores, verify: cand.verify,
+                  at: String(fmtClock(new Date())).slice(0, 5), locked: now.mins >= 565 };
+                if (JSON.stringify(rec.pre || null) !== JSON.stringify(nextPre)) {
+                  rec.pre = nextPre; changed = true;
+                }
+              } else if (cand && rec.pre && !rec.pre.locked && now.mins >= 565) {
+                rec.pre.locked = true; changed = true;
+              }
+            }
+            // 盘中实时：只记已触发支持买入的一只（与推荐锁定同源，不另选）
+            var recs = recoCoreOnly(todayRecoList())
+              .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+            var reco = recs[0] || null;
+            if (reco) {
+              var liveRec = { name: reco.name, code: reco.code || "",
+                dir: (reco.core && reco.core.dir) || reco.dir || "",
+                role: (reco.core && reco.core.role) || "",
+                time: String(reco.time || "").slice(0, 5), price: reco.price,
+                reason: (reco.strategy && reco.strategy.trigger) || reco.entryPath || "量来吃卖档站稳、位置不追高",
+                invalidAt: reco.invalidAt || null, invalidWhy: reco.invalidWhy || "",
+                retPct: (typeof reco.retPct === "number" ? reco.retPct : null) };
+              if (JSON.stringify(rec.live || null) !== JSON.stringify(liveRec)) {
+                rec.live = liveRec; changed = true;
+              }
+            }
+            // 盘后总结：收盘后才判并存档，盘中不提前下结论
+            var judge = null;
+            if (stage === "盘后") {
+              judge = linpanPostJudge(rec.pre || null, rec.live || null,
+                top && top.grade !== "无法判定" ? top.name : "");
+              var postRec = { closeDir: top && top.grade !== "无法判定" ? top.name : "",
+                main: judge.main, core: judge.core, buy: judge.buy };
+              if (JSON.stringify(rec.post || null) !== JSON.stringify(postRec)) {
+                rec.post = postRec; changed = true;
+              }
+            }
+            if (changed) { store[today] = rec; saveLinpanStore(store); }
+            var badge = document.getElementById("linpanBadge");
+            if (badge) {
+              badge.textContent = stage === "休市" ? "休市" : stage + "阶段";
+              badge.className = "bf-badge" + (rec.live && stage === "盘中" ? " strong" : stage === "休市" ? " na" : "");
+            }
+            // 盘前行
+            var preHtml;
+            if (rec.pre) {
+              var coreTxt = (rec.pre.cores || []).map(function (c) {
+                return escHtml((c.role ? c.role + " " : "") + c.name);
+              }).join(" · ");
+              preHtml = '<div class="lp-main">' + (rec.pre.isMain ? "主线 " : "候选主线 ") +
+                escHtml(rec.pre.dir) + "（" + escHtml(rec.pre.grade) + "）</div>" +
+                '<div class="lp-sub">前排核心 <b>' + (coreTxt || "未选齐，不拿后排凑") + "</b><br>验证 " +
+                escHtml(rec.pre.verify) + "<br>" + escHtml(rec.pre.at || "") +
+                (rec.pre.locked ? " 已锁定" : " 候选中 · 09:25 锁定") + "</div>";
+            } else if (stage === "盘前") {
+              preHtml = '<div class="lp-none">候选判定中…主线强弱未确认，不硬选一条。</div>';
+            } else if (stage === "休市") {
+              preHtml = '<div class="lp-none">休市，下一交易日盘前再选。</div>';
+            } else {
+              preHtml = '<div class="lp-none">盘前未打开，未记录（不拿盘中结果倒填）。</div>';
+            }
+            // 盘中行：有触发才显示那只；没触发只一行小字，不推不支持买入
+            var liveHtml, liveCls = "";
+            if (rec.live) {
+              var q = quotes[reco ? reco.sym : ""];
+              var liveRet = q && isFinite(q.price) && rec.live.price > 0
+                ? (q.price / rec.live.price - 1) * 100 : null;
+              liveCls = rec.live.invalidAt ? "" : " buy";
+              liveHtml = '<div class="lp-main">' + (rec.live.invalidAt ? "已失效 " : "支持买入 ") +
+                escHtml(rec.live.dir) + "·" + escHtml(rec.live.name) + " " + escHtml(rec.live.code) + "</div>" +
+                '<div class="lp-sub">' + escHtml(rec.live.time) + " 锁定 <b>" + fmtPrice(rec.live.price) + " 元</b>" +
+                (liveRet === null ? "" : " · 现价 " + fmtPrice(q.price) + "（推荐后 " + fmtSigned(liveRet) + "）") +
+                "<br>理由 " + escHtml(rec.live.reason) +
+                (rec.live.invalidAt ? "<br>失效 " + escHtml(rec.live.invalidWhy || "") : "") + "</div>";
+            } else if (stage === "盘前") {
+              liveHtml = '<div class="lp-none">未开盘，09:31 验证通过才触发。</div>';
+            } else if (stage === "盘中") {
+              liveHtml = '<div class="lp-none">实时监测中，暂无可买主线触发。</div>';
+            } else {
+              liveHtml = '<div class="lp-none">今日无支持买入触发。</div>';
+            }
+            // 盘后行
+            var postHtml;
+            if (stage === "盘后" && judge) {
+              postHtml = '<div class="lp-judge">' +
+                [judge.main, judge.core, judge.buy].map(function (j) {
+                  return '<span class="lp-tag ' + j.cls + '">' + escHtml(j.txt) + "</span>";
+                }).join("") + "</div>" +
+                '<div class="lp-sub">错在哪改哪条，明日盘前重新选，不续用旧结论。</div>';
+            } else if (stage === "休市") {
+              postHtml = '<div class="lp-none">休市无总结，往日记录在下方。</div>';
+            } else {
+              postHtml = '<div class="lp-none">15:00 收盘后总结认主线 / 选核心 / 买点对错。</div>';
+            }
+            function lpRow(label, stageName, cls2, inner) {
+              return '<div class="lp-row' + (stage === stageName ? " now" : "") + cls2 + '">' +
+                '<span class="lp-stage">' + label + "</span><div>" + inner + "</div></div>";
+            }
+            // 往日记录：只读本机已存的，不编造历史
+            var histDays = Object.keys(store).filter(function (d) { return d !== today && store[d]; })
+              .sort().reverse().slice(0, 7);
+            var histHtml = "";
+            if (histDays.length) {
+              histHtml = '<details class="lp-hist"><summary>往日临盘记录（本机已存 ' + histDays.length + ' 天）</summary>' +
+                histDays.map(function (d) {
+                  var r = store[d] || {};
+                  var parts = [];
+                  if (r.pre) parts.push("盘前 <b>" + escHtml(r.pre.dir) + "</b>");
+                  if (r.live) parts.push("盘中 <b>" + escHtml(r.live.name) + "</b> " +
+                    escHtml(r.live.time) + " " + fmtPrice(r.live.price) + "元");
+                  else parts.push("盘中无触发");
+                  if (r.post) parts.push(escHtml([r.post.main, r.post.core, r.post.buy]
+                    .filter(Boolean).map(function (j) { return j.txt; }).join(" · ")));
+                  return '<div class="lp-hist-row">' + escHtml(d.slice(5)) + " " + parts.join(" · ") + "</div>";
+                }).join("") + "</details>";
+            }
+            setHtmlIfChanged(body,
+              lpRow("盘前选", "盘前", "", preHtml) +
+              lpRow("盘中实时", "盘中", liveCls, liveHtml) +
+              lpRow("盘后总结", "盘后", "", postHtml) + histHtml);
+          } catch (e) {}
+        }
         function renderBoardFramework() {
           var envBox = document.getElementById("envMetrics");
           if (!envBox) return;
@@ -11931,6 +12161,7 @@ renderP0News();
           renderJiepan(bf); // 解盘随现有渲染刷新：到点自动下移，签名变化才新增一条
           renderAucPred(bf); // 竞价预判随现有渲染刷新：09:15观察→09:27定强弱→09:31确认
           renderAucPlanReco(bf, shownDirs); // 竞价计划核心上推荐区逐只列（买区/失效横虚线+差什么）
+          renderLinpan(bf); // 临盘手感记录随现有渲染刷新：盘前选/盘中实时/盘后总结
         }
         function bfSupplyRefill(sym) {
           var arr = bookHist[sym] || [];
