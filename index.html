@@ -8431,14 +8431,26 @@ renderP0News();
           if (lv.price === null || lv.price === undefined) {
             return { ok: false, why: "现价无法判定，不拿旧价冒充", lv: lv };
           }
+          if (typeof recoCanPublish === "function" && !recoCanPublish()) {
+            return { ok: false, why: "非交易时段，现在买不了，不报支持买入", lv: lv };
+          }
+          var qNow = quotes[r.sym];
+          if (typeof isTrading === "function" && isTrading()) {
+            var qtAge = (qNow && qNow.qt && quoteDay(qNow.qt) === beijingToday())
+              ? (Date.now() - qNow.qt.getTime()) / 1000 : null;
+            if (qtAge === null || qtAge > 60) {
+              return { ok: false, why: "行情" + (qtAge === null ? "时间无法判定" :
+                "滞后约" + Math.round(qtAge) + "秒") + "，不拿旧价报支持买入", lv: lv };
+            }
+          }
           if (isFinite(lv.stop) && lv.stop > 0 && lv.price <= lv.stop) {
             return { ok: false, why: "现价已破失效位" + fmtPrice(lv.stop) + "，放弃不买", lv: lv };
           }
-          if (isFinite(lv.buyHi) && lv.buyHi > 0 && lv.price > lv.buyHi * 1.01) {
+          if (isFinite(lv.buyHi) && lv.buyHi > 0 && lv.price > lv.buyHi * 1.002) {
             return { ok: false, why: "现价已冲过买区上沿" + fmtPrice(lv.buyHi) +
               "，差回踩进买区，不追高", lv: lv };
           }
-          if (isFinite(lv.buyLo) && lv.buyLo > 0 && lv.price < lv.buyLo * 0.995) {
+          if (isFinite(lv.buyLo) && lv.buyLo > 0 && lv.price < lv.buyLo * 0.998) {
             return { ok: false, why: "现价低于买区下沿" + fmtPrice(lv.buyLo) +
               "，差站回买区且量来吃卖档站稳", lv: lv };
           }
@@ -10735,14 +10747,18 @@ renderP0News();
             return "跌停压过涨停（涨停" + e.ztCnt + "/跌停" + e.dtCnt + "），不认修复，等待优先";
           if (e.phase === "修复" && num(e.prem) && e.prem < 0 && num(e.amtRatio) && e.amtRatio <= 0.85)
             return "一窝蜂修复后缩量且昨日涨停负溢价，修复偏卖点，差新发酵核心回流确认";
+          if (e.phase === "修复" && num(e.amtRatio) && e.amtRatio <= 0.85 && !num(e.prem))
+            return "修复缩量且昨日涨停溢价无法判定，一窝蜂修复无法排除，差溢价/核心回流确认不买";
+          if (e.phase === "修复" && num(e.prem) && e.prem < 0 && !num(e.amtRatio))
+            return "修复昨日涨停负溢价且量能无法判定，一窝蜂修复无法排除，差量能确认不买";
           return "";
         }
         // 护盘掩盖走弱：上证被托住但创业板≤-1.0%且上涨占比<45%，
         // 不认修复。只依赖上证/创业板/家数，科创50缺数不放行。
         function envGuardBlock(shPct, cybPct, brRatio) {
           function num(v) { return typeof v === "number" && isFinite(v); }
-          return num(shPct) && num(cybPct) && num(brRatio) &&
-            shPct >= -0.2 && cybPct <= -1.0 && brRatio < 0.45;
+          return num(shPct) && num(cybPct) && num(brRatio) && shPct >= -0.2 &&
+            ((cybPct <= -1.0 && brRatio < 0.45) || (cybPct <= -0.8 && brRatio < 0.38));
         }
         /*MLROLE-PURE-END*/
         function mainlineBuyGate(dirName) {
@@ -10782,12 +10798,14 @@ renderP0News();
           if (crossEbb) return out(false, "退潮末端交叉释放（" + envEv + "），等待优先，不低吸", "环境");
           if (env.phase === "高潮") return out(false, "环境高潮一致（" + envEv + "），差分歧回落，不追高，只做T兑现", "环境");
           if (env.phase === "冰点") return out(false, "环境冰点（" + envEv + "），差核心分歧缩量企稳确认，等待优先不凑买", "环境");
-          // ①指数护盘/位置：深跌不支持新开仓；上证护盘但成长与家数走弱不认修复
-          if (shPct !== null && cybPct !== null && kcPct !== null) {
-            if (shPct <= -1.5 || (cybPct <= -2.5 && kcPct <= -2.5)) {
-              return out(false, "指数位置弱（上证" + fmtPct(shPct) + "、创业板" + fmtPct(cybPct) +
-                "、科创50" + fmtPct(kcPct) + "），环境不支持新开仓", "环境");
-            }
+          // ①指数护盘/位置：深跌不支持新开仓；上证护盘但成长与家数走弱不认修复。
+          // 上证/创业板缺数则护盘与位置无法判定，fail-closed 不放行。
+          if (shPct === null || cybPct === null) {
+            return out(false, "指数行情无法判定（上证/创业板缺数），护盘与位置没确认不新开仓", "环境");
+          }
+          if (shPct <= -1.5 || cybPct <= -2.5) {
+            return out(false, "指数位置弱（上证" + fmtPct(shPct) + "、创业板" + fmtPct(cybPct) +
+              (kcPct !== null ? "、科创50" + fmtPct(kcPct) : "") + "），环境不支持新开仓", "环境");
           }
           if (envGuardBlock(shPct, cybPct, env.brRatio)) {
             return out(false, "护盘只托不拉掩盖走弱（上证" + fmtPct(shPct) + "但创业板" + fmtPct(cybPct) +
@@ -10876,6 +10894,10 @@ renderP0News();
             }
           });
           var coreAvg = known.reduce(function (a, c) { return a + c.pct; }, 0) / known.length;
+          if (aucKnown < 2 && coreAvg >= 5) {
+            return out(false, top.name + "核心一致大涨（现均涨" + fmtSigned(coreAvg) +
+              "）但竞价溢价无法判定，一致高开未分歧无法排除，差分歧回踩企稳不追", "联动");
+          }
           if (aucKnown >= 2) {
             var premAvg = premSum / aucKnown;
             if (premAvg >= 2.5 && fade >= 2 && coreAvg < premAvg - 2) {
@@ -10931,13 +10953,15 @@ renderP0News();
               tZone: bfTZone(it, q ? q.price : null) };
           }
           var divergence = (pullback !== null && pullback >= 0.8) ||
-            (vsVwap !== null && vsVwap <= 1.0) || (q && isFinite(q.pct) && q.pct <= 4);
+            (vsVwap !== null && vsVwap <= 1.0) ||
+            (q && isFinite(q.pct) && q.pct <= 4 && vsVwap !== null && vsVwap <= 1.5 &&
+              pullback !== null && pullback >= 0.3);
           if (!divergence) {
             return { ok: false, why: "未分歧（贴高点且距均价偏高），等回落承接再低吸", dir: dir, role: role,
               tZone: bfTZone(it, q ? q.price : null) };
           }
-          // 现价在买区马上能买：修复分歧须回踩进竞价买区附近站稳，
-          // 主升（扩张）以位置上限+量来吃卖档站稳为准、不等回踩；破失效不买
+          // 现价在买区马上能买：主升/修复都须在竞价买区内站稳，
+          // 冲过买区上沿就是追高不推（等回踩）；破失效不买
           try {
             var aucM = bfAuctionMark({ sym: it.sym, code: it.code });
             var aucPlan = bfAuctionPlan({ sym: it.sym, code: it.code }, dir, { role: role }, aucM);
@@ -10945,12 +10969,16 @@ renderP0News();
               return { ok: false, why: "竞价计划不买（" + (aucPlan.noWhy || "弱竞价/主线退潮") +
                 "），差站回买区且量来吃卖档站稳", dir: dir, role: role, core: core, mlGate: mlGate };
             }
+            if (aucPlan.action !== "buy") {
+              return { ok: false, why: "竞价计划无法判定（买区/失效位缺数），现价在买区没确认不买",
+                dir: dir, role: role, core: core, mlGate: mlGate };
+            }
             if (aucPlan.action === "buy" && q && isFinite(q.price)) {
               if (aucPlan.stop !== null && aucPlan.stop !== undefined && q.price <= aucPlan.stop) {
                 return { ok: false, why: "现价已破失效位" + fmtPrice(aucPlan.stop) + "，放弃不买",
                   dir: dir, role: role, core: core, mlGate: mlGate };
               }
-              if (bf.env.phase !== "扩张" && aucPlan.buyHi && q.price > aucPlan.buyHi * 1.015) {
+              if (aucPlan.buyHi && q.price > aucPlan.buyHi * 1.015) {
                 return { ok: false, why: "现价已冲过买区上沿" + fmtPrice(aucPlan.buyHi) +
                   "，差回踩进买区" + fmtPrice(aucPlan.buyLo) + "–" + fmtPrice(aucPlan.buyHi) +
                   "且量来吃卖档站稳，不追高", dir: dir, role: role, core: core, mlGate: mlGate,
@@ -11092,6 +11120,18 @@ renderP0News();
                 continue;
               }
               var m = row.m;
+              if (role === "300/20cm弹性" && !(isFinite(m.amtYuan) && m.amtYuan >= 80000000)) {
+                if (!bestFail) bestFail = fail(d.name + "·弹性核心" +
+                  (isFinite(m.amtYuan) ? "成交额仅" + fmtAmtYuan(m.amtYuan) : "成交额无法判定") +
+                  "，没量不推荐", base);
+                continue;
+              }
+              if (role === "容量中军" && !(isFinite(m.amtYuan) && m.amtYuan >= 300000000)) {
+                if (!bestFail) bestFail = fail(d.name + "·容量中军" +
+                  (isFinite(m.amtYuan) ? "成交额仅" + fmtAmtYuan(m.amtYuan) : "成交额无法判定") +
+                  "，容量未成立不上推荐", base);
+                continue;
+              }
               var identityClear = (role === "龙头" && m.board >= 2) ||
                 (role === "容量中军" && isFinite(m.amtYuan) && m.amtYuan >= 3000000000 && rank <= 1) ||
                 (role === "300/20cm弹性" && m.board >= 1);
