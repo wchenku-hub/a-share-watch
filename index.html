@@ -2361,6 +2361,14 @@
       .apr-verdict.yes { background: #d92d39; color: #fff; border: 2px solid #d92d39; }
       .apr-verdict.no { background: rgba(18,185,129,.14); color: var(--down-ink); border: 2px solid rgba(18,185,129,.65); }
       .apr-verdict .bb-px { font-family: var(--mono); white-space: nowrap; }
+      /* 主线只认一条：其余方向一律轮动·不接，不与主线抢推荐位 */
+      .bf-dirrole { font-size: 11.5px; font-weight: 900; border-radius: 6px; padding: 2px 8px; white-space: nowrap; flex: none; }
+      .bf-dirrole.main { background: #d92d39; color: #fff; }
+      .bf-dirrole.rotation { background: rgba(18,185,129,.14); color: var(--down-ink); border: 1px solid rgba(18,185,129,.65); }
+      .bf-dirrole.unconfirmed { background: var(--panel-2); color: var(--ink-2); border: 1px dashed var(--line); }
+      .bf-head { flex-wrap: wrap !important; }
+      .bf-main-hint { white-space: normal; }
+      #strengthBadge { white-space: normal; text-align: center; }
       /* 操盘手栏目与底栏已删：底部不再预留导航高度 */
       body { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
       .bottom-nav { display: none !important; }
@@ -2405,7 +2413,7 @@
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">动态排名·最强在前 · 个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">只认一条主线·其余轮动不接 · 个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
@@ -5668,8 +5676,8 @@ renderP0News();
               act = activesNow.filter(function (r) { return recoBuyableNow(r, gateNow).ok; }).length;
             } catch (e) {}
             if (isEbb()) { sEl.textContent = "退潮确认"; sEl.className = "sb-chip sb-ebb"; }
-            else if (act > 0) { sEl.textContent = "支持买入 " + act + " 只"; sEl.className = "sb-chip sb-buy"; }
-            else if (locked > 0) { sEl.textContent = "今日推荐 " + locked + " 只 · 现在不能买"; sEl.className = "sb-chip"; }
+            else if (act > 0) { sEl.textContent = "支持买入 · 只推一只"; sEl.className = "sb-chip sb-buy"; }
+            else if (locked > 0) { sEl.textContent = "今日推荐一只 · 现在不能买"; sEl.className = "sb-chip"; }
             else { sEl.textContent = "今日推荐：无"; sEl.className = "sb-chip"; }
           }
         }
@@ -7770,8 +7778,11 @@ renderP0News();
           var canPub = recoCanPublish();
           processSetupMarks(scored, ebb); // 布档标记/命中/失效先判定，命中同批进推荐理由
           // 1) 发布：先过主线核心门槛（非核心一律不上），再看两重核心齐
-          // （评分/背离/联动不作门槛），未失效、所属方向未退潮，同股同日只推一次
-          if (canPub) {
+          // （评分/背离/联动不作门槛），未失效、所属方向未退潮，同股同日只推一次。
+          // 推荐只给一只：已有未失效推荐不再并列推第二只；同批多只齐触发时
+          // 只锁前排核心里最主动、性价比最好的一只，后排中位不凑数。
+          if (canPub && !list.some(function (r) { return !r.invalidAt; })) {
+            var recoCands = [];
             scored.forEach(function (s) {
               if (s.failed || ebbBlocks(s.it, ebb) || bySymRec[s.it.sym]) return;
               var q = s.q;
@@ -7781,7 +7792,16 @@ renderP0News();
               var sup = evalSupport(s.it, s);
               if (!sup.confirmed) return;
               var gate = bfStrategyGate(s.it, sup);
-              if (!gate.ok) return; // 主线核心分歧低吸：环境退潮/总龙头挂/一致高潮/未分歧不推
+              if (!gate.ok) return; // 一致高开/核心补跌/地量轮动/退潮交叉释放一律绿不推
+              recoCands.push({ sym: s.it.sym, s: s, core: core, sup: sup, gate: gate,
+                tier: sup.tier, coreRank: core.rank, coreScore: core.score,
+                vsVwapPct: sup.vsVwapPct,
+                bookPts: sup.book && sup.book.ok ? sup.book.pts : null });
+            });
+            var bestCand = recoPickBest(recoCands);
+            if (bestCand) {
+              var s = bestCand.s, q = s.q, core = bestCand.core,
+                sup = bestCand.sup, gate = bestCand.gate;
               // 触发即锁定并生成计划：数据年龄按个股行情时间戳实测，
               // 源延迟能测则记、不能测记 null（显示无法判定，不编造），
               // evalMs 为本批评估起始到锁定的 performance.now 实测耗时。
@@ -7833,7 +7853,7 @@ renderP0News();
               list.push(rec);
               bySymRec[rec.sym] = rec;
               changed = true;
-            });
+            }
           }
           // 2) 失效：跌破承接位且放量 / 个股失效 / 退潮确认（只记一次，记录不删）
           list.forEach(function (r) {
@@ -8497,22 +8517,22 @@ renderP0News();
             var sorted = todayRecs.slice().sort(function (a, b) {
               return ((a.invalidAt ? 1 : 0) - (b.invalidAt ? 1 : 0)) || ((a.ts || 0) - (b.ts || 0));
             });
-            setHtmlIfChanged(cardBox, sorted.map(recoHeroHtml).join(""));
+            // 推荐只给一只：大卡只上当前那只（未失效优先），其余锁定记录进历史不并列
+            setHtmlIfChanged(cardBox, recoHeroHtml(sorted[0]));
             var activeRecs = sorted.filter(function (r) { return !r.invalidAt; });
             if (activeRecs.length) {
               var buyable = activeRecs.map(function (r) {
                 return { r: r, chk: recoBuyableNow(r, mlGate) };
               }).filter(function (x) { return x.chk.ok; });
               if (buyable.length) {
-                setBuyBanner(true, buyable.map(function (x) {
-                  var lv = x.chk.lv;
-                  return "支持买入：" + escHtml(mlGate.dir.name) + "·" +
-                    bbPriceLine(x.r.name, x.r.code, lv.price, lv.buyLo, lv.buyHi, lv.stop);
-                }).join("<br>"), buyable.map(function (x) {
-                  return escHtml(String(x.r.time || "").slice(0, 5)) + " 已推荐，推荐价" +
-                    '<span class="bb-px">' + fmtPrice(x.r.price) + "元</span>";
-                }).join("；") + "。" + escHtml(mlGate.why) +
-                  "，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
+                // 推荐只给一只：横幅只报最先锁定的那只，不多只并列让用户选
+                var bx = buyable[0], blv = bx.chk.lv;
+                setBuyBanner(true, "支持买入：" + escHtml(mlGate.dir.name) + "·" +
+                  bbPriceLine(bx.r.name, bx.r.code, blv.price, blv.buyLo, blv.buyHi, blv.stop),
+                  escHtml(String(bx.r.time || "").slice(0, 5)) + " 已推荐，推荐价" +
+                  '<span class="bb-px">' + fmtPrice(bx.r.price) + "元</span>。" +
+                  escHtml(mlGate.why) +
+                  "，前排核心只推这一只，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
               } else {
                 var firstChk = recoBuyableNow(activeRecs[0], mlGate), flv = firstChk.lv;
                 setBuyBanner(false, "不支持买入：" + escHtml(firstChk.why),
@@ -10731,6 +10751,88 @@ renderP0News();
              马上能买（bfStrategyGate 后段+两重核心）。选不到抱团核心不
              退而求其次选低位替代品种。缺数 fail-closed：绿无法判定。 */
         function mlIsNum(v) { return typeof v === "number" && isFinite(v); }
+        /*MLROLE-PURE-START*/
+        // 主线资格：梯队完整+热度+核心回流三项齐才配标「主线」。
+        // 核心回流=核心已知≥2、红盘≥2、中军未补跌（>-1.5%）、龙头未补跌
+        // （>-3%）、无任一核心≤-2.5%；缺数不算回流，不拿轮动冒充主线。
+        function mainlineDirQualify(d) {
+          function num(v) { return typeof v === "number" && isFinite(v); }
+          d = d || {};
+          var leader = d.leader || {}, cap = d.capacity || {}, elastic = d.elastic || {};
+          var ladderOk = (num(d.ztCount) && d.ztCount >= 2 && (d.ladder || 0) >= 2) ||
+            (num(d.ztCount) && d.ztCount >= 3) ||
+            (num(d.maxBoard) && d.maxBoard >= 3 && num(d.ztCount) && d.ztCount >= 2);
+          var heatOk = (num(d.share) && d.share >= 1.5) ||
+            (num(cap.amtYuan) && cap.amtYuan >= 2000000000) ||
+            (num(d.avgPct) && d.avgPct >= 1.5) ||
+            (num(d.ztCount) && d.ztCount >= 5);
+          var cores = [leader, cap, elastic].filter(function (c) { return c && c.sym && c.name; });
+          var known = cores.filter(function (c) { return num(c.pct); });
+          var redCnt = known.filter(function (c) { return c.pct > 0; }).length;
+          var coreBackOk = cores.length >= 2 && !!cap.sym && known.length >= 2 && redCnt >= 2 &&
+            !(num(cap.pct) && cap.pct <= -1.5) &&
+            !(num(leader.pct) && leader.pct <= -3) &&
+            !known.some(function (c) { return c.pct <= -2.5; });
+          var miss = [];
+          if (!ladderOk) miss.push("梯队未完整");
+          if (!heatOk) miss.push("热度未成立");
+          if (!coreBackOk) miss.push("核心未回流");
+          return { ladderOk: ladderOk, heatOk: heatOk, coreBackOk: coreBackOk,
+            redCnt: redCnt, knownCnt: known.length, miss: miss };
+        }
+        // 方向身份：动态排名最强且资格齐的那条标「主线」，其余一律
+        // 「轮动·不接」不抢推荐位；最强但资格未齐标「未确认主线·不接」。
+        function mainlineDirRole(d, dirs) {
+          var top = (dirs || [])[0] || null;
+          if (!d || !top || d.name !== top.name) {
+            var topIsMain = top && (top.grade === "强" || top.grade === "中") && !top.leaderDead &&
+              mainlineDirQualify(top).miss.length === 0;
+            return { tag: "轮动·不接", cls: "rotation", isMain: false,
+              why: topIsMain ? "轮动方向不接，只认一条主线" + top.name
+                : "轮动方向不接；最强" + (top ? top.name : "") + "未确认主线·不接" };
+          }
+          var q = mainlineDirQualify(d);
+          if ((d.grade === "强" || d.grade === "中") && !d.leaderDead &&
+              q.ladderOk && q.heatOk && q.coreBackOk) {
+            return { tag: "主线", cls: "main", isMain: true,
+              why: "动态排名最强、梯队完整、核心回流" };
+          }
+          var why = d.grade === "退潮" || d.leaderDead ? "退潮/总龙头挂掉"
+            : !d.grade || d.grade === "无法判定" ? "主线强弱无法判定"
+            : q.miss.join("、") || "资格未齐";
+          return { tag: "未确认主线·不接", cls: "unconfirmed", isMain: false, why: why };
+        }
+        // 推荐只给一只：前排核心里最主动、性价比最好的一只。
+        // 主动=强推荐档位+强弱榜靠前+强弱分高+盘口吃单强；
+        // 性价比=距均价不过热（越贴均价越好），后排中位不凑数。
+        function recoPickBest(cands) {
+          var best = null, bestKey = null;
+          (cands || []).forEach(function (c) {
+            if (!c || !c.sym) return;
+            var vs = (typeof c.vsVwapPct === "number" && isFinite(c.vsVwapPct)) ? c.vsVwapPct : 9;
+            var key = (c.tier === "strong" ? 10000 : 0) +
+              (typeof c.coreScore === "number" && isFinite(c.coreScore) ? c.coreScore : 0) * 10 -
+              (typeof c.coreRank === "number" && c.coreRank >= 0 ? c.coreRank : 9) * 60 +
+              Math.min(typeof c.bookPts === "number" && isFinite(c.bookPts) ? c.bookPts : 0, 40) * 2 -
+              Math.max(0, vs) * 25;
+            if (best === null || key > bestKey) { best = c; bestKey = key; }
+          });
+          return best;
+        }
+        // 环境硬拦（45篇学习新增）：流动性危机分析失效不抄底；
+        // 跌停压过涨停不认修复；一窝蜂修复缩量+昨日涨停负溢价偏卖点。
+        function envHardBlock(e) {
+          function num(v) { return typeof v === "number" && isFinite(v); }
+          e = e || {};
+          if (num(e.dtCnt) && e.dtCnt >= 30 && num(e.brRatio) && e.brRatio < 0.3)
+            return "流动性危机/被迫出局资金主导（跌停" + e.dtCnt + "、上涨占比" + Math.round(e.brRatio*100) + "%），分析易失效，不抄底不回本";
+          if (num(e.dtCnt) && num(e.ztCnt) && e.dtCnt >= 15 && e.ztCnt <= e.dtCnt)
+            return "跌停压过涨停（涨停" + e.ztCnt + "/跌停" + e.dtCnt + "），不认修复，等待优先";
+          if (e.phase === "修复" && num(e.prem) && e.prem < 0 && num(e.amtRatio) && e.amtRatio <= 0.85)
+            return "一窝蜂修复后缩量且昨日涨停负溢价，修复偏卖点，差新发酵核心回流确认";
+          return "";
+        }
+        /*MLROLE-PURE-END*/
         function mainlineBuyGate(dirName) {
           var bf = null;
           try { bf = bfCompute(); } catch (e) { bf = null; }
@@ -10762,6 +10864,8 @@ renderP0News();
             (mlIsNum(env.height) && env.height <= 2 && mlIsNum(env.dtCnt) && env.dtCnt >= 10 &&
               mlIsNum(env.brRatio) && env.brRatio < 0.4);
           if (crossEbb) return out(false, "退潮末端交叉释放（" + envEv + "），等待优先，不低吸", "环境");
+          var hardBlock = envHardBlock(env);
+          if (hardBlock) return out(false, hardBlock + "（" + envEv + "）", "环境");
           if (env.phase === "高潮") return out(false, "环境高潮一致（" + envEv + "），差分歧回落，不追高，只做T兑现", "环境");
           if (env.phase === "冰点") return out(false, "环境冰点（" + envEv + "），差核心分歧缩量企稳确认，等待优先不凑买", "环境");
           // ①指数护盘/位置：深跌不支持新开仓；上证护盘但成长与家数走弱不认修复
@@ -10770,8 +10874,8 @@ renderP0News();
               return out(false, "指数位置弱（上证" + fmtPct(shPct) + "、创业板" + fmtPct(cybPct) +
                 "、科创50" + fmtPct(kcPct) + "），环境不支持新开仓", "环境");
             }
-            if (shPct >= -0.2 && cybPct <= -1.5 && mlIsNum(env.brRatio) && env.brRatio < 0.4) {
-              return out(false, "指数护盘掩盖走弱（上证" + fmtPct(shPct) + "但创业板" + fmtPct(cybPct) +
+            if (shPct >= -0.2 && cybPct <= -1.0 && mlIsNum(env.brRatio) && env.brRatio < 0.45) {
+              return out(false, "护盘只托不拉掩盖走弱（上证" + fmtPct(shPct) + "但创业板" + fmtPct(cybPct) +
                 "、上涨占比" + Math.round(env.brRatio * 100) + "%），不认修复、不新开仓", "环境");
             }
           }
@@ -10780,17 +10884,13 @@ renderP0News();
             return out(false, "主线强弱无法判定，差梯队/热度确认，不认新主线", "主线");
           }
           if (dirName && top.name !== dirName) {
-            return out(false, "只认一条可买主线：当前最强是" + top.name + "，" + dirName +
-              "不是唯一主线，不拿替代方向凑", "主线");
+            return out(false, dirName + "是轮动·不接（当前最强" + top.name +
+              (mainlineDirRole(top, dirs).isMain ? "为唯一主线" : "未确认主线·不接") +
+              "），不拿替代方向凑", "主线");
           }
           var leader = top.leader || {}, cap = top.capacity || {}, elastic = top.elastic || {};
-          var ladderOk = (mlIsNum(top.ztCount) && top.ztCount >= 2 && (top.ladder || 0) >= 2) ||
-            (mlIsNum(top.ztCount) && top.ztCount >= 3) ||
-            (mlIsNum(top.maxBoard) && top.maxBoard >= 3 && mlIsNum(top.ztCount) && top.ztCount >= 2);
-          var heatOk = (mlIsNum(top.share) && top.share >= 1.5) ||
-            (mlIsNum(cap.amtYuan) && cap.amtYuan >= 2000000000) ||
-            (mlIsNum(top.avgPct) && top.avgPct >= 1.5) ||
-            (mlIsNum(top.ztCount) && top.ztCount >= 5);
+          var qualify = mainlineDirQualify(top); // 与强弱榜「主线/轮动·不接」标签同一套资格
+          var ladderOk = qualify.ladderOk, heatOk = qualify.heatOk;
           if (mlIsNum(env.amtRatio) && env.amtRatio <= 0.85 && !(ladderOk && heatOk)) {
             return out(false, "地量无主线轮冒烟（" + envEv + "；" + top.name +
               "梯队/热度未成立），消息/低位轮动不认新主线", "环境");
@@ -10823,7 +10923,7 @@ renderP0News();
           if (known.length < 2) {
             return out(false, top.name + "核心联动无法判定（核心涨跌缺数），没确认不买", "联动");
           }
-          if (mlIsNum(cap.pct) && (cap.pct <= -2 ||
+          if (mlIsNum(cap.pct) && (cap.pct <= -1.5 ||
               (cap.pct < 0 && mlIsNum(cap.vsVwap) && cap.vsVwap < -0.8))) {
             return out(false, top.name + "分歧扩散到核心补跌（容量中军" + cap.name + " " + fmtPct(cap.pct) +
               (mlIsNum(cap.vsVwap) ? "、距均价" + fmtSigned(cap.vsVwap) : "") + "），整线降级不买", "联动");
@@ -10831,6 +10931,11 @@ renderP0News();
           if (mlIsNum(leader.pct) && leader.pct <= -3) {
             return out(false, top.name + "龙头补跌（" + leader.name + " " + fmtPct(leader.pct) +
               "），核心联动破坏，整线降级不买", "联动");
+          }
+          var coreDump = known.filter(function (c) { return c.pct <= -2.5; })[0];
+          if (coreDump) {
+            return out(false, top.name + "核心补跌（" + coreDump.name + " " + fmtPct(coreDump.pct) +
+              "），核心不行整线绿，不拿其他核心凑", "联动");
           }
           var big = (top.members || []).filter(function (m) {
             return mlIsNum(m.amtYuan) && m.amtYuan >= 2000000000 && mlIsNum(m.pct);
@@ -10840,6 +10945,11 @@ renderP0News();
             return out(false, top.name + "大成交抱团多杀多未止（" +
               bigDown.slice(0, 3).map(function (m) { return m.name + " " + fmtPct(m.pct); }).join("、") +
               "），整线降级不买", "联动");
+          }
+          // 与方向标签同一资格：核心未回流整线绿，差核心回流不买
+          if (!qualify.coreBackOk) {
+            return out(false, top.name + "核心未回流（核心红盘" + qualify.redCnt + "/" +
+              qualify.knownCnt + "），差核心回流（红盘≥2且中军/龙头未补跌），整线绿不买", "联动");
           }
           var aucKnown = 0, premSum = 0, fade = 0;
           cores.forEach(function (c) {
@@ -10858,6 +10968,12 @@ renderP0News();
               return out(false, top.name + "加速后高开兑现（核心竞价溢价均值" + fmtSigned(premAvg) +
                 "、现均涨" + fmtSigned(coreAvg) + "，" + fade + "只跌回竞价价下方），整线降级不追", "联动");
             }
+            // 一致高开未分歧：核心竞价溢价高、现价还贴着高开位没回落，
+            // 一律绿，差分歧回踩企稳+量来吃卖档站稳才转红，不追一致。
+            if (premAvg >= 2.5 && coreAvg >= premAvg - 1) {
+              return out(false, top.name + "一致高开未分歧（核心竞价溢价均值" + fmtSigned(premAvg) +
+                "、现均涨" + fmtSigned(coreAvg) + "），差分歧回踩企稳且量来吃卖档站稳，不追一致", "联动");
+            }
           }
           var redCnt = known.filter(function (c) { return c.pct > 0; }).length;
           if (env.phase === "修复" && mlIsNum(env.prem) && env.prem < 0 &&
@@ -10869,8 +10985,8 @@ renderP0News();
           if (redCnt === 0 && known.every(function (c) { return c.pct <= -1; })) {
             return out(false, top.name + "核心联动未成立（核心全绿补跌），整线降级不买", "联动");
           }
-          return out(true, top.name + "为唯一可买主线（环境" + env.phase + "、梯队涨停" +
-            top.ztCount + "、核心红盘" + redCnt + "/" + known.length + "）", "通过");
+          return out(true, top.name + "为唯一主线（环境" + env.phase + "、梯队涨停" +
+            top.ztCount + "、核心回流红盘" + redCnt + "/" + known.length + "；其余方向轮动·不接）", "通过");
         }
         function bfStrategyGate(it, sup) {
           var bf = bfCompute();
@@ -11653,8 +11769,8 @@ renderP0News();
           var mlGate = null;
           try { mlGate = mainlineBuyGate(); } catch (e) { mlGate = null; }
           var head = '<div class="apr-head"><span class="apr-title">竞价计划 · 上推荐</span>' +
-            '<span class="apr-note">前3主线核心共 ' + rows.length +
-            ' 只 · 只认一条有梯队有热度主线 · 每只先看大字支持/不支持买入+提示价格，再看理由 · 横虚线只是辅助 · 现价在买区吃单站稳才算推荐</span></div>';
+            '<span class="apr-note">核心共 ' + rows.length +
+            ' 只 · 只认一条主线、其余轮动·不接 · 推荐只给前排核心最主动性价比最好的一只 · 每只先看大字支持/不支持买入+提示价格 · 横虚线只是辅助</span></div>';
           if (!rows.length) {
             setHtmlIfChanged(box, head +
               '<div class="apr-verdict no">不支持买入：差主线强弱/核心确认</div>' +
@@ -11687,6 +11803,12 @@ renderP0News();
               stat = "已失效"; statCls = "no";
               miss = "<b>不能买</b>：已推荐但已失效" +
                 (rec.invalidWhy ? "（" + escHtml(rec.invalidWhy) + "）" : "");
+            } else if (!mainlineDirRole(d, (bf && bf.dirs) || dirs).isMain &&
+                mainlineDirRole(d, (bf && bf.dirs) || dirs).cls === "rotation") {
+              stat = "轮动·不接"; statCls = "no";
+              miss = "<b>不能买</b>：" +
+                escHtml(mainlineDirRole(d, (bf && bf.dirs) || dirs).why) +
+                "，不抢推荐位、不拿替代方向凑";
             } else if (rowGate && !rowGate.ok) {
               stat = rowGate.stage === "环境" ? "环境不支持"
                 : rowGate.stage === "联动" ? "整线降级" : "不认主线";
@@ -11746,7 +11868,8 @@ renderP0News();
               verdictHtml +
               '<div class="apr-top"><span class="apr-name">' + escHtml(m.name) + "</span>" +
               '<span class="apr-code">' + escHtml(m.code) + "</span>" +
-              '<span class="apr-role">' + escHtml(d.name + "·" + roleShort) + "</span>" +
+              '<span class="apr-role">' + escHtml(d.name + "·" +
+                mainlineDirRole(d, (bf && bf.dirs) || dirs).tag + "·" + roleShort) + "</span>" +
               auc.html +
               '<span class="apr-stat ' + statCls + '">' + escHtml(stat) + "</span>" +
               '<span class="apr-px ' + (isFinite(pct) ? cls(pct) : "na") + '">' +
@@ -11831,9 +11954,12 @@ renderP0News();
           if (sBody) {
             var shown = shownDirs.slice(0, 3);
             if (sBadge) {
-              var top = shownDirs[0];
-              sBadge.textContent = !top || top.grade === "无法判定" ? "无法判定" : top.grade === "退潮" ? "退潮收手" : "最强：" + top.name + "·" + top.grade;
-              sBadge.className = "bf-badge" + (top && top.grade === "强" ? " strong" : top && top.grade === "退潮" ? " ebb" : !top ? " na" : "");
+              var top = dirs[0];
+              var topRole = top ? mainlineDirRole(top, dirs) : null;
+              sBadge.textContent = !top || top.grade === "无法判定" ? "无法判定"
+                : topRole.isMain ? "主线：" + top.name
+                : "未确认主线·不接";
+              sBadge.className = "bf-badge" + (topRole && topRole.isMain ? " strong" : top && top.grade === "退潮" ? " ebb" : !top ? " na" : "");
             }
             setHtmlIfChanged(sBody, shown.length ? shown.map(function (d, i) {
               var gCls = d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "";
@@ -11846,12 +11972,14 @@ renderP0News();
               var shareTxt = d.share === null ? "资金占比无法判定" : "资金占比 <b>" + d.share.toFixed(1) + "%</b>";
               var clue = d.theme && d.theme.newsLit ? " · 消息有线索（不计证据）" : "";
               var dead = d.leaderDead ? " · <b>总龙头挂掉·退潮收手</b>" : "";
+              var dirRole = mainlineDirRole(d, dirs);
               return '<div class="bf-main"><div class="bf-main-h">' + rankHtml + '<span class="bf-grade ' + gCls + '">' + d.grade + '</span>' +
+                '<span class="bf-dirrole ' + dirRole.cls + '" title="' + escHtml(dirRole.why) + '">' + dirRole.tag + '</span>' +
                 '<span class="bf-name">' + escHtml(d.name) + '</span>' +
                 '<span class="bf-main-ev">' + ladderTxt + " · " + shareTxt + clue + dead + "</span></div>" +
                 bfStocksHtml(d) + "</div>";
             }).join("") + (dirs.length > shown.length
-              ? '<div class="bf-ev bf-more-note" style="padding:6px 2px 0;">其余 ' + (dirs.length - shown.length) + " 个方向不进首屏（弱方向/后排不看）。</div>" : "")
+              ? '<div class="bf-ev bf-more-note" style="padding:6px 2px 0;">其余 ' + (dirs.length - shown.length) + " 个方向轮动·不接，不进首屏、不抢推荐位。</div>" : "")
               : '<div class="bf-empty">主线强弱无法判定：涨停池、行业成交额与行情均未齐，不硬排强弱。</div>');
           }
           // 3 核心与弹性（前 3 条非退潮主线；全退潮只留一条收手提示）
@@ -11883,15 +12011,17 @@ renderP0News();
                 return '<div class="bf-tline"><b>' + escHtml(c.name) + " 做T</b> " +
                   escHtml(bfTZone({ sym: c.sym }, c.price)) + escHtml(riskTxt) + "</div>";
               }).join("");
+              var cRole = mainlineDirRole(d, dirs);
               return '<div class="bf-dir"><div class="bf-dir-h"><span class="bf-dir-name">' + escHtml(d.name) +
-                '</span><span class="bf-grade ' + (d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "") + '">' +
+                '</span><span class="bf-dirrole ' + cRole.cls + '" title="' + escHtml(cRole.why) + '">' + cRole.tag + '</span>' +
+                '<span class="bf-grade ' + (d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "") + '">' +
                 d.grade + "</span>" +
                 (d.grade === "退潮" ? '<span class="bf-ev">总龙头挂掉/方向退潮 · 收手不低吸</span>' : "") +
                 '</div><div class="bf-core-line">' + chips + "</div>" + tLines + "</div>";
             }).join("") + (shownDirs.length > coreDirs.length
               ? '<div class="bf-ev bf-core-note" style="padding-top:5px;">其余方向（' +
                 escHtml(shownDirs.filter(function (d) { return coreDirs.indexOf(d) === -1; }).map(function (d) { return d.name + "·" + d.grade; }).join("、")) +
-                "）未进前二或无法判定，不列核心。</div>" : "")
+                "）轮动·不接或无法判定，不列核心、不抢推荐位。</div>" : "")
               : '<div class="bf-empty">核心无法判定：主线梯队未确认，后排不进。</div>');
           }
           renderSupportStrongest(bf);
