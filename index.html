@@ -2303,6 +2303,51 @@
       .auc-pred .ap-zone .zb { color: var(--up-ink); }
       .auc-pred .ap-zone .zs { color: var(--amber-ink); }
       @media (max-width: 640px) { .auc-pred { font-size: 12px; min-height: 54px; padding: 7px 9px; } }
+      /* ===== 竞价计划上推荐：今日推荐区内逐只列竞价计划核心，买区/失效横虚线标分时小图 ===== */
+      .auc-plan-reco { border: 1px solid rgba(232,177,58,.55); background: rgba(232,177,58,.06); border-radius: 10px; padding: 8px 11px 6px; font-size: 12.5px; line-height: 1.55; }
+      .apr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 800; font-size: 13.5px; }
+      .apr-head .apr-title { color: var(--amber-ink); }
+      .apr-head .apr-note { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+      .apr-empty { color: var(--ink-2); font-size: 12.5px; margin-top: 4px; }
+      .apr-row { border-top: 1px dashed var(--line); padding: 8px 0 6px; cursor: pointer; min-width: 0; }
+      .apr-top { display: flex; gap: 5px 8px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+      .apr-name { font-size: 15.5px; font-weight: 800; white-space: nowrap; }
+      .apr-name::after { content: " ›"; color: var(--accent); }
+      .apr-code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+      .apr-role { font-size: 11px; font-weight: 800; color: var(--amber-ink); background: rgba(232,177,58,.14); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+      .apr-px { margin-left: auto; font-family: var(--mono); font-size: 13px; font-weight: 800; white-space: nowrap; }
+      .apr-stat { font-size: 11.5px; font-weight: 800; border-radius: 5px; padding: 1px 7px; white-space: nowrap; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); }
+      .apr-stat.in { color: #fff; background: var(--up); border-color: var(--up); }
+      .apr-stat.rec { color: var(--on-amber); background: var(--accent); border-color: var(--accent); }
+      .apr-stat.no { color: var(--down-ink); border-color: rgba(18,185,129,.55); }
+      .apr-miss { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; overflow-wrap: anywhere; }
+      .apr-miss b { color: var(--amber-ink); }
+      .apr-row .bf-auc-plan { padding-left: 0; padding-right: 0; font-size: 12px; }
+      .apr-row .mini-min { margin-top: 5px; }
+      /* 分时小图横虚线点位：线旁标签（HTML 定位，手机端不截断、不随 SVG 拉伸变形） */
+      .mini-min .mm-chart { position: relative; }
+      .mini-min svg { height: 86px; }
+      .mini-min .mm-zone { fill: rgba(255,77,87,.10); }
+      .mini-min .mm-mark { stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .mini-min .mm-mark.reco { stroke: var(--accent); stroke-width: 1.9; }
+      .mini-min .mm-mark.buy { stroke: var(--up); }
+      .mini-min .mm-mark.stop { stroke: var(--down); }
+      .mini-min .mm-mark.now { stroke: var(--ink-3); stroke-dasharray: 2 4; }
+      .mm-tag { position: absolute; right: 3px; transform: translateY(-50%); font-size: 11px; font-weight: 800; line-height: 1.45; padding: 0 5px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+      .mm-tag.reco { color: var(--amber-ink); border-color: var(--accent); }
+      .mm-tag.buy { color: var(--up-ink); border-color: rgba(255,77,87,.65); }
+      .mm-tag.stop { color: var(--down-ink); border-color: rgba(18,185,129,.65); }
+      .mm-tag.now { color: var(--ink-2); }
+      .mini-min .mm-legend { white-space: normal; overflow: visible; text-overflow: clip; }
+      .dip-levels { margin-top: 6px; font-size: 13px; font-weight: 800; line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .dip-levels .lv-buy { color: var(--up-ink); }
+      .dip-levels .lv-stop { color: var(--down-ink); }
+      @media (max-width: 640px) {
+        .mini-min svg { height: 82px; }
+        .apr-name { font-size: 15px; }
+        .apr-px { font-size: 12.5px; }
+        .auc-plan-reco { padding: 7px 9px 5px; }
+      }
       /* 操盘手栏目与底栏已删：底部不再预留导航高度 */
       body { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
       .bottom-nav { display: none !important; }
@@ -2327,6 +2372,7 @@
       <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>今日推荐</span></div>
         <div id="dipCard"><div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div></div>
+        <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划上推荐"><div class="apr-head"><span class="apr-title">竞价计划 · 上推荐</span><span class="apr-note">主线核心竞价计划逐只列在这里，买区/失效位横虚线标分时小图</span></div><div class="apr-empty">竞价计划判定中…等待主线强弱与核心股行情。</div></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
         <div class="plan-line" id="planLine" aria-label="交易计划"><b>交易计划</b> 暂无（无信号空仓，不凑计划） <span class="plan-note">交易计划输出·非券商执行接口·手动确认</span></div>
       </section>
@@ -5246,7 +5292,11 @@ renderP0News();
           if (minuteBackfill.day !== today) {
             minuteBackfill = { day: today, done: {}, attemptAt: {}, queue: [], busy: false, seq: 0 };
           }
-          OBSERVE.concat(nmWatchItems()).forEach(function (it) {
+          // 竞价计划上推荐的核心股一并回填分时，刷新后小图不空白
+          OBSERVE.concat(nmWatchItems())
+            .concat((typeof aucPlanSyms !== "undefined" ? aucPlanSyms : [])
+              .map(function (sym) { return { sym: sym }; }))
+            .forEach(function (it) {
             if (minuteBackfill.done[it.sym]) return;
             if (minuteBackfill.queue.indexOf(it.sym) !== -1) return;
             var att = minuteBackfill.attemptAt[it.sym] || 0;
@@ -6480,7 +6530,15 @@ renderP0News();
         function evaluateSignals() {
           // 推荐池原料跟踪：量价采样（近 45 分钟、约2秒一采样，底背离前低不被切掉；
           // 板块跳水/联动看现价对30/60秒前样本，2秒粒度足够）+ 日内低点/低点后高点
-          CANDIDATE_FIXED.concat(MIDWATCH).concat(nmWatchItems()).forEach(function (it) {
+          // 动态主线核心一并采样，竞价计划小图才有分时线（只记录量价，不改判定池）
+          var samplePool = [], sampleSeen = {};
+          CANDIDATE_FIXED.concat(MIDWATCH).concat(nmWatchItems())
+            .concat(typeof bfDynItems !== "undefined" ? bfDynItems : [])
+            .forEach(function (it) {
+              if (!it || !it.sym || sampleSeen[it.sym]) return;
+              sampleSeen[it.sym] = 1; samplePool.push(it);
+            });
+          samplePool.forEach(function (it) {
             var q = quotes[it.sym];
             if (!q || !isFinite(q.price)) return;
             var nowMs = Date.now();
@@ -8145,8 +8203,26 @@ renderP0News();
             "<br><b>做T区间（不下单）</b> " + escHtml(tZone) + "</div>";
         }
         /* 简短分时小图：盘中用近45分钟量价采样，盘后用当日分时接口；
-           价格线+均价线，虚线标点位。缺数据只标无法判定，不画假图。 */
-        function miniMinuteHtml(sym, markPrice, markLabel) {
+           价格线+均价线，推荐价/买区上下沿/失效位一律横虚线直接标在图上，
+           线旁标签写名称+价格（HTML 定位防截断、标签互挤时只挪标签不挪线）。
+           marks = [{price,label,cls:reco|buy|stop}]；分时采样不足时仍画点位
+           横虚线+现价线并注明，不空白、不画假分时。 */
+        function miniMinuteHtml(sym, marks) {
+          if (typeof marks === "number") marks = [{ price: marks, label: arguments[2] || "点位", cls: "buy" }];
+          marks = (marks || []).filter(function (x) { return x && isFinite(x.price) && x.price > 0; });
+          // 近价合并成一条线（推荐价≈买区上沿等），标签并列写清
+          var merged = [];
+          marks.slice().sort(function (a, b) { return b.price - a.price; }).forEach(function (x) {
+            var hit = null;
+            merged.forEach(function (y) { if (!hit && Math.abs(y.price - x.price) / x.price < 0.0015) hit = y; });
+            if (hit) {
+              if (hit.label.indexOf(x.label) === -1)
+                hit.label = x.cls === "reco" ? x.label + "/" + hit.label : hit.label + "/" + x.label;
+              if (x.cls === "reco") hit.cls = "reco"; // 合并线以推荐价金线为准
+            }
+            else merged.push({ price: x.price, label: x.label, cls: x.cls || "buy" });
+          });
+          marks = merged;
           var pts = [], scope = "", naWhy = "";
           if (isAfterClose()) {
             ensureRecoReviewData({ sym: sym, day: beijingToday() });
@@ -8165,7 +8241,9 @@ renderP0News();
             if (pts.length >= 5) scope = "分时 · 近45分钟";
             else { pts = []; naWhy = "分时采样不足，无法判定"; }
           } else naWhy = "未开盘，分时无法判定";
-          if (!pts.length)
+          var qNow = (typeof bfQuoteAny === "function") ? bfQuoteAny(sym) : quotes[sym];
+          var nowPrice = qNow && isFinite(qNow.price) && qNow.price > 0 ? qNow.price : null;
+          if (!pts.length && !marks.length)
             return '<div class="mini-min na">' + escHtml(naWhy) + " · 点开看分时 ›</div>";
           var lo = Infinity, hi = -Infinity;
           pts.forEach(function (x) { if (x.price < lo) lo = x.price; if (x.price > hi) hi = x.price; });
@@ -8174,12 +8252,15 @@ renderP0News();
           });
           var avgOk = avgPts.length >= Math.max(3, pts.length / 3);
           if (avgOk) avgPts.forEach(function (x) { if (x.avg < lo) lo = x.avg; if (x.avg > hi) hi = x.avg; });
-          var hasMark = isFinite(markPrice) && markPrice > 0;
-          if (hasMark) { if (markPrice < lo) lo = markPrice; if (markPrice > hi) hi = markPrice; }
-          var pad = Math.max((hi - lo) * 0.12, hi * 0.0015);
+          marks.forEach(function (x) { if (x.price < lo) lo = x.price; if (x.price > hi) hi = x.price; });
+          if (nowPrice !== null) { if (nowPrice < lo) lo = nowPrice; if (nowPrice > hi) hi = nowPrice; }
+          if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
+          if (hi - lo < hi * 0.004) { var mid = (hi + lo) / 2; lo = mid * 0.998; hi = mid * 1.002; }
+          var pad = Math.max((hi - lo) * 0.14, hi * 0.0015);
           lo -= pad; hi += pad;
           function X(idx, n) { return (n <= 1 ? 160 : 2 + idx * 316 / (n - 1)).toFixed(1); }
-          function Y(v) { return (66 - (v - lo) * 60 / (hi - lo)).toFixed(1); }
+          function Y(v) { return (68 - (v - lo) * 62 / (hi - lo)).toFixed(1); }
+          function Ypct(v) { return (68 - (v - lo) * 62 / (hi - lo)) / 74 * 100; }
           var priceLine = pts.map(function (x, idx) { return X(idx, pts.length) + "," + Y(x.price); }).join(" ");
           var avgLine = "";
           if (avgOk) {
@@ -8190,14 +8271,64 @@ renderP0News();
             }).filter(Boolean).join(" ");
             if (ai < 3) avgLine = "";
           }
-          return '<div class="mini-min"><svg viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="分时小图，价格线与均价线">' +
-            (hasMark ? '<line class="mm-mark" x1="0" x2="320" y1="' + Y(markPrice) + '" y2="' + Y(markPrice) + '"></line>' : "") +
+          // 买区底纹：买区上下沿之间淡红带，一眼看清区内区外
+          var buyMarks = marks.filter(function (x) { return x.cls === "buy"; });
+          var zoneRect = "";
+          if (buyMarks.length >= 2) {
+            var zHi = Math.max.apply(null, buyMarks.map(function (x) { return x.price; }));
+            var zLo = Math.min.apply(null, buyMarks.map(function (x) { return x.price; }));
+            if (zHi > zLo) zoneRect = '<rect class="mm-zone" x="0" width="320" y="' + Y(zHi) +
+              '" height="' + Math.max(1.5, Y(zLo) - Y(zHi)).toFixed(1) + '"></rect>';
+          }
+          var markLines = marks.map(function (x) {
+            return '<line class="mm-mark ' + escHtml(x.cls) + '" x1="0" x2="320" y1="' + Y(x.price) +
+              '" y2="' + Y(x.price) + '"></line>';
+          }).join("");
+          var nowLine = (!pts.length && nowPrice !== null)
+            ? '<line class="mm-mark now" x1="0" x2="320" y1="' + Y(nowPrice) + '" y2="' + Y(nowPrice) + '"></line>' : "";
+          // 线旁标签：按线位置排，互挤时向下顺延（只挪标签），夹在图内不截断
+          var tags = marks.map(function (x) {
+            return { top: Ypct(x.price), cls: x.cls, txt: x.label + " " + fmtPrice(x.price) };
+          });
+          if (!pts.length && nowPrice !== null)
+            tags.push({ top: Ypct(nowPrice), cls: "now", txt: "现价 " + fmtPrice(nowPrice) });
+          tags.sort(function (a, b) { return a.top - b.top; });
+          var minGap = 20; // 图高约82px、标签约16px，百分比最小间距
+          for (var ti = 0; ti < tags.length; ti++) {
+            tags[ti].top = Math.max(10, Math.min(90, tags[ti].top));
+            if (ti > 0 && tags[ti].top - tags[ti - 1].top < minGap)
+              tags[ti].top = tags[ti - 1].top + minGap;
+          }
+          for (var tj = tags.length - 1; tj >= 0; tj--) {
+            if (tags[tj].top > 90) tags[tj].top = 90;
+            if (tj < tags.length - 1 && tags[tj + 1].top - tags[tj].top < minGap)
+              tags[tj].top = tags[tj + 1].top - minGap;
+            if (tags[tj].top < 10) tags[tj].top = 10;
+          }
+          var tagHtml = tags.map(function (x) {
+            return '<span class="mm-tag ' + escHtml(x.cls) + '" style="top:' + x.top.toFixed(1) + '%">' +
+              escHtml(x.txt) + "</span>";
+          }).join("");
+          var markTxt = marks.map(function (x) { return x.label + " " + fmtPrice(x.price); }).join(" · ");
+          return '<div class="mini-min"><div class="mm-chart">' +
+            '<svg viewBox="0 0 320 74" preserveAspectRatio="none" role="img" aria-label="分时小图，横虚线标' +
+            escHtml(markTxt || "点位") + '">' + zoneRect + markLines + nowLine +
             (avgLine ? '<polyline class="mm-avg" points="' + avgLine + '"></polyline>' : "") +
-            '<polyline class="mm-price" points="' + priceLine + '"></polyline></svg>' +
-            '<div class="mm-legend">' + scope + " · 价格线" +
-            (avgLine ? " · 黄线均价" : " · 均价无法判定") +
-            (hasMark ? " · 虚线" + escHtml(markLabel || "点位") + " " + fmtPrice(markPrice) : "") +
+            (pts.length ? '<polyline class="mm-price" points="' + priceLine + '"></polyline>' : "") +
+            "</svg>" + tagHtml + "</div>" +
+            '<div class="mm-legend">' + (pts.length
+              ? scope + " · 白线价格" + (avgLine ? " · 黄线均价" : " · 均价无法判定")
+              : escHtml(naWhy) + (nowPrice !== null ? " · 灰虚线现价 " + fmtPrice(nowPrice) : "")) +
+            (markTxt ? " · 横虚线：" + escHtml(markTxt) : "") +
             " · 点开完整分时 ›</div></div>";
+        }
+        /* 点位横虚线组装：买区上下沿+失效位（同竞价计划/交易计划点位，不另造标准） */
+        function levelMarks(buyLo, buyHi, stop, stopLabel) {
+          var out = [];
+          if (isFinite(buyHi) && buyHi > 0) out.push({ price: buyHi, label: "买区上沿", cls: "buy" });
+          if (isFinite(buyLo) && buyLo > 0 && buyLo !== buyHi) out.push({ price: buyLo, label: "买区下沿", cls: "buy" });
+          if (isFinite(stop) && stop > 0) out.push({ price: stop, label: stopLabel || "失效位", cls: "stop" });
+          return out;
         }
         /* 今日推荐简短卡：名+代码、推荐价/现价/推荐后、一句理由、分时小图。
            不再堆长理由/策略/证据/收盘解读（判定与锁定记账不变）。 */
@@ -8218,6 +8349,19 @@ renderP0News();
             : coreNow.role === "300/20cm弹性" ? "弹性核心" : coreNow.role;
           var dirTxt = (coreNow.dir ? coreNow.dir.name : directionOfSym(r.sym, r.dir)) +
             (roleShort ? "·" + roleShort : "");
+          // 点位横虚线：推荐价 + 买区上下沿 + 失效位（锁定计划优先，缺计划按同套点位推导，仍缺只标推荐价/失效−2%）
+          var lv = (r.plan && isFinite(r.plan.buyZoneLow)) ? r.plan : null;
+          if (!lv && typeof planLevelsFor === "function") {
+            try { lv = planLevelsFor({ sym: r.sym, code: r.code }, q, coreNow); } catch (e) { lv = null; }
+          }
+          var buyLo = lv ? lv.buyZoneLow : null, buyHi = lv ? lv.buyZoneHigh : null;
+          var stopPx = lv && isFinite(lv.invalidationPrice) ? lv.invalidationPrice
+            : (r.price > 0 ? r.price * 0.98 : null);
+          var recoMarks = [{ price: r.price, label: "推荐价", cls: "reco" }]
+            .concat(levelMarks(buyLo, buyHi, stopPx, "失效位"));
+          var levelsLine = (buyLo !== null && buyHi !== null
+            ? '买区 <span class="lv-buy">' + fmtPrice(buyLo) + "–" + fmtPrice(buyHi) + "</span> · " : "") +
+            (stopPx !== null ? '失效位 <span class="lv-stop">' + fmtPrice(stopPx) + "</span>" : "");
           return '<div class="dip-card' + cardCls + '" data-dip-sym="' + escHtml(r.sym) + '" role="button" tabindex="0" aria-label="' +
             escHtml(r.name) + ' 今日推荐，点开看分时日K">' +
             '<div class="dip-top"><span class="dip-status ' + statusCls + '">' + escHtml(statusTxt) + "</span>" +
@@ -8231,7 +8375,8 @@ renderP0News();
             '<div class="dip-point"><div class="k">推荐后</div><div class="v ' + cls(live === null ? 0 : live) + '">' +
               (live === null ? "—" : fmtSigned(live)) + "</div></div></div>" +
             '<div class="dip-reason" title="' + reason + '">' + reason + "</div>" +
-            miniMinuteHtml(r.sym, r.price, "推荐价") +
+            (levelsLine ? '<div class="dip-levels">' + levelsLine + "</div>" : "") +
+            miniMinuteHtml(r.sym, recoMarks) +
             "</div>";
         }
         function renderDip(scored, ebb, recoList) {
@@ -8284,6 +8429,13 @@ renderP0News();
                 : "差站稳";
               var cRole = closest.core.role === "容量中军" ? "中军"
                 : closest.core.role === "300/20cm弹性" ? "弹性核心" : closest.core.role;
+              // 没推荐时最接近核心也横虚线标买区上下沿+失效位（同竞价计划点位推导）
+              var cLv = null;
+              if (typeof planLevelsFor === "function") {
+                try { cLv = planLevelsFor(closest.s.it, closest.s.q, closest.core); } catch (e) { cLv = null; }
+              }
+              var cMarks = cLv ? levelMarks(cLv.buyZoneLow, cLv.buyZoneHigh, cLv.invalidationPrice, "失效位")
+                : (closest.zone ? levelMarks(closest.zone.lo, closest.zone.hi, null) : []);
               setHtmlIfChanged(cardBox,
                 '<div class="dip-none brief" data-dip-sym="' + escHtml(closest.s.it.sym) +
                 '" role="button" tabindex="0" aria-label="最接近核心 ' + escHtml(closest.s.it.name) + '，点开看分时日K">' +
@@ -8292,7 +8444,7 @@ renderP0News();
                 fmtPrice(closest.s.q.price) + " " + fmtPct(closest.s.q.pct) +
                 "·" + escHtml((closest.core.dir ? closest.core.dir.name : "") + "·" + cRole) +
                 "·" + escHtml(missShort) + "</span></div>" +
-                miniMinuteHtml(closest.s.it.sym, closest.zone ? closest.zone.hi : NaN, "低吸上沿") +
+                miniMinuteHtml(closest.s.it.sym, cMarks) +
                 "</div>");
             } else if (eligible.length) {
               setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">暂无推荐·核心未触发 <span class="sub">· 强/中主线核心 ' +
@@ -10724,14 +10876,14 @@ renderP0News();
            偏弱：站回昨收+量来吃单才买；弱竞价/主线退潮：不买，
            只给反抽卖与放弃位。点位由竞价价/昨收推导，非今日竞价不给。 */
         function bfAuctionPlan(m, d, r, auc) {
-          if (!r.role) return { txt: "", html: "" }; // 非核心不给买卖点
+          if (!r.role) return { txt: "", html: "", action: "none", buyLo: null, buyHi: null, stop: null }; // 非核心不给买卖点
           var now = shanghaiNow();
           if (auc.prem === null || !isFinite(auc.aucPrice) || !isFinite(auc.prevClose)) {
-            return { txt: "竞价计划无法判定",
+            return { txt: "竞价计划无法判定", action: "na", buyLo: null, buyHi: null, stop: null,
               html: '<div class="bf-auc-plan na"><b>竞价计划</b> 无法判定（等竞价价/昨收，09:15 起给买卖点）</div>' };
           }
           if (auc.day && auc.day !== auc.today) {
-            return { txt: "竞价计划待今日竞价",
+            return { txt: "竞价计划待今日竞价", action: "wait", buyLo: null, buyHi: null, stop: null,
               html: '<div class="bf-auc-plan na"><b>竞价计划</b> 待' +
                 (now.day === 0 || now.day === 6 ? "下一交易日" : "今日") +
                 '竞价（09:15 起按指示价给买卖点，不拿昨日点位冒充）</div>' };
@@ -10751,35 +10903,42 @@ renderP0News();
           function stopSeg(v) {
             return '破 <span class="plan-stop">' + fmtPrice(v) + "</span> 放弃";
           }
-          var segs;
+          var segs, action = "buy", buyLo = null, buyHi = null, stop = null, noWhy = "";
           if (prem >= limitPct - 0.6) {
+            action = "nobuy"; noWhy = "一字/近涨停不追买"; stop = a * 0.99;
             segs = ["一字/近涨停不追买",
               '开板破 <span class="plan-sell">' + fmtPrice(a * 0.99) + "</span> 卖/放弃，封住不卖"];
           } else if (d.grade === "退潮") {
+            action = "nobuy"; noWhy = "主线退潮不买"; stop = Math.min(a, prev) * 0.99;
             segs = ["主线退潮不买",
               prem >= 0 ? sellSeg(a * 1.02, a * 1.04, "反抽兑现")
                         : sellSeg(prev * 0.99, prev, "反抽卖"),
               stopSeg(Math.min(a, prev) * 0.99)];
           } else if (prem > 2) {
+            buyLo = a * 0.99; buyHi = a * 1.005; stop = a * 0.985;
             segs = [buySeg(a * 0.99, a * 1.005, "回踩站稳"),
               sellSeg(a * (is20 ? 1.05 : 1.03), a * (is20 ? 1.08 : 1.05), "冲高兑现"),
               stopSeg(a * 0.985)];
           } else if (prem >= 0) {
+            buyLo = prev; buyHi = Math.max(a, prev * 1.005); stop = prev * 0.99;
             segs = [buySeg(prev, Math.max(a, prev * 1.005), "回踩站稳"),
               sellSeg(a * (is20 ? 1.04 : 1.025), a * (is20 ? 1.06 : 1.04), "冲高兑现"),
               stopSeg(prev * 0.99)];
           } else if (prem >= -2) {
+            buyLo = prev; buyHi = prev; stop = a * 0.99;
             segs = ['站回 <span class="plan-buy">' + fmtPrice(prev) + "</span> 吃单才买",
               sellSeg(prev * 1.01, prev * 1.02, "反抽卖"),
               stopSeg(a * 0.99)];
           } else {
+            action = "nobuy"; noWhy = "竞价弱不买"; stop = a * 0.99;
             segs = ["竞价弱不买",
               sellSeg(prev * 0.99, prev, "反抽卖"),
               stopSeg(a * 0.99) + "，站回昨收再看"];
           }
           var state = auc.live ? "竞价中·随指示价变" : "09:25定格";
           var plain = segs.join(" · ").replace(/<[^>]+>/g, "");
-          return { txt: "竞价计划 " + plain,
+          return { txt: "竞价计划 " + plain, action: action, buyLo: buyLo, buyHi: buyHi,
+            stop: stop, noWhy: noWhy,
             html: '<div class="bf-auc-plan" title="竞价时定好：强竞价回踩买/冲高卖，弱竞价不买；开盘仍须量来吃卖档站稳才执行，点位不单独触发推荐"><b>竞价计划</b> ' +
               segs.join(" · ") + " <span>（" + state + "）</span></div>" };
         }
@@ -11075,7 +11234,7 @@ renderP0News();
           }
           if (!store.s27) {
             set(" nobuy", '<span class="ap-head"><span class="ap-stage">竞价预判</span> 今日未定格</span>' +
-              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 看今日推荐两重核心触发，明日09:15观察候选</div>');
+              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 竞价计划个股见上方「竞价计划·上推荐」逐只标买区/失效与差什么，明日09:15观察候选</div>');
             return;
           }
           var s27 = store.s27;
@@ -11114,6 +11273,108 @@ renderP0News();
             escHtml(elig[0].name) + "</span>" + aucPredZoneTxt(elig[0]) +
             '<div class="ap-note">等开盘1分钟量来吃卖档站稳确认推荐，没站稳明确不买 · 差：' +
             escHtml(conf.miss.join("、")) + "</div>");
+        }
+        /* ---------- 竞价计划上推荐：今日推荐区内逐只列竞价计划核心 ----------
+           与主线强弱区同一批个股（前3主线列示前4中的核心）、同一套竞价
+           计划点位（bfAuctionPlan），不再只埋在主线行下看不到。每只写清
+           状态与不能买差什么，分时小图横虚线标买区上下沿/失效位；计划
+           不是推荐，量来吃卖档站稳两重核心齐才上推荐，已推荐的标明。 */
+        var aucPlanSyms = [];
+        function renderAucPlanReco(bf, shownDirs) {
+          var box = document.getElementById("aucPlanReco");
+          if (!box) return;
+          var dirs = (shownDirs && shownDirs.length ? shownDirs : (bf && bf.dirs) || []).slice(0, 3);
+          var recMap = {};
+          try { todayRecoList().forEach(function (r) { recMap[r.sym] = r; }); } catch (e) {}
+          var seen = {}, rows = [];
+          dirs.forEach(function (d) {
+            var allRows = bfStockRows(d);
+            var orderIds = stableOrderIds("stocks:" + d.name,
+              allRows.slice(0, 6).map(function (r) { return r.m.sym; }), false);
+            var bySym = {};
+            allRows.forEach(function (r) { bySym[r.m.sym] = r; });
+            orderIds.map(function (sym) { return bySym[sym]; }).filter(Boolean).slice(0, 4)
+              .forEach(function (r) {
+                if (!r.role || seen[r.m.sym]) return; // 只列有竞价计划的核心，同股去重
+                seen[r.m.sym] = 1;
+                rows.push({ d: d, r: r });
+              });
+          });
+          aucPlanSyms = rows.map(function (x) { return x.r.m.sym; });
+          var head = '<div class="apr-head"><span class="apr-title">竞价计划 · 上推荐</span>' +
+            '<span class="apr-note">前3主线核心共 ' + rows.length +
+            ' 只 · 买区/失效位横虚线标小图 · 差什么写每行 · 吃单站稳确认才算推荐</span></div>';
+          if (!rows.length) {
+            setHtmlIfChanged(box, head +
+              '<div class="apr-empty">暂无竞价计划核心：主线强弱/核心未确认，非核心不给买点、不凑。</div>');
+            return;
+          }
+          var html = head + rows.map(function (x) {
+            var d = x.d, r = x.r, m = r.m;
+            var auc = bfAuctionMark(m);
+            var plan = bfAuctionPlan(m, d, r, auc);
+            var q = bfQuoteAny(m.sym);
+            var price = q && isFinite(q.price) ? q.price : (isFinite(m.price) ? m.price : null);
+            var pct = q && isFinite(q.pct) ? q.pct : m.pct;
+            var rec = recMap[m.sym];
+            var stat = "", statCls = "", miss = "";
+            if (rec && !rec.invalidAt) {
+              stat = "已上推荐"; statCls = "rec";
+              miss = "<b>已上推荐</b>：" + escHtml(String(rec.time || "").slice(0, 5)) +
+                " 推荐价 " + fmtPrice(rec.price) + "，推荐价/买区/失效位横虚线见上方推荐卡";
+            } else if (rec && rec.invalidAt) {
+              stat = "已失效"; statCls = "no";
+              miss = "<b>不能买</b>：已推荐但已失效" +
+                (rec.invalidWhy ? "（" + escHtml(rec.invalidWhy) + "）" : "");
+            } else if (plan.action === "nobuy") {
+              stat = "不买"; statCls = "no";
+              miss = "<b>不能买</b>：" + escHtml(plan.noWhy || "竞价计划不买") + "，只看反抽卖/放弃位";
+            } else if (plan.action === "na") {
+              stat = "无法判定"; statCls = "no";
+              miss = "<b>不能买</b>：竞价计划无法判定，差竞价价/昨收（09:15 起给买卖点）";
+            } else if (plan.action === "wait") {
+              stat = "待竞价";
+              miss = "<b>现在不能买</b>：待今日竞价，09:15 起按指示价给买区/失效位";
+            } else if (price === null) {
+              stat = "现价无法判定"; statCls = "no";
+              miss = "<b>不能买</b>：现价无法判定，不拿旧价冒充";
+            } else if (plan.stop !== null && price <= plan.stop) {
+              stat = "已破失效位"; statCls = "no";
+              miss = "<b>不能买</b>：现价已破失效位 " + fmtPrice(plan.stop) + "，放弃";
+            } else if (price >= plan.buyLo && price <= (plan.buyLo === plan.buyHi ? plan.buyHi * 1.01 : plan.buyHi)) {
+              stat = "在买区内"; statCls = "in";
+              miss = "<b>差确认</b>：已在买区内，差量来吃卖档站稳（两重核心齐才上推荐），没站稳不买";
+            } else if (price > plan.buyHi) {
+              stat = "高于买区";
+              miss = "<b>现在不能买</b>：现价高于买区上沿 " + fmtSigned((price / plan.buyHi - 1) * 100) +
+                "，差回踩进买区 " + fmtPrice(plan.buyLo) + "–" + fmtPrice(plan.buyHi) +
+                " 且量来吃卖档站稳，不追高";
+            } else {
+              stat = "低于买区";
+              miss = "<b>现在不能买</b>：现价低于买区下沿 " + fmtSigned((price / plan.buyLo - 1) * 100) +
+                "，差站回买区且量来吃卖档站稳";
+            }
+            var marks = plan.action === "buy"
+              ? (plan.buyLo === plan.buyHi
+                ? [{ price: plan.buyLo, label: "买区·站回位", cls: "buy" }]
+                    .concat(levelMarks(null, null, plan.stop, "失效位"))
+                : levelMarks(plan.buyLo, plan.buyHi, plan.stop, "失效位"))
+              : levelMarks(null, null, plan.stop, "放弃位");
+            var roleShort = r.role === "容量中军" ? "中军" : r.role === "300/20cm弹性" ? "弹性" : r.role;
+            return '<div class="apr-row" data-dip-sym="' + escHtml(m.sym) + '" role="button" tabindex="0" aria-label="' +
+              escHtml(m.name + " " + m.code + " 竞价计划 " + stat + "，" + miss.replace(/<[^>]+>/g, "") + "，点开看分时日K") + '">' +
+              '<div class="apr-top"><span class="apr-name">' + escHtml(m.name) + "</span>" +
+              '<span class="apr-code">' + escHtml(m.code) + "</span>" +
+              '<span class="apr-role">' + escHtml(d.name + "·" + roleShort) + "</span>" +
+              auc.html +
+              '<span class="apr-stat ' + statCls + '">' + escHtml(stat) + "</span>" +
+              '<span class="apr-px ' + (isFinite(pct) ? cls(pct) : "na") + '">' +
+              (price !== null ? fmtPrice(price) + " " + (isFinite(pct) ? fmtPct(pct) : "") : "—") +
+              "</span></div>" + plan.html +
+              '<div class="apr-miss">' + miss + "</div>" +
+              miniMinuteHtml(m.sym, marks) + "</div>";
+          }).join("");
+          setHtmlIfChanged(box, html);
         }
         function renderBoardFramework() {
           var envBox = document.getElementById("envMetrics");
@@ -11255,6 +11516,7 @@ renderP0News();
           renderSupportStrongest(bf);
           renderJiepan(bf); // 解盘随现有渲染刷新：到点自动下移，签名变化才新增一条
           renderAucPred(bf); // 竞价预判随现有渲染刷新：09:15观察→09:27定强弱→09:31确认
+          renderAucPlanReco(bf, shownDirs); // 竞价计划核心上推荐区逐只列（买区/失效横虚线+差什么）
         }
         function bfSupplyRefill(sym) {
           var arr = bookHist[sym] || [];
