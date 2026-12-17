@@ -10832,6 +10832,13 @@ renderP0News();
             return "一窝蜂修复后缩量且昨日涨停负溢价，修复偏卖点，差新发酵核心回流确认";
           return "";
         }
+        // 护盘掩盖走弱：上证被托住但创业板≤-1.0%且上涨占比<45%，
+        // 不认修复。只依赖上证/创业板/家数，科创50缺数不放行。
+        function envGuardBlock(shPct, cybPct, brRatio) {
+          function num(v) { return typeof v === "number" && isFinite(v); }
+          return num(shPct) && num(cybPct) && num(brRatio) &&
+            shPct >= -0.2 && cybPct <= -1.0 && brRatio < 0.45;
+        }
         /*MLROLE-PURE-END*/
         function mainlineBuyGate(dirName) {
           var bf = null;
@@ -10863,9 +10870,11 @@ renderP0News();
               mlIsNum(env.brRatio) && env.brRatio < 0.45) ||
             (mlIsNum(env.height) && env.height <= 2 && mlIsNum(env.dtCnt) && env.dtCnt >= 10 &&
               mlIsNum(env.brRatio) && env.brRatio < 0.4);
-          if (crossEbb) return out(false, "退潮末端交叉释放（" + envEv + "），等待优先，不低吸", "环境");
+          // 环境硬拦先于退潮交叉释放报因：流动性危机/跌停压涨停/
+          // 一窝蜂修复的具体绿因不被笼统退潮文案盖掉。
           var hardBlock = envHardBlock(env);
           if (hardBlock) return out(false, hardBlock + "（" + envEv + "）", "环境");
+          if (crossEbb) return out(false, "退潮末端交叉释放（" + envEv + "），等待优先，不低吸", "环境");
           if (env.phase === "高潮") return out(false, "环境高潮一致（" + envEv + "），差分歧回落，不追高，只做T兑现", "环境");
           if (env.phase === "冰点") return out(false, "环境冰点（" + envEv + "），差核心分歧缩量企稳确认，等待优先不凑买", "环境");
           // ①指数护盘/位置：深跌不支持新开仓；上证护盘但成长与家数走弱不认修复
@@ -10874,10 +10883,10 @@ renderP0News();
               return out(false, "指数位置弱（上证" + fmtPct(shPct) + "、创业板" + fmtPct(cybPct) +
                 "、科创50" + fmtPct(kcPct) + "），环境不支持新开仓", "环境");
             }
-            if (shPct >= -0.2 && cybPct <= -1.0 && mlIsNum(env.brRatio) && env.brRatio < 0.45) {
-              return out(false, "护盘只托不拉掩盖走弱（上证" + fmtPct(shPct) + "但创业板" + fmtPct(cybPct) +
-                "、上涨占比" + Math.round(env.brRatio * 100) + "%），不认修复、不新开仓", "环境");
-            }
+          }
+          if (envGuardBlock(shPct, cybPct, env.brRatio)) {
+            return out(false, "护盘只托不拉掩盖走弱（上证" + fmtPct(shPct) + "但创业板" + fmtPct(cybPct) +
+              "、上涨占比" + Math.round(env.brRatio * 100) + "%），不认修复、不新开仓", "环境");
           }
           // ②唯一主线：有梯队有热度才认，消息/低位轮动不认
           if (!top || !top.grade || top.grade === "无法判定") {
