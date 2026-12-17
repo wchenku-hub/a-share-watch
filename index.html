@@ -2348,18 +2348,21 @@
         .apr-px { font-size: 12.5px; }
         .auc-plan-reco { padding: 7px 9px 5px; }
       }
-      /* ===== 买入结论横幅：推荐区最上方大字直说支持/不支持+提示价格，
-         文字结论优先，横虚线只作辅助对照 ===== */
+      /* ===== 买入结论横幅：只推支持买入，红色大字+提示价格；
+         不支持买入不显示横幅、不占版面（内部判定照算） ===== */
       .buy-banner { border-radius: 14px; padding: 14px 15px 12px; border: 2px solid var(--line); min-width: 0; }
       .buy-banner.yes { background: #d92d39; border-color: #d92d39; color: #fff; }
-      .buy-banner.no { background: #0a7a55; border-color: #0a7a55; color: #fff; }
+      .buy-banner.no, .buy-banner[hidden] { display: none !important; }
+      .dip-none.quiet { display: block; border: none; background: transparent; padding: 1px 2px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); cursor: default; }
+      #dipCard { min-height: 0; }
+      .auc-plan-reco[hidden] { display: none !important; }
       .buy-banner .bb-main { font-size: clamp(21px, 6vw, 28px); font-weight: 900; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       .buy-banner .bb-sub { font-size: clamp(15px, 4.2vw, 17px); font-weight: 800; line-height: 1.55; margin-top: 5px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       .buy-banner .bb-px { font-family: var(--mono); white-space: nowrap; }
-      /* 竞价计划每只：先大字结论+提示价格，再写理由 */
+      /* 竞价计划只推支持买入的那只：红色大字结论+提示价格 */
       .apr-verdict { font-size: clamp(16.5px, 4.8vw, 19px); font-weight: 900; line-height: 1.5; border-radius: 9px; padding: 9px 11px; margin-bottom: 7px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       .apr-verdict.yes { background: #d92d39; color: #fff; border: 2px solid #d92d39; }
-      .apr-verdict.no { background: rgba(18,185,129,.14); color: var(--down-ink); border: 2px solid rgba(18,185,129,.65); }
+      .apr-verdict.no { display: none !important; }
       .apr-verdict .bb-px { font-family: var(--mono); white-space: nowrap; }
       /* 主线只认一条：其余方向一律轮动·不接，不与主线抢推荐位 */
       .bf-dirrole { font-size: 11.5px; font-weight: 900; border-radius: 6px; padding: 2px 8px; white-space: nowrap; flex: none; }
@@ -2392,9 +2395,9 @@
       <div class="page active" data-page-panel="decision" id="page-value">
       <section class="dipwrap" id="dipWrap" aria-label="今日推荐">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>今日推荐</span></div>
-        <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite"><div class="bb-main">不支持买入：判定中…</div><div class="bb-sub">等待行情与主线核心确认，没确认不买。</div></div>
-        <div id="dipCard"><div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div></div>
-        <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划上推荐"><div class="apr-head"><span class="apr-title">竞价计划 · 上推荐</span><span class="apr-note">每只先看大字支持/不支持买入+提示价格，再看理由，横虚线只是辅助</span></div><div class="apr-verdict no">不支持买入：判定中…</div><div class="apr-empty">等待主线强弱与核心股行情，没确认不买。</div></div>
+        <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite" hidden></div>
+        <div id="dipCard"><div class="dip-none quiet">暂无可买主线</div></div>
+        <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
         <div class="plan-line" id="planLine" aria-label="交易计划"><b>交易计划</b> 暂无（无信号空仓，不凑计划） <span class="plan-note">交易计划输出·非券商执行接口·手动确认</span></div>
       </section>
@@ -8370,9 +8373,9 @@ renderP0News();
           if (isFinite(stop) && stop > 0) out.push({ price: stop, label: stopLabel || "失效位", cls: "stop" });
           return out;
         }
-        /* 买入结论横幅（推荐区最上方）：大字直说支持/不支持买入+提示价格，
-           文字结论优先，分时横虚线只作辅助对照，不靠线传达信息。
-           支持=今日已锁定推荐且未失效；其余一律不支持并写清差什么。 */
+        /* 买入结论横幅（推荐区最上方）：只在支持买入时红色大字显示
+           主线+核心+现价/买入价/失效位；不支持买入直接隐藏不占版面，
+           内部判定照算。文字结论优先，横虚线只作辅助对照。 */
         function bbPx(label, lo, hi) {
           if (!isFinite(lo) || lo === null || lo <= 0) return label + "无法判定";
           var v = (isFinite(hi) && hi !== null && hi > 0 && hi !== lo)
@@ -8387,7 +8390,14 @@ renderP0News();
         function setBuyBanner(yes, mainHtml, subHtml) {
           var box = document.getElementById("buyBanner");
           if (!box) return;
-          box.className = "buy-banner " + (yes ? "yes" : "no");
+          if (!yes) {
+            box.className = "buy-banner no";
+            box.hidden = true;
+            setHtmlIfChanged(box, "");
+            return;
+          }
+          box.hidden = false;
+          box.className = "buy-banner yes";
           setHtmlIfChanged(box, '<div class="bb-main">' + mainHtml + "</div>" +
             (subHtml ? '<div class="bb-sub">' + subHtml + "</div>" : ""));
         }
@@ -8512,132 +8522,27 @@ renderP0News();
               status: (info.core.dir ? info.core.dir.name : directionOf(info.s.it)) + "·" +
                 (info.core.role === "容量中军" ? "中军" : info.core.role === "300/20cm弹性" ? "弹性核心" : info.core.role) + "候选" };
           })));
-          // 1) 推荐区：有就直接大卡，没有就一行
-          if (todayRecs.length) {
-            var sorted = todayRecs.slice().sort(function (a, b) {
-              return ((a.invalidAt ? 1 : 0) - (b.invalidAt ? 1 : 0)) || ((a.ts || 0) - (b.ts || 0));
-            });
-            // 推荐只给一只：大卡只上当前那只（未失效优先），其余锁定记录进历史不并列
-            setHtmlIfChanged(cardBox, recoHeroHtml(sorted[0]));
-            var activeRecs = sorted.filter(function (r) { return !r.invalidAt; });
-            if (activeRecs.length) {
-              var buyable = activeRecs.map(function (r) {
-                return { r: r, chk: recoBuyableNow(r, mlGate) };
-              }).filter(function (x) { return x.chk.ok; });
-              if (buyable.length) {
-                // 推荐只给一只：横幅只报最先锁定的那只，不多只并列让用户选
-                var bx = buyable[0], blv = bx.chk.lv;
-                setBuyBanner(true, "支持买入：" + escHtml(mlGate.dir.name) + "·" +
-                  bbPriceLine(bx.r.name, bx.r.code, blv.price, blv.buyLo, blv.buyHi, blv.stop),
-                  escHtml(String(bx.r.time || "").slice(0, 5)) + " 已推荐，推荐价" +
-                  '<span class="bb-px">' + fmtPrice(bx.r.price) + "元</span>。" +
-                  escHtml(mlGate.why) +
-                  "，前排核心只推这一只，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
-              } else {
-                var firstChk = recoBuyableNow(activeRecs[0], mlGate), flv = firstChk.lv;
-                setBuyBanner(false, "不支持买入：" + escHtml(firstChk.why),
-                  bbPriceLine(activeRecs[0].name, activeRecs[0].code, flv.price, flv.buyLo, flv.buyHi, flv.stop) +
-                  "。已锁定记录保留，现价不在可买状态不追；下方分时横虚线只是辅助对照。");
-              }
-            } else {
-              var dead = sorted[0], dlv = recoLevelsOf(dead);
-              setBuyBanner(false, "不支持买入：推荐已失效",
-                bbPriceLine(dead.name, dead.code, dlv.price, dlv.buyLo, dlv.buyHi, dlv.stop) +
-                (dead.invalidWhy ? "。差：" + escHtml(dead.invalidWhy) : "") + "，不买。");
-            }
-          } else if (!scored.length) {
-            setBuyBanner(false, "不支持买入：无法判定（等待行情）", "没确认不买，不拿旧价冒充。");
-            setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">今日暂无推荐 <span class="sub">· 无法判定（等待行情）</span></div></div>');
-          } else if (mlGate && !mlGate.ok) {
-            // 环境/唯一主线/核心联动任一未过：整线绿，不拿替代品种凑最接近
-            setBuyBanner(false, "不支持买入：" + escHtml(mlGate.why),
-              "选不到抱团核心不退而求其次选低位替代品种；没确认不买，下方竞价计划逐只写清提示价格与差什么。");
-            setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">暂无推荐' +
-              ' <span class="sub">· ' + escHtml(mlGate.why) +
-              (todayRecsRaw.length > todayRecs.length ? " · 非核心记录不上卡" : "") + "</span></div></div>");
+          // 1) 推荐区只推支持买入：已锁定、一条可买主线仍成立且现价仍在
+          //    买区马上能买，才红色大字横幅+大卡；不支持买入内部照算，
+          //    版面只留一行小字，不列最接近核心、不写差什么、不占版面。
+          var activeRecs = todayRecs.filter(function (r) { return !r.invalidAt; })
+            .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+          var buyable = activeRecs.map(function (r) {
+            return { r: r, chk: recoBuyableNow(r, mlGate) };
+          }).filter(function (x) { return x.chk.ok; });
+          if (buyable.length) {
+            // 推荐只给一只：横幅与大卡只报最先锁定的可买那只，不多只并列
+            var bx = buyable[0], blv = bx.chk.lv;
+            setHtmlIfChanged(cardBox, recoHeroHtml(bx.r));
+            setBuyBanner(true, "支持买入：" + escHtml(mlGate.dir.name) + "·" +
+              bbPriceLine(bx.r.name, bx.r.code, blv.price, blv.buyLo, blv.buyHi, blv.stop),
+              escHtml(String(bx.r.time || "").slice(0, 5)) + " 已推荐，推荐价" +
+              '<span class="bb-px">' + fmtPrice(bx.r.price) + "元</span>。" +
+              escHtml(mlGate.why) +
+              "，前排核心只推这一只，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
           } else {
-            // 无推荐：最接近只能选唯一可买主线核心；无核心接近触发只写差什么，
-            // 不拿非核心/替代方向凑最接近上屏
-            var closest = recoClosestCore(eligibleTop);
-            var hiddenNonCore = todayRecsRaw.length > todayRecs.length;
-            if (closest) {
-              var cGate = closest.sup.confirmed ? bfStrategyGate(closest.s.it, closest.sup) : null;
-              var missShort = closest.sup.downgrade ? "硬拦"
-                : closest.sup.confirmed
-                  ? (!recoCanPublish() ? "非交易时段"
-                    : cGate && !cGate.ok
-                      ? (cGate.why.indexOf("环境退潮") !== -1 ? "环境退潮"
-                        : cGate.why.indexOf("一致高潮") !== -1 ? "一致高潮不追"
-                        : cGate.why.indexOf("未分歧") !== -1 ? "未分歧等回落" : "差分歧低吸")
-                      : "差锁定")
-                : !closest.sup.bookOk ? "差吃单站稳"
-                : !closest.sup.positionOk ? "位置过热"
-                : "差站稳";
-              var cRole = closest.core.role === "容量中军" ? "中军"
-                : closest.core.role === "300/20cm弹性" ? "弹性核心" : closest.core.role;
-              // 没推荐时最接近核心也横虚线标买区上下沿+失效位（同竞价计划点位推导）
-              var cLv = null;
-              if (typeof planLevelsFor === "function") {
-                try { cLv = planLevelsFor(closest.s.it, closest.s.q, closest.core); } catch (e) { cLv = null; }
-              }
-              var cMarks = cLv ? levelMarks(cLv.buyZoneLow, cLv.buyZoneHigh, cLv.invalidationPrice, "失效位")
-                : (closest.zone ? levelMarks(closest.zone.lo, closest.zone.hi, null) : []);
-              var missLong = missShort === "硬拦" ? "硬拦不推" + (closest.sup.downgradeWhy ? "（" + closest.sup.downgradeWhy + "）" : "")
-                : missShort === "差吃单站稳" ? "差量来吃卖档站稳"
-                : missShort === "位置过热" ? "位置过热，差回踩到买入价"
-                : missShort === "一致高潮不追" ? "一致高潮，差分歧回落，不追高"
-                : missShort === "未分歧等回落" ? "未分歧，差回落到买入价"
-                : missShort === "环境退潮" ? "环境退潮，不开仓"
-                : missShort === "非交易时段" ? "非交易时段，未在盘中确认"
-                : missShort === "差分歧低吸" && cGate && cGate.why ? cGate.why
-                : missShort;
-              // 横幅提示价格与下方竞价计划同一套点位，同一只股不出现两个买入价
-              var cPlan = null;
-              try {
-                cPlan = bfAuctionPlan(closest.s.it, closest.core.dir || { grade: "" },
-                  { role: closest.core.role }, bfAuctionMark(closest.s.it));
-              } catch (e) { cPlan = null; }
-              setBuyBanner(false, "不支持买入：" + escHtml(missLong),
-                "最接近核心 " + (cPlan
-                  ? bbPriceLine(closest.s.it.name, closest.s.it.code, closest.s.q.price,
-                      cPlan.action === "buy" ? cPlan.buyLo : null,
-                      cPlan.action === "buy" ? cPlan.buyHi : null,
-                      cPlan.stop, cPlan.action === "buy" ? "失效位" : "放弃位")
-                  : bbPriceLine(closest.s.it.name, closest.s.it.code, closest.s.q.price,
-                      cLv ? cLv.buyZoneLow : (closest.zone ? closest.zone.lo : null),
-                      cLv ? cLv.buyZoneHigh : (closest.zone ? closest.zone.hi : null),
-                      cLv ? cLv.invalidationPrice : null)) +
-                "。没确认不买；下方竞价计划逐只写清，分时横虚线只是辅助对照。");
-              setHtmlIfChanged(cardBox,
-                '<div class="dip-none brief" data-dip-sym="' + escHtml(closest.s.it.sym) +
-                '" role="button" tabindex="0" aria-label="最接近核心 ' + escHtml(closest.s.it.name) + '，点开看分时日K">' +
-                '<div class="dip-none-line">暂无推荐 <span class="sub">·最接近核心 ' +
-                escHtml(closest.s.it.name) + escHtml(closest.s.it.code || "") + " " +
-                fmtPrice(closest.s.q.price) + " " + fmtPct(closest.s.q.pct) +
-                "·" + escHtml((closest.core.dir ? closest.core.dir.name : "") + "·" + cRole) +
-                "·" + escHtml(missShort) + "</span></div>" +
-                miniMinuteHtml(closest.s.it.sym, cMarks) +
-                "</div>");
-            } else if (eligibleTop.length) {
-              setBuyBanner(false, "不支持买入：差量来吃卖档站稳",
-                escHtml(mlGate && mlGate.dir ? mlGate.dir.name : "唯一主线") + "核心 " + eligibleTop.length +
-                " 只未触发确认，现价未在买区吃单站稳不买；下方竞价计划逐只写清提示价格。");
-              setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">暂无推荐·核心未触发 <span class="sub">· 唯一主线核心 ' +
-                eligibleTop.length + " 只差吃单站稳" +
-                (hiddenNonCore ? " · 非核心记录不上卡" : "") + "</span></div></div>");
-            } else {
-              var anyKnown = infos.some(function (x) { return x.core && x.core.dataKnown; });
-              setBuyBanner(false,
-                anyKnown ? "不支持买入：差强/中主线核心确认" : "不支持买入：无法判定（等待主线强弱确认）",
-                anyKnown ? "主线未确认或核心强弱未达强，非核心不买、不凑。"
-                  : "数据未齐不下结论，不拿旧数冒充，没确认不买。");
-              setHtmlIfChanged(cardBox, '<div class="dip-none brief"><div class="dip-none-line">' +
-                (anyKnown ? "暂无推荐·核心未触发" : "暂无推荐·核心无法判定") +
-                ' <span class="sub">· ' +
-                (anyKnown ? "差强/中主线核心（主线未确认或核心强弱未达强，非核心不上）"
-                  : "等待主线强弱确认，不假零") +
-                (hiddenNonCore ? " · 非核心记录不上卡" : "") + "</span></div></div>");
-            }
+            setBuyBanner(false);
+            setHtmlIfChanged(cardBox, '<div class="dip-none quiet">暂无可买主线</div>');
           }
           // 2) 候选区：小行列出，写明差什么；不是推荐（dipList 已精简删除时跳过拼装）
           if (!listBox) return;
@@ -11703,7 +11608,7 @@ renderP0News();
           }
           if (!store.s27) {
             set(" nobuy", '<span class="ap-head"><span class="ap-stage">竞价预判</span> 今日未定格</span>' +
-              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 竞价计划个股见上方「竞价计划·上推荐」逐只标买区/失效与差什么，明日09:15观察候选</div>');
+              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 明日09:15观察候选</div>');
             return;
           }
           var s27 = store.s27;
@@ -11748,11 +11653,11 @@ renderP0News();
             '<div class="ap-note">等开盘1分钟量来吃卖档站稳确认推荐，没站稳明确不买 · 差：' +
             escHtml(conf.miss.join("、")) + "</div>");
         }
-        /* ---------- 竞价计划上推荐：今日推荐区内逐只列竞价计划核心 ----------
-           与主线强弱区同一批个股（前3主线列示前4中的核心）、同一套竞价
-           计划点位（bfAuctionPlan），不再只埋在主线行下看不到。每只写清
-           状态与不能买差什么，分时小图横虚线标买区上下沿/失效位；计划
-           不是推荐，量来吃卖档站稳两重核心齐才上推荐，已推荐的标明。 */
+        /* ---------- 竞价计划：只推支持买入的那只 ----------
+           与主线强弱区同一批个股、同一套竞价计划点位（bfAuctionPlan）
+           照算；只有已上推荐、一条可买主线仍成立且现价仍在买区马上
+           能买的核心才上屏（红色大字+分时横虚线标买区/失效位），其余
+           不支持买入的不显示、整块隐藏不占版面。 */
         var aucPlanSyms = [];
         function renderAucPlanReco(bf, shownDirs) {
           var box = document.getElementById("aucPlanReco");
@@ -11777,16 +11682,12 @@ renderP0News();
           aucPlanSyms = rows.map(function (x) { return x.r.m.sym; });
           var mlGate = null;
           try { mlGate = mainlineBuyGate(); } catch (e) { mlGate = null; }
-          var head = '<div class="apr-head"><span class="apr-title">竞价计划 · 上推荐</span>' +
-            '<span class="apr-note">核心共 ' + rows.length +
-            ' 只 · 只认一条主线、其余轮动·不接 · 推荐只给前排核心最主动性价比最好的一只 · 每只先看大字支持/不支持买入+提示价格 · 横虚线只是辅助</span></div>';
           if (!rows.length) {
-            setHtmlIfChanged(box, head +
-              '<div class="apr-verdict no">不支持买入：差主线强弱/核心确认</div>' +
-              '<div class="apr-empty">暂无竞价计划核心，非核心不给买点、不凑。</div>');
+            box.hidden = true;
+            setHtmlIfChanged(box, "");
             return;
           }
-          var html = head + rows.map(function (x) {
+          var rowHtmls = rows.map(function (x) {
             var d = x.d, r = x.r, m = r.m;
             var auc = bfAuctionMark(m);
             var plan = bfAuctionPlan(m, d, r, auc);
@@ -11794,64 +11695,16 @@ renderP0News();
             var price = q && isFinite(q.price) ? q.price : (isFinite(m.price) ? m.price : null);
             var pct = q && isFinite(q.pct) ? q.pct : m.pct;
             var rec = recMap[m.sym];
-            var stat = "", statCls = "", miss = "";
             var rowGate = (mlGate && mlGate.ok && mlGate.dir && d.name !== mlGate.dir.name)
               ? { ok: false, stage: "主线",
                   why: "只认一条可买主线" + mlGate.dir.name + "，" + d.name + "不拿替代方向凑" }
               : mlGate;
             var recChk = (rec && !rec.invalidAt) ? recoBuyableNow(rec, rowGate) : null;
-            if (rec && !rec.invalidAt && recChk && recChk.ok) {
-              stat = "已上推荐"; statCls = "rec";
-              miss = "<b>已上推荐</b>：" + escHtml(String(rec.time || "").slice(0, 5)) +
-                " 推荐价 " + fmtPrice(rec.price) + "元，现价在买区马上能买，按上方买入价买，分时横虚线只是辅助对照";
-            } else if (rec && !rec.invalidAt) {
-              stat = "现在不能买"; statCls = "no";
-              miss = "<b>不能买</b>：" + escHtml(recChk ? recChk.why : "一条可买主线无法判定") +
-                "（已锁定记录保留，现价不在可买状态不追）";
-            } else if (rec && rec.invalidAt) {
-              stat = "已失效"; statCls = "no";
-              miss = "<b>不能买</b>：已推荐但已失效" +
-                (rec.invalidWhy ? "（" + escHtml(rec.invalidWhy) + "）" : "");
-            } else if (!mainlineDirRole(d, (bf && bf.dirs) || dirs).isMain &&
-                mainlineDirRole(d, (bf && bf.dirs) || dirs).cls === "rotation") {
-              stat = "轮动·不接"; statCls = "no";
-              miss = "<b>不能买</b>：" +
-                escHtml(mainlineDirRole(d, (bf && bf.dirs) || dirs).why) +
-                "，不抢推荐位、不拿替代方向凑";
-            } else if (rowGate && !rowGate.ok) {
-              stat = rowGate.stage === "环境" ? "环境不支持"
-                : rowGate.stage === "联动" ? "整线降级" : "不认主线";
-              statCls = "no";
-              miss = "<b>不能买</b>：" + escHtml(rowGate.why) +
-                "。选不到抱团核心不拿低位替代品种凑";
-            } else if (plan.action === "nobuy") {
-              stat = "不买"; statCls = "no";
-              miss = "<b>不能买</b>：" + escHtml(plan.noWhy || "竞价计划不买") + "，只看反抽卖/放弃位";
-            } else if (plan.action === "na") {
-              stat = "无法判定"; statCls = "no";
-              miss = "<b>不能买</b>：竞价计划无法判定，差竞价价/昨收（09:15 起给买卖点）";
-            } else if (plan.action === "wait") {
-              stat = "待竞价";
-              miss = "<b>现在不能买</b>：待今日竞价，09:15 起按指示价给买区/失效位";
-            } else if (price === null) {
-              stat = "现价无法判定"; statCls = "no";
-              miss = "<b>不能买</b>：现价无法判定，不拿旧价冒充";
-            } else if (plan.stop !== null && price <= plan.stop) {
-              stat = "已破失效位"; statCls = "no";
-              miss = "<b>不能买</b>：现价已破失效位 " + fmtPrice(plan.stop) + "，放弃";
-            } else if (price >= plan.buyLo && price <= (plan.buyLo === plan.buyHi ? plan.buyHi * 1.01 : plan.buyHi)) {
-              stat = "在买区内"; statCls = "in";
-              miss = "<b>差确认</b>：已在买区内，差量来吃卖档站稳（两重核心齐才上推荐），没站稳不买";
-            } else if (price > plan.buyHi) {
-              stat = "高于买区";
-              miss = "<b>现在不能买</b>：现价高于买区上沿 " + fmtSigned((price / plan.buyHi - 1) * 100) +
-                "，差回踩进买区 " + fmtPrice(plan.buyLo) + "–" + fmtPrice(plan.buyHi) +
-                " 且量来吃卖档站稳，不追高";
-            } else {
-              stat = "低于买区";
-              miss = "<b>现在不能买</b>：现价低于买区下沿 " + fmtSigned((price / plan.buyLo - 1) * 100) +
-                "，差站回买区且量来吃卖档站稳";
-            }
+            var supportBuy = !!(rec && !rec.invalidAt && recChk && recChk.ok);
+            if (!supportBuy) return ""; // 不支持买入不上屏、不占版面
+            var stat = "已上推荐", statCls = "rec";
+            var miss = "<b>已上推荐</b>：" + escHtml(String(rec.time || "").slice(0, 5)) +
+              " 推荐价 " + fmtPrice(rec.price) + "元，现价在买区马上能买，按上方买入价买，分时横虚线只是辅助对照";
             var marks = plan.action === "buy"
               ? (plan.buyLo === plan.buyHi
                 ? [{ price: plan.buyLo, label: "买区·站回位", cls: "buy" }]
@@ -11859,20 +11712,13 @@ renderP0News();
                 : levelMarks(plan.buyLo, plan.buyHi, plan.stop, "失效位"))
               : levelMarks(null, null, plan.stop, "放弃位");
             var roleShort = r.role === "容量中军" ? "中军" : r.role === "300/20cm弹性" ? "弹性" : r.role;
-            // 每只先大字结论+提示价格，再写理由；支持=已上推荐、一条可买
-            // 主线仍成立且现价仍在买区马上能买，其余一律不支持（在买区内
-            // 也只是差确认）。已推荐点位与横幅/推荐卡同一套锁定点位。
-            var supportBuy = !!(rec && !rec.invalidAt && recChk && recChk.ok);
-            var vLv = supportBuy ? recChk.lv : null;
-            var verdictHtml = '<div class="apr-verdict ' + (supportBuy ? "yes" : "no") + '">' +
-              (supportBuy ? "支持买入：" + escHtml(d.name) + "·" : "不支持买入：") +
-              bbPriceLine(m.name, m.code, price,
-                supportBuy ? vLv.buyLo : (plan.action === "buy" ? plan.buyLo : null),
-                supportBuy ? vLv.buyHi : (plan.action === "buy" ? plan.buyHi : null),
-                supportBuy ? vLv.stop : plan.stop,
-                supportBuy || plan.action === "buy" ? "失效位" : "放弃位") + "</div>";
+            // 红色大字结论+提示价格，点位与横幅/推荐卡同一套锁定点位
+            var vLv = recChk.lv;
+            var verdictHtml = '<div class="apr-verdict yes">' +
+              "支持买入：" + escHtml(d.name) + "·" +
+              bbPriceLine(m.name, m.code, price, vLv.buyLo, vLv.buyHi, vLv.stop, "失效位") + "</div>";
             return '<div class="apr-row" data-dip-sym="' + escHtml(m.sym) + '" role="button" tabindex="0" aria-label="' +
-              escHtml((supportBuy ? "支持买入：" : "不支持买入：") + m.name + " " + m.code +
+              escHtml("支持买入：" + m.name + " " + m.code +
                 " 竞价计划 " + stat + "，" + miss.replace(/<[^>]+>/g, "") + "，点开看分时日K") + '">' +
               verdictHtml +
               '<div class="apr-top"><span class="apr-name">' + escHtml(m.name) + "</span>" +
@@ -11886,8 +11732,16 @@ renderP0News();
               "</span></div>" + plan.html +
               '<div class="apr-miss">' + miss + "</div>" +
               miniMinuteHtml(m.sym, marks) + "</div>";
-          }).join("");
-          setHtmlIfChanged(box, html);
+          }).filter(Boolean);
+          if (!rowHtmls.length) {
+            box.hidden = true;
+            setHtmlIfChanged(box, "");
+            return;
+          }
+          box.hidden = false;
+          var head = '<div class="apr-head"><span class="apr-title">竞价计划</span>' +
+            '<span class="apr-note">只推支持买入 · 只认一条主线 · 现价在买区马上能买 · 横虚线只是辅助</span></div>';
+          setHtmlIfChanged(box, head + rowHtmls.join(""));
         }
         function renderBoardFramework() {
           var envBox = document.getElementById("envMetrics");
