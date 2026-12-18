@@ -2820,6 +2820,53 @@
         .bf-stock { gap: 5px; }
         .lp-row { grid-template-columns: 52px minmax(0, 1fr); }
       }
+
+      /* ===== 使用者角度修缮（2026-12-18）：结论三态分清、断线降噪、顶栏说人话 ===== */
+      :root { --ink-3: #7e8ca3; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      .freshness { flex: 0 1 auto; margin-left: auto; text-align: right; }
+      .icon-btn { min-width: 40px; min-height: 40px; }
+      .idx-strip {
+        display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: baseline;
+        margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .idx-cell { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+      .idx-name { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+      .idx-pct { font-size: 14.5px; font-weight: 800; font-family: var(--mono); }
+      .idx-pct.na { color: var(--ink-3); }
+      .dip-none { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .dip-none .dn-main { font-size: 15px; font-weight: 800; }
+      .dip-none .dn-sub { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+      .dip-none.warn {
+        border: 1px solid rgba(224, 168, 60, 0.55);
+        background: rgba(224, 168, 60, 0.07);
+        border-radius: 12px; padding: 11px 13px; color: var(--amber-ink);
+      }
+      .dip-none.warn .dn-sub { color: var(--ink-2); }
+      .dip-none.quiet { color: var(--ink-2); }
+      .dip-none.quiet .dn-dot { color: var(--down); font-size: 11px; }
+      .dip-none.quiet .dn-main { font-size: 13.5px; }
+      .bf-stock, .bf-chip, .bf-support-main { cursor: pointer; }
+      .flow-empty { min-height: 0 !important; }
+      .env-metric .v.na { color: var(--ink-3); font-size: 15px; }
+      @media (max-width: 640px) {
+        .idx-strip { gap: 4px 13px; }
+        .idx-pct { font-size: 13.5px; }
+        .freshness { max-width: 44vw; }
+        .icon-btn { min-width: 40px; min-height: 40px; }
+        .dip-none .dn-main { font-size: 14.5px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot.live, .dot.idle, .dot.dead, .freshness.bad, .page.active { animation: none !important; }
+      }
+
+      .dip-none span.dn-main, .dip-none span.dn-sub, .dip-none span.dn-dot {
+        display: inline; margin-top: 0; -webkit-line-clamp: unset; overflow: visible;
+      }
+      .dip-none.warn .dn-main { color: var(--amber-ink); font-size: 15px; }
+      .dip-none.quiet .dn-main { color: var(--ink-2); }
+      .flow-chart:has(.flow-empty) { min-height: 0; }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -2834,6 +2881,7 @@
         <button class="btn icon-btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="暂停刷新" title="暂停刷新">⏸</button>
         <button class="btn icon-btn" id="refreshBtn" type="button" aria-label="立即刷新" title="立即刷新">⟳</button>
       </div>
+      <div class="idx-strip" id="idxStrip" aria-label="指数涨跌"><span class="idx-cell"><span class="idx-name">上证</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">深成</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">创业板</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">科创50</span><span class="idx-pct na">—</span></span></div>
     </div>
 
     <main class="wrap">
@@ -2841,10 +2889,10 @@
       <section class="dipwrap" id="dipWrap" aria-label="临盘手感·支持买入">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span></div>
         <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite" hidden></div>
-        <div id="dipCard"><div class="dip-none quiet">暂无可买主线</div></div>
+        <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
-        <div class="auc-pred" id="aucPred" aria-label="竞价预判"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
-        <div class="plan-line" id="planLine" aria-label="交易计划"><b>交易计划</b> 暂无（无信号空仓，不凑计划） <span class="plan-note">交易计划输出·非券商执行接口·手动确认</span></div>
+        <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
+        <div class="plan-line" id="planLine" aria-label="交易计划" hidden></div>
       </section>
 
       <section class="bf-panel" id="jiepanWrap" aria-label="解盘" hidden>
@@ -4713,9 +4761,22 @@
         }
 
         /* ---------- 数据新鲜度：更新间隔 + 源延迟 ---------- */
+        function renderIdxStrip() {
+          var box = document.getElementById("idxStrip");
+          if (!box) return;
+          var names = ["上证", "深成", "创业板", "科创50"];
+          setHtmlIfChanged(box, INDICES.map(function (it, i) {
+            var q = quotes[it.sym];
+            var ok = q && isFinite(q.pct);
+            return '<span class="idx-cell"><span class="idx-name">' + names[i] +
+              '</span><span class="idx-pct ' + (ok ? cls(q.pct) : "na") + '">' +
+              (ok ? fmtPct(q.pct) : "—") + "</span></span>";
+          }).join(""));
+        }
         function renderFreshness() {
           resetDailyIfNeeded();
           renderHealth();
+          if (typeof refreshDipNone === "function") refreshDipNone();
           var el = document.getElementById("freshnessBar");
           if (!el) return;
           var retryMs0 = quoteRetryAt > Date.now() ? quoteRetryAt - Date.now() : 0;
@@ -4731,13 +4792,13 @@
           var actualTxt = lastPollIntervalMs !== null ? Math.round(lastPollIntervalMs / 50) * 50 + "ms" : "—"; // 显示取整防走字跳动，轮询本身不变
           if (paused) {
             setClassIfChanged(el, "freshness warn");
-            setTextIfChanged(el, "已暂停 · 年龄" + (ageMs / 1000).toFixed(1) + "秒 · " + fmtClock(lastOkAt));
+            setTextIfChanged(el, "已暂停 · 最后 " + fmtClock(lastOkAt));
             return;
           }
           if (!isTrading()) {
             setClassIfChanged(el, "freshness");
-            setTextIfChanged(el, "最近数据 " + (lastQuoteTime ? fmtClock(lastQuoteTime) : fmtClock(lastOkAt)) +
-              " · 降频轮询");
+            setTextIfChanged(el, marketPhase() + " · 数据 " +
+              (lastQuoteTime ? fmtClock(lastQuoteTime).slice(0, 5) : fmtClock(lastOkAt).slice(0, 5)));
             return;
           }
           var retryMs = quoteRetryAt > Date.now() ? quoteRetryAt - Date.now() : 0;
@@ -4746,14 +4807,10 @@
           var bad = age > 30 || (src !== null && src > 15) || dLabel === "降级·不冒充实时";
           var warn = !bad && (age > 10 || (src !== null && src > 5) || pollThrottled || retryMs > 0 || dLabel === "延迟");
           setClassIfChanged(el, "freshness" + (bad ? " bad" : warn ? " warn" : ""));
-          setTextIfChanged(el, (lastQuoteTime ? fmtClock(lastQuoteTime) : fmtClock(lastOkAt)) +
-            " · 年龄" + (ageMs / 1000).toFixed(1) + "秒" +
-            " · 源延迟" + (lastSrcDelayMs !== null ? (lastSrcDelayMs / 1000).toFixed(1) + "秒" : src !== null ? src + "秒" : "无法判定") +
-            " · 轮询" + actualTxt +
-            (lastEvalMs !== null ? " · 评估" + Math.round(lastEvalMs) + "ms" : "") +
-            (retryMs > 0 ? " · 退避" + (retryMs / 1000).toFixed(1) + "秒"
-              : pollThrottled ? " · 已降速" : "") +
-            (dLabel ? " · " + dLabel : bad ? " · 延迟大" : warn && !pollThrottled && !retryMs ? " · 略延迟" : ""));
+          setTextIfChanged(el, "行情 " + (lastQuoteTime ? fmtClock(lastQuoteTime) : fmtClock(lastOkAt)) +
+            (lastSrcDelayMs !== null ? " · 延迟" + (lastSrcDelayMs / 1000).toFixed(1) + "秒" : "") +
+            (retryMs > 0 ? " · 重试中" : pollThrottled ? " · 已降速" : "") +
+            (dLabel ? " · " + dLabel : bad ? " · 延迟大" : ""));
         }
 
         /* ---------- P0 三方整合（2026-12-13 定版，12-14 开盘前上线） ----------
@@ -7066,6 +7123,7 @@ renderP0News();
           finalizeReco();
           finalizeSetupMarks();
           renderFreshness();
+          renderIdxStrip();
           updateAuctionLifecycle();
           renderAuctionBar();
           updateStatusSummary();
@@ -7869,6 +7927,8 @@ renderP0News();
           var d = planLoadStore()[today] || { plans: [], events: [] };
           var plans = d.plans || [], events = d.events || [];
           var latest = plans.length ? plans[plans.length - 1] : null;
+          if (!latest) { el.hidden = true; setHtmlIfChanged(el, ""); return; }
+          el.hidden = false;
           var btn = '<button class="btn plan-export" type="button" id="planExportBtn">导出计划JSON</button>';
           var note = '<span class="plan-note">交易计划输出·非券商执行接口·手动确认</span>';
           var html;
@@ -8955,6 +9015,36 @@ renderP0News();
             miniMinuteHtml(r.sym, recoMarks) +
             "</div>";
         }
+        /* 无可买时的结论三态（使用者第一眼必须分清）：
+           ①行情未连通/过期/暂停 = 无法判定（琥珀），不是不支持买入；
+           ②非交易时段 = 无买入结论；
+           ③交易中且行情新鲜、无马上能买的核心 = 暂无可买主线（绿点小字）。 */
+        var lastDipBuyable = false;
+        function dipNoneHtml() {
+          if (paused) {
+            return '<div class="dip-none warn"><span class="dn-main">已暂停刷新 · 结论冻结</span>' +
+              '<span class="dn-sub">暂停期间不判定买入，点右上角刷新恢复</span></div>';
+          }
+          if (!isTrading()) {
+            return '<div class="dip-none quiet"><span class="dn-main">' + escHtml(marketPhase()) +
+              ' · 无买入结论</span><span class="dn-sub">交易时段 09:31 起验证，马上能买才报支持买入</span></div>';
+          }
+          var ageSec = lastOkAt ? (Date.now() - lastOkAt.getTime()) / 1000 : null;
+          if (!lastOkAt || ageSec > 20 || quoteHealth.state === "fail") {
+            return '<div class="dip-none warn"><span class="dn-main">行情未连通 · 无法判定</span>' +
+              '<span class="dn-sub">这不是「不支持买入」，是看不见盘面，别按此下单 · ' +
+              (lastOkAt ? "最后更新 " + fmtClock(lastOkAt) + "，自动重试中" : "自动重试中") + "</span></div>";
+          }
+          return '<div class="dip-none quiet"><span class="dn-dot">●</span>' +
+            '<span class="dn-main">暂无可买主线</span><span class="dn-sub">' +
+            (lastQuoteTime ? fmtClock(lastQuoteTime).slice(0, 5) + " 已验证 · " : "") +
+            "无马上能买的核心，不凑</span></div>";
+        }
+        function refreshDipNone() {
+          if (lastDipBuyable) return;
+          var cardBox = document.getElementById("dipCard");
+          if (cardBox) setHtmlIfChanged(cardBox, dipNoneHtml());
+        }
         function renderDip(scored, ebb, recoList) {
           var cardBox = document.getElementById("dipCard");
           var listBox = document.getElementById("dipList");
@@ -8992,6 +9082,7 @@ renderP0News();
           var buyable = activeRecs.map(function (r) {
             return { r: r, chk: recoBuyableNow(r, mlGate) };
           }).filter(function (x) { return x.chk.ok; });
+          lastDipBuyable = buyable.length > 0;
           if (buyable.length) {
             // 推荐只给一只：横幅与大卡只报最先锁定的可买那只，不多只并列
             var bx = buyable[0], blv = bx.chk.lv;
@@ -9004,7 +9095,7 @@ renderP0News();
               "，前排核心只推这一只，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
           } else {
             setBuyBanner(false);
-            setHtmlIfChanged(cardBox, '<div class="dip-none quiet">暂无可买主线</div>');
+            setHtmlIfChanged(cardBox, dipNoneHtml());
           }
           // 2) 候选区：小行列出，写明差什么；不是推荐（dipList 已精简删除时跳过拼装）
           if (!listBox) return;
@@ -10683,10 +10774,9 @@ renderP0News();
           var clauses = jiepanBuildLines(bf.env, dirs, auctionAvg, hhmm);
           var isNa = clauses.length === 1 && clauses[0].indexOf("解盘无法判定") !== -1;
           if (isNa) {
-            // 缺数只显示这一条；已存时间线不展示、不冒充实时，数据恢复后再按签名续上
-            setHtmlIfChanged(body, '<div class="jiepan-line latest"><span class="jiepan-time">' +
-              escHtml(clauses[0].slice(0, 5)) + '</span><span class="jiepan-txt">' +
-              escHtml(clauses[0].slice(6)) + "</span></div>");
+            // 缺数整块隐藏：结论区已标无法判定，解盘不重复一长串缺什么
+            wrap.hidden = true;
+            setHtmlIfChanged(body, "");
             return;
           }
           var sig = jiepanSignature(bf.env, dirs, auctionAvg);
@@ -11745,6 +11835,10 @@ renderP0News();
         function bfAuctionPlan(m, d, r, auc) {
           if (!r.role) return { txt: "", html: "", action: "none", buyLo: null, buyHi: null, stop: null }; // 非核心不给买卖点
           var now = shanghaiNow();
+          // 竞价计划只在竞价窗口上屏（09:15–09:40）；盘中/盘后逐只重复是噪音，结论只看支持买入
+          if (now.day === 0 || now.day === 6 || now.mins < 555 || now.mins > 580) {
+            return { txt: "", html: "", action: "none", buyLo: null, buyHi: null, stop: null };
+          }
           if (auc.prem === null || !isFinite(auc.aucPrice) || !isFinite(auc.prevClose)) {
             return { txt: "竞价计划无法判定", action: "na", buyLo: null, buyHi: null, stop: null,
               html: '<div class="bf-auc-plan na"><b>竞价计划</b> 无法判定（等竞价价/昨收，09:15 起给买卖点）</div>' };
@@ -12053,10 +12147,13 @@ renderP0News();
           // 已锁定09:31结论：当日展示（带现价对照失效位）
           if (store.v31) {
             var v = store.v31;
+            if (!v.buy && mins > 580) { box.style.display = "none"; return; } // 不买结论 09:40 后不占推荐区
             if (v.buy) {
               var q = quotes[v.buy.sym] || bfQuoteAny(v.buy.sym);
-              var live = q && isFinite(q.price)
-                ? " · 现价 " + fmtPrice(q.price) + (v.buy.stop && q.price < v.buy.stop ? "（已破失效位，放弃）" : "") : "";
+              if (q && isFinite(q.price) && v.buy.stop && q.price < v.buy.stop) {
+                box.style.display = "none"; return; // 已破失效位不再报支持买入，记录在临盘手感
+              }
+              var live = q && isFinite(q.price) ? " · 现价 " + fmtPrice(q.price) : "";
               set(" buy", '<span class="ap-head"><span class="ap-stage">竞价预判 · 09:31确认</span> 推荐买 ' +
                 escHtml(v.buy.name) + " " + escHtml(v.buy.code || "") + "</span>" + aucPredZoneTxt(v.buy) +
                 '<div class="ap-note">' + escHtml(v.why) + live +
@@ -12068,6 +12165,7 @@ renderP0News();
             return;
           }
           if (stage === "wait") {
+            if (now.day === 0 || now.day === 6 || mins > 580) { box.style.display = "none"; return; }
             set("", '<span class="ap-head"><span class="ap-stage">竞价预判</span></span>' +
               '<div class="ap-note">临盘看：09:15–09:25 观察候选 · 09:27 定强弱出候选 · 09:31 开盘1分钟量来吃卖档站稳才确认推荐买谁，没站稳明确不买</div>');
             return;
@@ -12393,7 +12491,9 @@ renderP0News();
             } else if (stage === "盘前") {
               liveHtml = '<div class="lp-none">未开盘，09:31 验证通过才触发。</div>';
             } else if (stage === "盘中") {
-              liveHtml = '<div class="lp-none">实时监测中，暂无可买主线触发。</div>';
+              liveHtml = (!lastOkAt || Date.now() - lastOkAt.getTime() > 60000)
+                ? '<div class="lp-none">行情未连通，监测中断（不是无触发）。</div>'
+                : '<div class="lp-none">实时监测中，暂无可买主线触发。</div>';
             } else {
               liveHtml = '<div class="lp-none">今日无支持买入触发。</div>';
             }
@@ -12438,9 +12538,25 @@ renderP0News();
               lpRow("盘后总结", "盘后", "", postHtml) + histHtml);
           } catch (e) {}
         }
+        var bfLastRenderAt = 0, bfRenderTimer = null;
         function renderBoardFramework() {
           var envBox = document.getElementById("envMetrics");
           if (!envBox) return;
+          // 证据区视觉节流：行情 0.3 秒一批，整块重建会闪、点个股易落空；
+          // 推荐判定（processReco/renderDip）不在此函数内，仍逐批执行不受影响。
+          var nowMs = Date.now();
+          var bfNow = shanghaiNow();
+          var aucWindow = bfNow.day !== 0 && bfNow.day !== 6 && bfNow.mins >= 555 && bfNow.mins <= 575;
+          if (!aucWindow && nowMs - bfLastRenderAt < 900) {
+            if (!bfRenderTimer) {
+              bfRenderTimer = setTimeout(function () {
+                bfRenderTimer = null;
+                if (!document.hidden) renderBoardFramework();
+              }, 900 - (nowMs - bfLastRenderAt));
+            }
+            return;
+          }
+          bfLastRenderAt = nowMs;
           var bf = bfCompute(), env = bf.env, dirs = bf.dirs;
           bfUpdateDynItems(dirs); // 前3方向个股+核心进下一批主/备批量行情，回来重排强弱
           dirs.forEach(function (d) {
@@ -12456,7 +12572,7 @@ renderP0News();
             badge.className = "env-badge" + (env.phase === "扩张" ? " expand" : env.phase === "退潮" ? " shrink"
               : env.phase === "高潮" || env.phase === "冰点" ? " soft" : env.phase === "无法判定" ? " na" : "");
           }
-          if (cap) setTextIfChanged(cap, env.cap);
+          if (cap) { cap.hidden = env.phase === "无法判定"; setTextIfChanged(cap, env.cap); }
           if (verdict) setHtmlIfChanged(verdict,
             (env.phase === "无法判定" ? "环境无法判定 · 不新开仓" :
              env.phase === "退潮" ? "退潮 · 收手，不低吸" :
@@ -12464,17 +12580,17 @@ renderP0News();
              env.phase === "冰点" ? "冰点 · 只等主线核心分歧试错" :
              env.phase + " · 只做主线核心/300弹性分歧低吸") +
             "<small>" + escHtml(env.why) + "</small>");
-          var amtTxt = env.amtWan !== null ? fmtYi(env.amtWan) : "无法判定";
+          var amtTxt = env.amtWan !== null ? fmtYi(env.amtWan) : "—";
           var amtSub = env.amtRatio !== null ? "折算较昨 " + fmtSigned((env.amtRatio - 1) * 100)
             : env.amtWan !== null ? "较昨无法判定" : "成交额未连通";
-          var brTxt = breadth.state === "ok" ? breadth.up + " / " + breadth.down : "无法判定";
+          var brTxt = breadth.state === "ok" ? breadth.up + " / " + breadth.down : "—";
           var brSub = env.brRatio !== null ? "上涨占比 " + Math.round(env.brRatio * 100) + "% · 平 " + breadth.flat
             : breadth.state === "pending" ? "涨跌家数连接中" : "涨跌家数未连通·不假零";
-          var ztTxt = env.ztCnt !== null && env.dtCnt !== null ? env.ztCnt + " / " + env.dtCnt : "无法判定";
+          var ztTxt = env.ztCnt !== null && env.dtCnt !== null ? env.ztCnt + " / " + env.dtCnt : "—";
           var ztSub = env.ztCnt !== null ? "涨停/跌停" + (zt.state === "backup" ? "·含备用口径" : "") : "涨跌停池未连通";
-          var zbTxt = env.zbRate !== null ? env.zbRate.toFixed(1) + "%" : "无法判定";
+          var zbTxt = env.zbRate !== null ? env.zbRate.toFixed(1) + "%" : "—";
           var zbSub = env.zbRate !== null ? "炸板 " + zb.count + " 只" : "炸板池/涨停池缺数";
-          var hTxt = env.height !== null ? env.height + " 板" : "无法判定";
+          var hTxt = env.height !== null ? env.height + " 板" : "—";
           var hSub = env.height !== null ? escHtml(env.heightName || "最高连板") : "涨停池缺数";
           setHtmlIfChanged(envBox,
             bfMetric("两市成交额", amtTxt, amtSub, env.amtWan === null) +
@@ -12484,7 +12600,8 @@ renderP0News();
             bfMetric("连板高度", hTxt, hSub, env.height === null));
           // 昨日涨停溢价一行：平均溢价 / 红盘率（+开盘溢价·中位·样本），缺数标无法判定
           var yLine = document.getElementById("yPremLine");
-          if (yLine) setHtmlIfChanged(yLine, env.prem !== null
+          if (yLine) yLine.hidden = env.prem === null;
+          if (yLine && env.prem !== null) setHtmlIfChanged(yLine, env.prem !== null
             ? "<b>昨日涨停溢价</b> 平均 <span class=\"num " + cls(env.prem) + "\">" + fmtSigned(env.prem) + "</span>" +
               " · 红盘率 <span class=\"num\">" + Math.round(yPremium.redRatio) + "%</span>" +
               "（" + yPremium.n + "/" + yPremium.total + "只）· 开盘溢价 " +
@@ -12519,7 +12636,10 @@ renderP0News();
                 : "未确认主线·不接";
               sBadge.className = "bf-badge" + (topRole && topRole.isMain ? " strong" : top && top.grade === "退潮" ? " ebb" : !top ? " na" : "");
             }
-            setHtmlIfChanged(sBody, shown.length ? shown.map(function (d, i) {
+            var allNa = shown.length && shown.every(function (d) { return d.grade === "无法判定"; });
+            setHtmlIfChanged(sBody, allNa
+              ? '<div class="bf-empty">主线无法判定：行情 / 涨停池未连通，连通后自动排名。候选方向不冒充今日主线。</div>'
+              : shown.length ? shown.map(function (d, i) {
               var gCls = d.grade === "强" ? "strong" : d.grade === "中" ? "mid" : d.grade === "退潮" ? "ebb" : "";
               // 动态排名序号：最强在前 #1 高亮；无法判定不编号显示 —，不拿旧排名冒充实时
               var rankHtml = d.grade === "无法判定"
@@ -12548,8 +12668,15 @@ renderP0News();
             if (ebbOnly) coreDirs = shownDirs.slice(0, 1);
             fetchCoreQuotes(dirs.slice(0, 3).concat(coreDirs));
             var aucLine = document.getElementById("auctionCoreLine");
-            if (aucLine) setHtmlIfChanged(aucLine, bfAuctionHtml(coreDirs));
-            setHtmlIfChanged(cBody, coreDirs.length ? coreDirs.map(function (d) {
+            if (aucLine) {
+              var aucHtml = bfAuctionHtml(coreDirs);
+              aucLine.hidden = aucHtml.indexOf("无法判定") !== -1;
+              if (!aucLine.hidden) setHtmlIfChanged(aucLine, aucHtml);
+            }
+            var coreAllNa = coreDirs.length && coreDirs.every(function (d) { return d.grade === "无法判定"; });
+            setHtmlIfChanged(cBody, coreAllNa
+              ? '<div class="bf-empty">核心无法判定：主线未确认，后排不进。连通后自动选龙头 / 中军 / 300 弹性。</div>'
+              : coreDirs.length ? coreDirs.map(function (d) {
               var chips = d.core.map(function (c) {
                 if (!c.name) return '<span class="bf-chip no-stock"><span class="bf-role">' + escHtml(c.role) +
                   "</span> 暂无候选</span>";
@@ -12564,10 +12691,12 @@ renderP0News();
                   "</small></span>";
               }).join("");
               var tLines = d.core.filter(function (c) { return c.name; }).map(function (c) {
+                var tz = bfTZone({ sym: c.sym }, c.price);
+                if (tz.indexOf("无法判定") !== -1) return "";
                 var risk = bfRiskTxt(c.sym, c.code, c.board, c.pct);
                 var riskTxt = risk.cls === "red" || risk.txt.indexOf("接近异动") === 0 ? " · " + risk.txt : "";
                 return '<div class="bf-tline"><b>' + escHtml(c.name) + " 做T</b> " +
-                  escHtml(bfTZone({ sym: c.sym }, c.price)) + escHtml(riskTxt) + "</div>";
+                  escHtml(tz) + escHtml(riskTxt) + "</div>";
               }).join("");
               var cRole = mainlineDirRole(d, dirs);
               return '<div class="bf-dir"><div class="bf-dir-h"><span class="bf-dir-name">' + escHtml(d.name) +
@@ -13073,10 +13202,11 @@ renderP0News();
               (flowPrev.boards && Object.keys(flowPrev.boards).length ? "分时曲线" : "（无分时采样，只标收盘金额）") +
               " · 资金只作辅助展示，不参与主线强弱判定。";
           }
-          if (note) setTextIfChanged(note, noteTxt);
+          if (note) { note.hidden = !hasToday && !usePrev; setTextIfChanged(note, noteTxt); }
           // 快速流入/流出：近 5 分钟采样差最快各 1–3 个，采样不足不编速度
           var speedBox = document.getElementById("flowSpeed");
-          if (speedBox) {
+          if (speedBox) speedBox.hidden = !hasToday && !usePrev;
+          if (speedBox && (hasToday || usePrev)) {
             var curIdx = flowMinuteIndex(bjMins(new Date()));
             var speedHtml;
             if (flowState.state === "fail") {
@@ -13118,9 +13248,9 @@ renderP0News();
           } else if (usePrev) {
             setHtmlIfChanged(body, flowChartSvg(flowPrev.inflow, flowPrev.outflow, flowPrev));
           } else if (flowState.state === "fail") {
-            setHtmlIfChanged(body, '<div class="flow-empty">板块资金流向无法判定：行业/概念板块资金接口未连通，不显示旧数、不编数。接口恢复后盘中自动采样成图。</div>');
+            setHtmlIfChanged(body, '<div class="flow-empty">板块资金未连通 · 无法判定，恢复后自动采样成图。</div>');
           } else {
-            setHtmlIfChanged(body, '<div class="flow-empty">板块资金流连接中…等待行业/概念板块主力净流入数据，不编数。</div>');
+            setHtmlIfChanged(body, '<div class="flow-empty">板块资金连接中…</div>');
           }
         }
         /* ---------- 分支与新主线候选：涨停池按行业聚合 ---------- */
