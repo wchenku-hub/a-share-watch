@@ -2791,6 +2791,8 @@
         .env-cap { min-width: 0; }
         .bf-main-hint { display: none; }
         #strengthWrap .bf-main-hint, #linpanWrap .bf-main-hint { display: none; }
+        .bf-main-h { flex-wrap: wrap; row-gap: 3px; }
+        .bf-main-ev { flex-basis: 100%; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; }
         .buy-banner.yes { padding: 15px 15px 13px; border-radius: 14px; }
         .dip-card { padding: 13px 13px 11px; border-radius: 14px; }
         .dip-points { gap: 6px; margin-top: 11px; }
@@ -3014,7 +3016,7 @@
         var lastEvalMs = null;     // 最近一批核心评估耗时 ms（performance.now 实测，新鲜度小字显示）
         var lastJudgeMs = null;    // 上批判定+渲染耗时 ms
         var lastSrcDelayMs = null; // 行情时间戳与本机差 ms（源时间戳只到秒，为约数）
-        var TIMEOUT_MS = 3000;
+        var TIMEOUT_MS = 5000; // 手机网络抖动容忍，超时太短会误判连接失败闪断
         // 渲染只更新变化部分：内容未变不写 DOM（判定本身每批照常执行）。
         // 视觉稳住：增量 patch 现有节点（只改变化的文本/属性、保留节点），
         // 不整块 innerHTML 重建——数字不闪、动画不重启、滚动位置不被打断。
@@ -4852,7 +4854,7 @@
            判定三档：相对强 / 真抢量 / 无法判定，不设占比硬线；涨停多
            但占比下降降标相对强。缺数标无法判定、不显示旧数。 */
         var P0_CONSUME_IND = ["白酒", "食品", "饮料", "零售", "旅游", "酒店", "餐饮", "家电", "纺织", "服装", "美容", "化妆品", "个护", "家居", "厨卫", "乳业", "调味", "啤酒", "免税"];
-        var P0_CHIP_IND = ["半导体", "集成电路", "电子化学品", "光学光电子", "芯片"];
+        var P0_CHIP_IND = ["半导体", "集成电路", "电子化学品", "芯片"]; // 光学光电子归光通信，不再算芯片
         var boardAmt = { state: "pending", list: [], at: null, tryAt: null, src: "" };
         var boardInFlight = false, boardFailStreak = 0, boardRetryAt = 0, boardHostIdx = 0;
         var p0ShareHist = []; // [{t, consume, chip}] 本页采样占比，用于判续升/下降
@@ -4878,7 +4880,7 @@
             boardAmt.state = empty ? "empty" : "fail";
             boardAmt.list = []; // 断源/空返回清旧数，面板标无法判定
             boardFailStreak++; boardHostIdx++; // 换备用节点再试
-            boardRetryAt = Date.now() + Math.min(15000 * Math.pow(2, boardFailStreak - 1), 120000);
+            boardRetryAt = Date.now() + Math.min(15000 * Math.pow(2, boardFailStreak - 1), 45000);
             renderP0Grab(); renderHealth();
           }
           window.__boardCb = function (resp) {
@@ -9389,7 +9391,7 @@ renderP0News();
         /* ---------- 池数据可靠性：主源空/断 → 标无法判定清旧数 → 切备用口径 ----------
            涨停备用：备用涨停池（fetch，含首板判定）；跌停/炸板备用：全市场涨幅榜扫描估算。
            备用也不可用时保持 fail/empty 状态，各处显示「无法判定」，绝不显示旧数。 */
-        function poolRetryDelay(streak) { return Math.min(15000 * Math.pow(2, streak - 1), 120000); }
+        function poolRetryDelay(streak) { return Math.min(15000 * Math.pow(2, streak - 1), 45000); }
         function fetchJsonTimeout(url, ms) {
           return new Promise(function (resolve, reject) {
             var done = false;
@@ -9801,8 +9803,8 @@ renderP0News();
         function moverFail(empty) {
           movers.state = empty ? "empty" : "fail";
           movers.list = []; // 空返回/断源清旧数，相关判定标无法判定
-          moverFailStreak++;
-          moverRetryAt = Date.now() + Math.min(15000 * Math.pow(2, moverFailStreak - 1), 120000);
+          moverFailStreak++; moverHostIdx++;
+          moverRetryAt = Date.now() + Math.min(15000 * Math.pow(2, moverFailStreak - 1), 45000);
           renderMoversFallback();
           renderHealth();
           evalNewMainline();
@@ -9822,6 +9824,8 @@ renderP0News();
         }
         var CLIST_FIELDS = "f12,f14,f2,f3,f22,f6,f17,f18,f21,f100";
         var CLIST_FS = "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23";
+        var moverHostIdx = 0, gainerHostIdx = 0;
+        var CLIST_HOSTS = ["82.push2.eastmoney.com", "push2.eastmoney.com", "91.push2.eastmoney.com"];
         function fetchMovers() {
           if (moverInFlight) return;
           if (Date.now() < moverRetryAt) return;
@@ -9850,15 +9854,15 @@ renderP0News();
             settled = true; cleanup(); moverInFlight = false; moverFail();
           };
           // 取前 60：前 10 展示异动榜，其余供新主线「涨速同题材多股同拉」聚合
-          script.src = "https://push2.eastmoney.com/api/qt/clist/get?cb=__moverCb&pn=1&pz=60&po=1&np=1&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f22&fs=" + CLIST_FS + "&fields=" + CLIST_FIELDS + "&_=" + Date.now();
+          script.src = "https://" + CLIST_HOSTS[moverHostIdx % CLIST_HOSTS.length] + "/api/qt/clist/get?cb=__moverCb&pn=1&pz=60&po=1&np=1&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f22&fs=" + CLIST_FS + "&fields=" + CLIST_FIELDS + "&_=" + Date.now();
           document.head.appendChild(script);
         }
         /* ---------- 全市场涨幅榜前100：新主线竞价异动集群样本（开盘价=竞价结果） ---------- */
         function gainerFail(empty) {
           gainers.state = empty ? "empty" : "fail";
           gainers.list = [];
-          gainerFailStreak++;
-          gainerRetryAt = Date.now() + Math.min(15000 * Math.pow(2, gainerFailStreak - 1), 120000);
+          gainerFailStreak++; gainerHostIdx++;
+          gainerRetryAt = Date.now() + Math.min(15000 * Math.pow(2, gainerFailStreak - 1), 45000);
           evalNewMainline();
         }
         function fetchGainers() {
@@ -9887,7 +9891,7 @@ renderP0News();
             if (settled) return;
             settled = true; cleanup(); gainerInFlight = false; gainerFail();
           };
-          script.src = "https://push2.eastmoney.com/api/qt/clist/get?cb=__gainerCb&pn=1&pz=100&po=1&np=1&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f3&fs=" + CLIST_FS + "&fields=" + CLIST_FIELDS + "&_=" + Date.now();
+          script.src = "https://" + CLIST_HOSTS[gainerHostIdx % CLIST_HOSTS.length] + "/api/qt/clist/get?cb=__gainerCb&pn=1&pz=100&po=1&np=1&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f3&fs=" + CLIST_FS + "&fields=" + CLIST_FIELDS + "&_=" + Date.now();
           document.head.appendChild(script);
         }
 
@@ -10721,7 +10725,7 @@ renderP0News();
             breadth.state = empty ? "empty" : "fail";
             breadth.up = breadth.down = breadth.flat = null; // 断源清旧数，标无法判定不假零
             breadthFailStreak++; breadthHostIdx++;
-            breadthRetryAt = Date.now() + Math.min(15000 * Math.pow(2, breadthFailStreak - 1), 120000);
+            breadthRetryAt = Date.now() + Math.min(15000 * Math.pow(2, breadthFailStreak - 1), 45000);
             bfCache.at = 0; renderBoardFramework(); renderBoardFlow();
           }
           window.__breadthCb = function (resp) {
@@ -10935,7 +10939,8 @@ renderP0News();
           (nmState.themes || []).forEach(function (g) {
             var locked = nmTodayList().some(function (r) { return bfNormTheme(r.theme) === bfNormTheme(g.theme); });
             var cand = (nmState.candidates || []).some(function (c) { return c.theme === g.theme; });
-            if (cand || locked || g.lit >= 1 || g.ztCount >= 3 || g.theme === "消费内需" || g.theme === "机器人") {
+            if (cand || locked || g.lit >= 1 || g.ztCount >= 3 || g.theme === "消费内需" || g.theme === "机器人" ||
+                ((g.theme === "光通信" || g.theme === "消费电子") && g.ztCount >= 2)) {
               var d = defOf(g.theme);
               if (d && !d.theme) d.theme = g;
             }
@@ -12041,6 +12046,7 @@ renderP0News();
           var stage = aucPredStage(mins, now.day);
           var store = aucPredLoad();
           function set(cls, html) {
+            box.style.display = "";
             if (box.className !== "auc-pred" + cls) box.className = "auc-pred" + cls;
             setHtmlIfChanged(box, html);
           }
@@ -12095,8 +12101,9 @@ renderP0News();
             }
           }
           if (!store.s27) {
+            if (mins >= 580) { box.style.display = "none"; return; } // 09:40后竞价已过，未定格不占推荐区，盘中只看支持买入触发
             set(" nobuy", '<span class="ap-head"><span class="ap-stage">竞价预判</span> 今日未定格</span>' +
-              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 明日09:15观察候选</div>');
+              '<div class="ap-note">09:27/09:31未在页确认，不补造结论 · 盘中只看支持买入触发</div>');
             return;
           }
           var s27 = store.s27;
@@ -12856,7 +12863,7 @@ renderP0News();
             if (!merged.length) {
               flowState.state = "fail";
               flowFailStreak++; flowHostIdx++;
-              flowRetryAt = Date.now() + Math.min(15000 * Math.pow(2, flowFailStreak - 1), 120000);
+              flowRetryAt = Date.now() + Math.min(15000 * Math.pow(2, flowFailStreak - 1), 45000);
               renderBoardFlow();
               return;
             }
@@ -13367,7 +13374,7 @@ renderP0News();
         }
 
         /* ---------- 消息面：财经快讯（脚本标签加载 ajaxResult） ---------- */
-        var MAIN_KWS = ["华为", "昇腾", "昇腾950", "鲲鹏", "鸿蒙", "DeepSeek", "英伟达", "算力", "信创", "燕东微", "半导体", "先进封装", "盛合晶微", "机器人", "量子", "稀土", "有色"];
+        var MAIN_KWS = ["华为", "昇腾", "昇腾950", "鲲鹏", "鸿蒙", "DeepSeek", "英伟达", "算力", "信创", "燕东微", "半导体", "先进封装", "盛合晶微", "机器人", "量子", "稀土", "有色", "光通信", "光模块", "CPO", "光纤", "网络安全", "消费电子"];
         // ind：行业名关键词，新主线挖掘把竞价/涨速的行业聚合归并到同一题材与快讯路对齐
         var RADAR_THEMES = [
           { name: "量子信息", kws: ["量子"], ind: ["量子"] },
@@ -13377,7 +13384,9 @@ renderP0News();
           { name: "低空经济", kws: ["低空经济", "eVTOL", "飞行汽车"], ind: ["低空", "通用航空"] },
           { name: "核聚变", kws: ["核聚变", "可控核聚变"], ind: ["核电"] },
           { name: "AI应用", kws: ["AI应用", "人工智能", "大模型", "DeepSeek", "AIGC", "智能体", "AI眼镜", "AI手机"], ind: ["游戏", "影视", "广告营销", "出版"] },
-          { name: "半导体", kws: ["半导体", "光刻", "先进封装", "芯片", "燕东微", "英伟达", "昇腾950"], ind: ["半导体", "集成电路", "电子化学品", "光学光电子"] },
+          { name: "光通信", kws: ["光通信", "光模块", "CPO", "光纤", "硅光", "天孚通信", "中际旭创", "新易盛"], ind: ["通信设备", "光学光电子"] },
+          { name: "网络安全", kws: ["网络安全", "网安", "抗量子密码", "数据安全"], ind: ["网络安全"] },
+          { name: "半导体", kws: ["半导体", "光刻", "先进封装", "芯片", "燕东微", "英伟达", "昇腾950"], ind: ["半导体", "集成电路", "电子化学品"] },
           { name: "消费内需", kws: ["消费", "内需", "免税", "白酒", "零售", "旅游"], ind: ["白酒", "食品", "饮料", "零售", "旅游", "酒店", "餐饮", "家电", "纺织", "服装", "美容"] },
           { name: "军工", kws: ["军工", "国防军工"], ind: ["军工", "航空装备", "地面兵装", "航海装备"] },
           { name: "脑机接口", kws: ["脑机接口"], ind: ["医疗器械"] },
@@ -13714,7 +13723,7 @@ renderP0News();
           pollThrottled = true;
           pollRecoverPending = true; // 恢复首批成功立即提速至 300ms
           // 指数退避：1.2s → 2.4s → 4.8s → … → 20s 封顶
-          quoteRetryAt = Date.now() + Math.min(600 * Math.pow(2, quoteFailStreak), 20000);
+          quoteRetryAt = Date.now() + Math.min(600 * Math.pow(2, quoteFailStreak), 8000);
           renderFreshness();
         }
         // 自适应轮询链：交易时段目标起始间隔 pollMs（300–500ms），inFlight
@@ -14866,8 +14875,11 @@ renderP0News();
           }
           quoteRetryAt = 0; quoteFailStreak = 0; pollMs = POLL_MIN_MS; pollThrottled = false; pollRecoverPending = false; // 手动刷新绕过退避并立即提速（在途请求不强行作废，避免双请求竞态）
           ztRetryAt = 0; dtRetryAt = 0; zbRetryAt = 0; moverRetryAt = 0; gainerRetryAt = 0; flowRetryAt = 0;
+          boardRetryAt = 0; breadthRetryAt = 0;
           fetchQuotes();
-          fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchGainers(); fetchBoardAmt(); fetchBoardFlow(); fetchNews(); fetchAnnouncements();
+          fetchZtPool(); fetchDtPool(); fetchZbPool();
+          setTimeout(function () { if (!paused) { fetchMovers(); fetchGainers(); fetchBoardAmt(); } }, 500);
+          setTimeout(function () { if (!paused) { fetchBreadth(); fetchBoardFlow(); fetchNews(); fetchAnnouncements(); } }, 1000);
           prevAmt.hostIdx = 0; fetchPrevAmount();
         });
         document.addEventListener("visibilitychange", function () {
@@ -14882,7 +14894,12 @@ renderP0News();
             bookHiddenAt = null;
             if (!paused) {
             quoteRetryAt = 0; pollMs = POLL_MIN_MS; pollThrottled = false; pollRecoverPending = false; // 回到前台立即重试并提速，不等失败退避走完
+            ztRetryAt = 0; dtRetryAt = 0; zbRetryAt = 0; moverRetryAt = 0; gainerRetryAt = 0; flowRetryAt = 0;
+            boardRetryAt = 0; breadthRetryAt = 0;
             startTimer(); fetchQuotes();
+            fetchZtPool(); fetchDtPool(); fetchZbPool();
+            setTimeout(function () { if (!paused && !document.hidden) { fetchMovers(); fetchGainers(); fetchBoardAmt(); } }, 500);
+            setTimeout(function () { if (!paused && !document.hidden) { fetchBreadth(); fetchBoardFlow(); } }, 1000);
             if (!news.at || Date.now() - news.at.getTime() > 25000) fetchNews();
             if (!ann.at || Date.now() - ann.at.getTime() > 110000) fetchAnnouncements();
             }
@@ -14911,15 +14928,12 @@ renderP0News();
         fetchZtPool();
         fetchDtPool();
         fetchZbPool();
-        fetchMovers();
-        fetchGainers();
-        fetchBoardAmt();
-        fetchBreadth();
+        // 开页错峰：慢接口分三批间隔700ms发，不与行情同秒齐发触发限流
+        setTimeout(function () { if (!paused) { fetchMovers(); fetchGainers(); fetchBoardAmt(); } }, 700);
+        setTimeout(function () { if (!paused) { fetchBreadth(); fetchBoardFlow(); } }, 1400);
         flowRestoreStore(); // 先恢复当日已采样曲线/最近收盘，再拉接口更新
         renderBoardFlow();
-        fetchBoardFlow();
-        fetchNews();
-        fetchAnnouncements();
+        setTimeout(function () { if (!paused) { fetchNews(); fetchAnnouncements(); } }, 2100);
         renderP0All();
         renderDip([], false, todayRecoList()); // 买入结论横幅开页先出结论，不等行情回来
         renderBoardFramework();
@@ -14928,12 +14942,15 @@ renderP0News();
         updateTomorrowStale();
         setInterval(function () { if (!document.hidden && !paused) fetchNews(); }, 30000);
         setInterval(function () { if (!document.hidden && !paused) fetchAnnouncements(); }, 120000);
-        // 慢接口独立 15 秒轮询：与 0.3–0.5秒快行情并行、互不阻塞，各自带失败指数退避
+        // 慢接口错峰轮询：三组轮转、每组15秒一轮，避免10个东财请求同秒齐发触发限流全屏无法判定
+        var slowTick = 0;
         setInterval(function () {
           if (document.hidden || paused) return;
-          fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchGainers(); fetchBoardAmt();
-          fetchBreadth(); fetchBoardFlow(); fetchPromoBase(false); fetchYesterdayPremium(false);
-        }, 15000);
+          slowTick = (slowTick + 1) % 3;
+          if (slowTick === 0) { fetchZtPool(); fetchDtPool(); fetchZbPool(); }
+          else if (slowTick === 1) { fetchMovers(); fetchGainers(); fetchBoardAmt(); }
+          else { fetchBreadth(); fetchBoardFlow(); fetchPromoBase(false); fetchYesterdayPremium(false); }
+        }, 5000);
         setInterval(renderFreshness, 250); // 新鲜度数据年龄走字（只读展示，差异写入，不在触发路径）
         // 实时刷新看门狗：交易时段行情超过 2 秒没更新且无在途请求，立即重拉，防轮询链断裂页面假死
         setInterval(function () {
