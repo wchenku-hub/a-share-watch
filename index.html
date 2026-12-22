@@ -2303,6 +2303,21 @@
       .auc-pred .ap-zone .zb { color: var(--up-ink); }
       .auc-pred .ap-zone .zs { color: var(--amber-ink); }
       @media (max-width: 640px) { .auc-pred { font-size: 12px; min-height: 54px; padding: 7px 9px; } }
+      /* ===== 09:25 竞价量每日对比：两市+核心竞价额 vs 前日/近5日均值，突变标变盘；常显小块，预留高度不跳 ===== */
+      .auc-vol { margin-top: 8px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 10px; padding: 8px 11px; min-height: 64px; font-size: 12.5px; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+      .auc-vol .av-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .auc-vol .av-title { font-weight: 800; font-size: 13px; color: var(--amber-ink); }
+      .auc-vol .av-date { font-size: 11.5px; color: var(--ink-3); }
+      .auc-vol .av-sig { margin-left: auto; font-size: 11.5px; font-weight: 900; border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+      .auc-vol .av-sig.up { background: var(--up); color: #fff; }
+      .auc-vol .av-sig.down { background: rgba(18,185,129,.16); color: var(--down-ink); border: 1px solid rgba(18,185,129,.65); }
+      .auc-vol .av-line { margin-top: 2px; color: var(--ink-2); }
+      .auc-vol .av-line b { color: var(--ink); font-weight: 800; }
+      .auc-vol .av-amt { font-family: var(--mono); font-weight: 800; font-size: 14px; color: var(--ink); }
+      .auc-vol .av-pct { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
+      .auc-vol .av-core { display: inline-block; margin-right: 10px; }
+      .auc-vol .av-note { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+      @media (max-width: 640px) { .auc-vol { font-size: 12px; min-height: 60px; padding: 7px 9px; } .auc-vol .av-sig { margin-left: 0; } }
       /* ===== 竞价计划上推荐：今日推荐区内逐只列竞价计划核心，买区/失效横虚线标分时小图 ===== */
       .auc-plan-reco { border: 1px solid rgba(232,177,58,.55); background: rgba(232,177,58,.06); border-radius: 10px; padding: 8px 11px 6px; font-size: 12.5px; line-height: 1.55; }
       .apr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 800; font-size: 13.5px; }
@@ -2914,6 +2929,7 @@
         <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
+        <div class="auc-vol" id="aucVolCmp" aria-label="09:25竞价量每日对比"><div class="av-head"><span class="av-title">09:25 竞价量对比</span><span class="av-date">读取中…</span></div><div class="av-line">两市与核心竞价额 vs 前日 / 近5日均值，量能突变标变盘信号。</div></div>
         <div class="plan-line" id="planLine" aria-label="交易计划" hidden></div>
       </section>
 
@@ -3241,6 +3257,7 @@
         var klineSeq = 0;     // K线 _var 唯一序号
         var yidong = {};      // sym -> {dev10, dev3, level:'red'|'yellow'|null, idxName}
         var auctionVol = {};  // sym -> 竞价成交量(手)：本页 9:25–9:31 首笔抓到才有
+        var aucFirstAmt = {}; // sym -> {amtWan, vol, mins, day} 09:25–09:31 首笔量额（指数+个股，竞价量每日对比用）
         var zb = { state: "pending", count: null, at: null, tryAt: null, source: "", downReason: "", backupFail: false };
         var zbInFlight = false;
         var poolBakInFlight = { zt: false, dt: false, zb: false }; // 备用口径请求在途标记
@@ -3692,6 +3709,167 @@
           if (!grab.length && !noprem.length && !weak.length) html += '<div class="auc-group">已记录竞价，但无个股达到主动抢 / 无溢价 / 竞价弱判定门槛。</div>';
           setHtmlIfChanged(body, html);
           syncAuctionFoldHint();
+        }
+        /* ---------- 09:25 竞价量每日统计对比：发现变盘信号 ----------
+           09:25–09:31 首笔抓到的量额按日存 localStorage（保留 40 天）：
+           全市场=上证+深证指数竞价成交额合计（创业板含在深证内不重复），
+           主线核心=页面已有核心池个股（与竞价核心溢价同一批 coreDirs）逐只存，
+           逐只与自身历史比（核心换人时新核心标积累中，不拿别人历史凑）。
+           与前日/近5日均值对比，量能突变（较近5日均值、历史不足按已有均值/前日，
+           ±30%）标变盘信号。09:30 后首笔含开盘初段标近似口径；未在窗口打开
+           错过定格标缺失不补造；首日无历史标积累中。只展示，不改判定/推荐。 */
+        /*AUCVOL-PURE-START*/
+        function aucVolCompare(curAmt, histAmts) {
+          var hist = (histAmts || []).filter(function (v) { return isFinite(v) && v > 0; });
+          if (!isFinite(curAmt) || curAmt <= 0 || !hist.length) {
+            return { n: hist.length, prevPct: null, avgPct: null, avgN: 0, signal: "" };
+          }
+          var prev = hist[hist.length - 1];
+          var last5 = hist.slice(-5);
+          var avg = last5.reduce(function (a, v) { return a + v; }, 0) / last5.length;
+          var prevPct = (curAmt / prev - 1) * 100;
+          var avgPct = hist.length >= 2 ? (curAmt / avg - 1) * 100 : null;
+          var basePct = avgPct !== null ? avgPct : prevPct;
+          return { n: hist.length, prevPct: prevPct, avgPct: avgPct, avgN: last5.length,
+            signal: basePct >= 29.95 ? "up" : basePct <= -29.95 ? "down" : "" }; // 29.95 与显示一位小数对齐：显示±30.0%必标
+        }
+        // 当日记录只填缺、不覆盖：页面重开后抓到的更晚首笔不能盖掉已定格的那笔
+        function aucVolMergeDay(dayRec, mkt, coreEntries) {
+          var rec = dayRec || {};
+          if (!rec.core || typeof rec.core !== "object") rec.core = {};
+          var changed = false;
+          if (mkt && !rec.mkt) { rec.mkt = mkt; changed = true; }
+          (coreEntries || []).forEach(function (e) {
+            if (e && e.sym && !rec.core[e.sym]) { rec.core[e.sym] = e; changed = true; }
+          });
+          return { rec: rec, changed: changed };
+        }
+        /*AUCVOL-PURE-END*/
+        var AUCVOL_KEY = "agu_aucvol_v1";
+        function loadAucVolStore() {
+          try {
+            var raw = window.localStorage.getItem(AUCVOL_KEY);
+            var o = raw ? JSON.parse(raw) : {};
+            return (o && typeof o === "object") ? o : {};
+          } catch (e) { return {}; }
+        }
+        function saveAucVolStore(store) {
+          try {
+            var keys = Object.keys(store).sort();
+            while (keys.length > 40) { delete store[keys.shift()]; }
+            window.localStorage.setItem(AUCVOL_KEY, JSON.stringify(store));
+          } catch (e) {}
+        }
+        function aucVolPersist(coreDirs) {
+          var today = beijingToday();
+          var sh = aucFirstAmt["sh000001"], sz = aucFirstAmt["sz399001"];
+          var mkt = null;
+          if (sh && sz && sh.day === today && sz.day === today) {
+            mkt = { amt: Math.round((sh.amtWan + sz.amtWan) * 100) / 100,
+              vol: (sh.vol && sz.vol) ? sh.vol + sz.vol : null,
+              mins: Math.max(sh.mins, sz.mins), approx: sh.mins >= 570 || sz.mins >= 570 };
+          }
+          var coreEntries = [], seen = {};
+          (coreDirs || []).forEach(function (d) {
+            (d.core || []).forEach(function (c) {
+              if (!c.sym || !c.name || seen[c.sym]) return;
+              seen[c.sym] = 1;
+              var cap = aucFirstAmt[c.sym];
+              if (!cap || cap.day !== today) return;
+              coreEntries.push({ sym: c.sym, name: c.name,
+                amt: Math.round(cap.amtWan * 100) / 100, vol: cap.vol,
+                mins: cap.mins, approx: cap.mins >= 570 });
+            });
+          });
+          if (!mkt && !coreEntries.length) return;
+          var store = loadAucVolStore();
+          var merged = aucVolMergeDay(store[today], mkt, coreEntries);
+          if (merged.changed) { store[today] = merged.rec; saveAucVolStore(store); }
+        }
+        function aucVolPctHtml(pct) {
+          return '<span class="av-pct ' + cls(pct) + '">' + fmtSigned(pct) + "</span>";
+        }
+        function aucVolCmpTxt(cmp, useDate, prevDate) {
+          if (!cmp || cmp.prevPct === null) return "积累中·无法对比";
+          // 上一记录日带日期标注：中间缺失过（未在窗口打开）时不冒充「前日」
+          var gapDays = (useDate && prevDate)
+            ? Math.round((Date.parse(useDate) - Date.parse(prevDate)) / 86400000) : 1;
+          var prevLabel = gapDays <= 4 ? "较前日" : "较上一记录日";
+          var txt = prevLabel + (prevDate ? "（" + prevDate.slice(5) + "）" : "") + " " + aucVolPctHtml(cmp.prevPct);
+          if (cmp.avgPct !== null) txt += " · 较近" + cmp.avgN + "日均值 " + aucVolPctHtml(cmp.avgPct);
+          return txt;
+        }
+        function renderAucVolCmp(coreDirs) {
+          var box = document.getElementById("aucVolCmp");
+          if (!box) return;
+          aucVolPersist(coreDirs);
+          var store = loadAucVolStore();
+          var today = beijingToday(), now = shanghaiNow();
+          var weekend = now.day === 0 || now.day === 6;
+          var dates = Object.keys(store).filter(function (d) {
+            var r = store[d];
+            return r && (r.mkt || (r.core && Object.keys(r.core).length));
+          }).sort();
+          var head = '<div class="av-head"><span class="av-title">09:25 竞价量对比</span>';
+          if (!dates.length) {
+            var emptyTxt = weekend
+              ? "暂无记录 · 交易日 09:25–09:31 打开页面自动记录两市与核心竞价额，积累后与前日/近5日均值对比，突变标变盘。"
+              : now.mins < 565
+                ? "今日待 09:25 定格 · 定格后记录两市与核心竞价额，明日起与前日/近5日均值对比 · 积累中"
+                : "今日缺失（未在 09:25–09:31 打开页面抓到定格量，不补造）· 明日 09:25 打开开始积累，之后每日对比。";
+            setHtmlIfChanged(box, head + '<span class="av-date">' + today.slice(5) + " · 积累中</span></div>" +
+              '<div class="av-line">' + emptyTxt + "</div>");
+            return;
+          }
+          var useDate = store[today] && dates.indexOf(today) !== -1 ? today : dates[dates.length - 1];
+          var rec = store[useDate];
+          var priorDates = dates.filter(function (d) { return d < useDate; });
+          var mktHistRows = priorDates.filter(function (d) {
+            return store[d].mkt && isFinite(store[d].mkt.amt) && store[d].mkt.amt > 0;
+          });
+          var mktCmp = rec.mkt ? aucVolCompare(rec.mkt.amt,
+            mktHistRows.map(function (d) { return store[d].mkt.amt; })) : null;
+          var mktPrevDate = mktHistRows.length ? mktHistRows[mktHistRows.length - 1] : null;
+          var approx = !!(rec.mkt && rec.mkt.approx);
+          var dateTxt;
+          if (useDate === today) {
+            dateTxt = today.slice(5) + (approx ? " · 近似口径（09:30后首笔，含开盘初段）" : " · 09:25定格");
+          } else {
+            dateTxt = (weekend ? "非交易日" : now.mins < 565 ? "今日待09:25定格" : "今日缺失（未在09:25–09:31打开）") +
+              " · 最近记录 " + useDate.slice(5) + (approx ? "（近似口径）" : "");
+          }
+          var sigHtml = "";
+          if (mktCmp && mktCmp.signal === "up") sigHtml = '<span class="av-sig up">▲ 变盘信号 · 竞价明显放量</span>';
+          else if (mktCmp && mktCmp.signal === "down") sigHtml = '<span class="av-sig down">▼ 变盘信号 · 竞价明显缩量</span>';
+          var html = head + '<span class="av-date">' + dateTxt + "</span>" + sigHtml + "</div>";
+          if (rec.mkt) {
+            html += '<div class="av-line"><b>两市竞价额</b> <span class="av-amt">' + fmtAmt(rec.mkt.amt) + "</span> " +
+              aucVolCmpTxt(mktCmp, useDate, mktPrevDate) +
+              (mktCmp && mktCmp.prevPct === null ? "（无更早记录，积累后可对比）" : "") + "</div>";
+          } else {
+            html += '<div class="av-line"><b>两市竞价额</b> 缺失（上证/深证定格量未抓齐，不补造）</div>';
+          }
+          var coreList = Object.keys(rec.core || {}).map(function (sym) { return rec.core[sym]; })
+            .filter(function (e) { return e && isFinite(e.amt) && e.amt > 0; })
+            .sort(function (a, b) { return b.amt - a.amt; });
+          if (coreList.length) {
+            html += '<div class="av-line"><b>核心竞价额</b> ' + coreList.map(function (e) {
+              var histRows = priorDates.filter(function (d) {
+                var c = store[d].core && store[d].core[e.sym];
+                return c && isFinite(c.amt) && c.amt > 0;
+              });
+              var cmp = aucVolCompare(e.amt, histRows.map(function (d) { return store[d].core[e.sym].amt; }));
+              var prevDate = histRows.length ? histRows[histRows.length - 1] : null;
+              var tag = cmp.signal === "up" ? ' <span class="av-pct up">▲明显放量</span>'
+                : cmp.signal === "down" ? ' <span class="av-pct down">▼明显缩量</span>' : "";
+              return '<span class="av-core">' + escHtml(e.name) + ' <span class="av-amt">' + fmtAmt(e.amt) + "</span>（" +
+                aucVolCmpTxt(cmp, useDate, prevDate) + "）" + tag + "</span>";
+            }).join("") + "</div>";
+          } else {
+            html += '<div class="av-line"><b>核心竞价额</b> 缺失（核心股定格量未抓到，不补造）</div>';
+          }
+          html += '<div class="av-note">口径：09:25–09:31首笔量额按日存本机（40天，缺失日不计）· 两市=上证+深证 · 较近5日均值±30%标变盘 · 只作量能提示，不单独触发推荐</div>';
+          setHtmlIfChanged(box, html);
         }
         /* ---------- 盘口读法：五档挂单（字段 9–28） ----------
            2026-12-07 实测：主源 qt.gtimg.cn 个股字段 9/10…17/18 = 买一至买五价/量（手），
@@ -4278,7 +4456,7 @@
           buySigState = {}; buySigSig = ""; zjOffStreak = 0; dipTopSym = null; dipTopAt = 0;
           Object.keys(sigState).forEach(function (k) { removeSignal(k); });
           failState = {}; ebbWas = false; xjBreak = null;
-          auctionVol = {}; priceHist = {}; recoSamples = {}; bookHist = {}; lowTrack = {};
+          auctionVol = {}; aucFirstAmt = {}; priceHist = {}; recoSamples = {}; bookHist = {}; lowTrack = {};
           entryLatch = {}; minuteBackfill = { day: "", done: {}, attemptAt: {}, queue: [], busy: false, seq: 0 };
           bookGapUntil = {}; bookWasMissing = {}; bookHiddenAt = null;
           aucSnaps = {}; aucSnapLastQt = {};
@@ -6863,6 +7041,15 @@ renderP0News();
             var qMins = bjMins(qt);
             if (quoteDay(qt) === beijingToday() && qMins >= 565 && qMins <= 571 && isFinite(volHands) && volHands > 0) {
               auctionVol[it.sym] = volHands;
+            }
+          }
+          // 09:25 竞价量每日对比原料：09:25–09:31 首笔量额（指数+全部个股含动态核心，
+          // 首笔锁定不覆盖；09:30 后首笔含开盘初段，落盘时标近似口径，错过窗口不补造）
+          if (qt && !aucFirstAmt[it.sym] && isFinite(amtWan) && amtWan > 0) {
+            var capMins = bjMins(qt);
+            if (capMins >= 565 && capMins <= 571 && quoteDay(qt) === beijingToday()) {
+              var capVol = parseFloat(f[6]);
+              aucFirstAmt[it.sym] = { amtWan: amtWan, vol: isFinite(capVol) && capVol > 0 ? capVol : null, mins: capMins, day: beijingToday() };
             }
           }
 
@@ -13220,6 +13407,10 @@ renderP0News();
           renderJiepan(bf); // 解盘随现有渲染刷新：到点自动下移，签名变化才新增一条
           renderAucPred(bf); // 竞价预判随现有渲染刷新：09:15观察→09:27定强弱→09:31确认
           renderAucPlanReco(bf, shownDirs); // 竞价计划核心上推荐区逐只列（买区/失效横虚线+差什么）
+          // 09:25 竞价量每日对比：与竞价核心溢价同一批核心（前2条非退潮主线，全退潮留一条）
+          var avCoreDirs = shownDirs.filter(function (d) { return d.grade !== "退潮"; }).slice(0, 2);
+          if (!avCoreDirs.length && shownDirs.length) avCoreDirs = shownDirs.slice(0, 1);
+          renderAucVolCmp(avCoreDirs);
           renderLinpan(bf); // 临盘手感记录随现有渲染刷新：盘前选/盘中实时/盘后总结
         }
         function bfSupplyRefill(sym) {
