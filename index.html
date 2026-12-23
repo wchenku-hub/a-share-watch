@@ -900,6 +900,33 @@
       .env-badge { margin-left: 0; font-size: 11.5px; padding: 1px 8px; }
       .env-line { font-size: 12px; margin-top: 0; line-height: 1.5; flex: 1 1 auto; min-width: 0; }
       .env-baotuan { flex-basis: 100%; margin-top: 2px; padding: 4px 9px; font-size: 12px; line-height: 1.5; }
+
+      /* ---------- 秒级触发引擎条（页面本地触发，不等智能体确认） ---------- */
+      .fastbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+        padding: 8px 10px; font-size: 12px; line-height: 1.5;
+      }
+      .fast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+      .fast-dot.live { background: var(--down); box-shadow: 0 0 0 3px var(--down-dim); }
+      .fast-dot.warn { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-dim); }
+      .fast-txt { font-weight: 800; color: var(--ink); }
+      .fast-pre { color: var(--amber-ink, var(--amber)); font-weight: 700; }
+      .fast-lat { font-family: var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .fast-btn {
+        min-height: 2rem; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+        background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--line);
+      }
+      .fast-btn[aria-pressed="true"] { background: var(--up); border-color: var(--up); color: #fff; }
+      .fast-note { flex-basis: 100%; color: var(--ink-3); font-size: 11.5px; }
+      .fast-test {
+        border: 1px dashed var(--line); border-radius: 12px; background: var(--panel-2);
+        padding: 9px 12px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2);
+        font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+      }
+      .fast-test b { color: var(--ink); }
+      .fast-test .ok { color: var(--down); font-weight: 800; }
+      .fast-test .bad { color: var(--up); font-weight: 800; }
       .dipwrap { display: grid; gap: 8px; }
       /* 推荐只显示一处：有推荐=红色大卡直接推；没推荐=一条暂无推荐 */
       #dipCard { display: grid; gap: 8px; min-width: 0; }
@@ -3121,8 +3148,20 @@
     <main class="wrap">
       <div class="page active" data-page-panel="decision" id="page-value">
       <section class="dipwrap" id="dipWrap" aria-label="临盘手感·支持买入">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span><span class="bf-main-hint">主选+备选两只 · 已触发才红 · 待触发还不能买</span><span class="blk-fresh" data-fresh="dip">等待行情</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span><span class="bf-main-hint">主选+备选预排 · 秒级本地触发 · 已触发才红 · 待触发还不能买</span><span class="blk-fresh" data-fresh="dip">等待行情</span></div>
         <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite" hidden></div>
+        <div class="fastbar" id="fastBar" aria-label="秒级触发引擎">
+          <span class="fast-dot" id="fastDot" aria-hidden="true"></span>
+          <span class="fast-txt" id="fastTxt">秒级触发引擎启动中…</span>
+          <span class="fast-pre" id="fastPre">候选预排中</span>
+          <span class="fast-lat" id="fastLat">延迟实测中</span>
+          <button class="fast-btn" id="fastSoundBtn" type="button" aria-pressed="false">声音 关</button>
+          <button class="fast-btn" id="fastVibrateBtn" type="button" aria-pressed="false">震动 关</button>
+          <button class="fast-btn" id="fastNotifyBtn" type="button" aria-pressed="false">通知 关</button>
+          <button class="fast-btn" id="fastTestBtn" type="button">测延迟</button>
+          <span class="fast-note" id="fastNote">目标触发到红卡≤1秒、总延迟≤20秒：候选先预排主选+备选、触发条件写在页面本地，行情一到立即判定，触发瞬间红卡+提醒，不等智能体确认（智能体约30秒确认/补推微信，不阻塞触发）。页面须保持打开；关页/锁屏浏览器会暂停轮询。免费行情源本身的延迟看上方实测，不冒充零延迟。</span>
+        </div>
+        <div class="fast-test" id="fastTest" hidden></div>
         <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
@@ -4294,7 +4333,7 @@
         // 扫盘 = 价格跳档上移 + 卖五快速消退 + 成交增量覆盖卖档 + 大单连续吃档
         //        + 量速同步放大；撤退 = 买五无成交对应地大减（撤单）/ 放量下砸
         //        吃买档砸穿档位 / 厚托单消失。各分量连续计分、互相印证才给高分。
-        function evalBook(it) {
+        function evalBookRaw(it) {
           var q = quotes[it.sym];
           var gapUntil = bookGapUntil[it.sym] || 0;
           if (!q || !q.book || Date.now() < gapUntil) {
@@ -4659,6 +4698,533 @@
                    askDropNoVol: askDropNoVol, thinJump: thinJump,
                    trendPct: bidDropPct === null ? null : -bidDropPct, trendLabel: trendLabel, detail: detail };
         }
+        /* ---------- 秒级触发引擎（治60秒延迟抢板，目标15秒内） ----------
+           旧慢路径要等约30秒前盘口样本+吃单跨度10秒，拉板时已封死。
+           本引擎只看最近约2–12秒五档采样，候选（主选+备选）已预排、
+           身份/联动/环境证据已在慢层备好，行情一到（0.3–0.5秒轮询）
+           同批同步判定：量真进来吃卖档、价格跳档站稳才触发，静态
+           挂单/卖档无量消退/薄盘跳价/已封死一律不触发。双路径：
+           ①冲击抢板：核心加速上冲、未封死还有空间，不等分歧回落；
+           ②分歧承接：回落分歧后低点抬高、量来吃卖档站稳。
+           触发在 processReco 同批锁定，renderDip 同批红卡，声音/
+           震动/浏览器通知在锁定瞬间发出；智能体确认不阻塞触发。 */
+        var bookEvalCache = {};
+        function evalBook(it) {
+          var q = quotes[it.sym];
+          var arr = bookHist[it.sym] || [];
+          var lastS = arr[arr.length - 1];
+          if (!q || !lastS) return evalBookRaw(it);
+          var key = it.sym + "|" + lastS.t + "|" + q.price + "|" + q.vol + "|" +
+            (bookGapUntil[it.sym] || 0);
+          var hit = bookEvalCache[it.sym];
+          if (hit && hit.key === key) return hit.val; // 同批多次调用只算一次，判定不被重复计算拖慢
+          var val = evalBookRaw(it);
+          bookEvalCache[it.sym] = { key: key, val: val };
+          return val;
+        }
+        /*FAST-PURE-START*/
+        function fastEvalSamples(samples, ctx) {
+          ctx = ctx || {};
+          function num(v) { return typeof v === "number" && isFinite(v); }
+          var out = { ok: false, path: "", miss: "", spanSec: null, priceChg: null,
+            coverAsk: null, askDropPct: null, crossedAsk: 0, tradedVol: null,
+            volAmtWan: null, distLimit: num(ctx.distLimit) ? ctx.distLimit : null,
+            detail: "" };
+          var arr = (samples || []).filter(function (x) {
+            return x && num(x.t) && num(x.price) && x.price > 0;
+          });
+          if (arr.length < 3) { out.miss = "五档采样不足（刚打开/刚恢复，约2秒后可判）"; return out; }
+          var last = arr[arr.length - 1], nowMs = last.t;
+          function anchorAt(targetAgeMs, minAgeMs, maxAgeMs) {
+            var best = null, bestDiff = null;
+            arr.forEach(function (x) {
+              var age = nowMs - x.t;
+              if (age < minAgeMs || age > maxAgeMs) return;
+              var d = Math.abs(age - targetAgeMs);
+              if (bestDiff === null || d < bestDiff) { best = x; bestDiff = d; }
+            });
+            return best;
+          }
+          var anchor = anchorAt(5000, 1800, 9000);
+          if (!anchor) { out.miss = "近5秒采样未成形（约2秒后可判）"; return out; }
+          var anchor12 = anchorAt(12000, 8000, 16000);
+          var spanSec = (nowMs - anchor.t) / 1000;
+          var priceChg = (last.price / anchor.price - 1) * 100;
+          var priceChg12 = anchor12 ? (last.price / anchor12.price - 1) * 100 : null;
+          var tradedVol = (num(last.vol) && num(anchor.vol) && last.vol >= anchor.vol)
+            ? last.vol - anchor.vol : null;
+          var coverAsk = (tradedVol !== null && num(anchor.askVol) && anchor.askVol > 0)
+            ? tradedVol / anchor.askVol : null;
+          var askDropPct = (num(anchor.askVol) && anchor.askVol > 0 && num(last.askVol))
+            ? (anchor.askVol - last.askVol) / anchor.askVol * 100 : null;
+          var bidDropPct = (num(anchor.bidVol) && anchor.bidVol > 0 && num(last.bidVol))
+            ? (anchor.bidVol - last.bidVol) / anchor.bidVol * 100 : null;
+          var crossedAsk = 0;
+          (anchor.asks || []).forEach(function (x) {
+            if (x && num(x.p) && x.p > 0 && last.price >= x.p) crossedAsk++;
+          });
+          var ask1Up = num(anchor.ask1Price) && anchor.ask1Price > 0 &&
+            num(last.ask1Price) && last.ask1Price > anchor.ask1Price;
+          var winLow = last.price, winHigh = last.price;
+          arr.forEach(function (x) {
+            if (nowMs - x.t > 12000) return;
+            if (x.price < winLow) winLow = x.price;
+            if (x.price > winHigh) winHigh = x.price;
+          });
+          var rebound = winLow > 0 ? (last.price / winLow - 1) * 100 : 0;
+          var fallFromHigh = winHigh > 0 ? (winHigh - last.price) / winHigh * 100 : 0;
+          var volAmtWan = tradedVol !== null ? tradedVol * last.price / 100 : null;
+          var anchorAskAmtWan = num(anchor.askVol) ? anchor.askVol * anchor.price / 100 : null;
+          out.spanSec = Math.round(spanSec * 10) / 10;
+          out.priceChg = Math.round(priceChg * 100) / 100;
+          out.coverAsk = coverAsk === null ? null : Math.round(coverAsk * 1000) / 1000;
+          out.askDropPct = askDropPct === null ? null : Math.round(askDropPct * 10) / 10;
+          out.crossedAsk = crossedAsk;
+          out.tradedVol = tradedVol;
+          out.volAmtWan = volAmtWan === null ? null : Math.round(volAmtWan);
+          out.rebound = Math.round(rebound * 100) / 100;
+          out.fallFromHigh = Math.round(fallFromHigh * 100) / 100;
+          // 硬拦：没量、薄盘、已封死、砸盘、冲高回落未站稳，都不抢
+          if (num(ctx.amtWan) && ctx.amtWan < 5000) {
+            out.miss = "成交额不足5000万，没量不抢"; return out;
+          }
+          if (tradedVol === null || tradedVol <= 0 || volAmtWan === null || volAmtWan < 200) {
+            out.miss = "近" + out.spanSec + "秒成交增量不足（量没真进来，卖档消退不算被吃）";
+            return out;
+          }
+          if (anchorAskAmtWan !== null && anchorAskAmtWan < 50) {
+            out.miss = "卖档太薄，跳价不计（薄盘口降级）"; return out;
+          }
+          if (num(ctx.distLimit) && ctx.distLimit <= 0.8) {
+            out.miss = "距涨停仅" + ctx.distLimit.toFixed(1) + "%，已贴板/封死买不进不抢";
+            return out;
+          }
+          if (priceChg <= -0.15 && bidDropPct !== null && bidDropPct >= 8) {
+            out.miss = "放量砸买档（价" + priceChg.toFixed(2) + "%、买五消退" +
+              Math.round(bidDropPct) + "%），是出货不是承接"; return out;
+          }
+          var eatStrong = coverAsk !== null && coverAsk >= 0.10;
+          var eatMid = (coverAsk !== null && coverAsk >= 0.07) ||
+            (askDropPct !== null && askDropPct >= 8 && coverAsk !== null && coverAsk >= 0.04) ||
+            crossedAsk >= 1 || ask1Up;
+          var eatTxt = "近" + out.spanSec + "秒成交增量" + Math.round(tradedVol) + "手（约" +
+            Math.round(volAmtWan) + "万，覆盖原卖五" +
+            (coverAsk === null ? "无法判定" : Math.round(coverAsk * 100) + "%") + "）" +
+            (askDropPct !== null && askDropPct > 0 ? "、卖五消退" + Math.round(askDropPct) + "%" : "") +
+            (crossedAsk > 0 ? "、吃穿原卖档" + crossedAsk + "档" : "") +
+            "、价" + (priceChg >= 0 ? "+" : "") + priceChg.toFixed(2) + "%站稳";
+          var accelerating = priceChg >= 0.35 ||
+            (priceChg12 !== null && priceChg12 >= 0.7 && priceChg >= 0.15);
+          // 路径②分歧承接先判：已分歧回落+低点抬高反弹+量吃卖档站稳（非核心辨识度也走此路）
+          var diverged = (num(ctx.pullback) && ctx.pullback >= 0.8) ||
+            (num(ctx.vsVwap) && ctx.vsVwap <= 1.0);
+          if (diverged && rebound >= 0.30 && priceChg >= -0.02 && eatMid &&
+              fallFromHigh <= 0.35 &&
+              (!num(ctx.vsVwap) || ctx.vsVwap <= 1.5) &&
+              (!num(ctx.pct) || (ctx.pct <= 7 && ctx.pct >= -6))) {
+            out.ok = true; out.path = "dip";
+            out.detail = "秒级分歧承接：低点抬高反弹+" + rebound.toFixed(2) + "%，" + eatTxt;
+            return out;
+          }
+          // 路径①冲击抢板：加速上冲+量吃卖档+贴窗高站稳，未封死
+          if (accelerating && (eatStrong || (eatMid && priceChg >= 0.5)) &&
+              fallFromHigh <= 0.18 &&
+              (!num(ctx.pct) || ctx.pct < (ctx.is20 ? 17 : 8.5)) &&
+              (!num(ctx.vsVwap) || ctx.vsVwap <= 5)) {
+            out.ok = true; out.path = "impact";
+            out.detail = "秒级冲击抢板：" + eatTxt + "，未封死（距涨停" +
+              (num(ctx.distLimit) ? ctx.distLimit.toFixed(1) + "%" : "无法判定") + "）";
+            return out;
+          }
+          if (!accelerating && rebound < 0.30)
+            out.miss = "未加速也未低点抬高（近" + out.spanSec + "秒价" +
+              (priceChg >= 0 ? "+" : "") + priceChg.toFixed(2) + "%），等量来";
+          else if (!eatMid)
+            out.miss = "量未吃卖档（覆盖原卖五" +
+              (coverAsk === null ? "无法判定" : Math.round(coverAsk * 100) + "%") +
+              "、卖五消退" + (askDropPct === null ? "无法判定" : Math.round(askDropPct) + "%") +
+              "），静态挂单不触发";
+          else if (fallFromHigh > 0.35)
+            out.miss = "冲高回落" + fallFromHigh.toFixed(2) + "%未站稳，等回踩承接";
+          else
+            out.miss = "位置/形态未齐（距均价" +
+              (num(ctx.vsVwap) ? (ctx.vsVwap >= 0 ? "+" : "") + ctx.vsVwap.toFixed(1) + "%" : "无法判定") +
+              "、较高点回落" + (num(ctx.pullback) ? ctx.pullback.toFixed(1) + "%" : "无法判定") + "）";
+          return out;
+        }
+        /*FAST-PURE-END*/
+        var fastCache = {};
+        function fastTriggerOf(it, s) {
+          var q = quotes[it.sym];
+          if (!q || !isFinite(q.price) || !q.book)
+            return { ok: false, path: "", miss: "无五档行情，秒级引擎无法判定", detail: "" };
+          var arr = bookHist[it.sym] || [];
+          var lastS = arr[arr.length - 1];
+          if (!lastS)
+            return { ok: false, path: "", miss: "五档采样未成形（约2秒后可判）", detail: "" };
+          var key = it.sym + "|" + lastS.t + "|" + q.price + "|" + q.vol;
+          var hit = fastCache[it.sym];
+          if (hit && hit.key === key) return hit.val;
+          var code = String(it.code || "");
+          var is20 = code.indexOf("300") === 0 || code.indexOf("301") === 0 ||
+            code.indexOf("688") === 0;
+          var distLimit = s && isFinite(s.distLimit) ? s.distLimit
+            : (isFinite(q.prevClose) && q.prevClose > 0
+              ? (q.prevClose * (1 + (is20 ? 0.20 : 0.10)) / q.price - 1) * 100 : null);
+          var val = fastEvalSamples(arr, {
+            pct: isFinite(q.pct) ? q.pct : null,
+            vsVwap: isFinite(q.vwap) && q.vwap > 0 ? (q.price / q.vwap - 1) * 100 : null,
+            pullback: isFinite(q.high) && q.high > 0 ? (q.high - q.price) / q.high * 100 : null,
+            distLimit: distLimit,
+            amtWan: isFinite(q.amtWan) ? q.amtWan : null,
+            is20: is20
+          });
+          fastCache[it.sym] = { key: key, val: val };
+          return val;
+        }
+        /* ---------- 触发提醒：声音/震动/通知（可选，默认关） ---------- */
+        var FAST_PREF_KEY = "agu_fast_alert_v1";
+        var fastPrefs = { sound: false, vibrate: false, notify: false };
+        try {
+          var fastPrefRaw = window.localStorage.getItem(FAST_PREF_KEY);
+          if (fastPrefRaw) {
+            var fastPrefObj = JSON.parse(fastPrefRaw);
+            if (fastPrefObj) {
+              fastPrefs.sound = !!fastPrefObj.sound;
+              fastPrefs.vibrate = !!fastPrefObj.vibrate;
+              fastPrefs.notify = !!fastPrefObj.notify;
+            }
+          }
+        } catch (e) {}
+        var fastAudioCtx = null;
+        var fastAlerted = {}; // day|sym -> ts，同股同日只响一次
+        var fastTrigPerf = {}; // sym -> performance.now() 锁定瞬间（测红卡上屏延迟）
+        var fastPaintMs = [];
+        var fastLatSamples = []; // {fetchMs, evalMs, srcAgeMs, pollMs}
+        var fastPreTxt = "";
+        var fastBarAt = 0;
+        var fastSelfTestRes = null;
+        function fastSavePrefs() {
+          try { window.localStorage.setItem(FAST_PREF_KEY, JSON.stringify(fastPrefs)); } catch (e) {}
+        }
+        function fastEnsureAudio() {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!fastAudioCtx) fastAudioCtx = new AC();
+            if (fastAudioCtx.state === "suspended") fastAudioCtx.resume();
+            return fastAudioCtx;
+          } catch (e) { return null; }
+        }
+        function fastBeep() {
+          var ctx = fastEnsureAudio();
+          if (!ctx) return false;
+          try {
+            [880, 1320, 880].forEach(function (freq, i) {
+              var osc = ctx.createOscillator(), gain = ctx.createGain();
+              var t0 = ctx.currentTime + i * 0.16;
+              osc.type = "sine"; osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.0001, t0);
+              gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+              osc.connect(gain); gain.connect(ctx.destination);
+              osc.start(t0); osc.stop(t0 + 0.15);
+            });
+            return true;
+          } catch (e) { return false; }
+        }
+        function fastNotify(title, body) {
+          try {
+            if (!("Notification" in window) || Notification.permission !== "granted") return false;
+            var n = new Notification(title, { body: body, tag: "agu-fast-trigger" });
+            n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+            return true;
+          } catch (e) { return false; }
+        }
+        function fastAlertOnTrigger(rec, slotLabel, sup) {
+          if (!rec || !rec.sym) return;
+          var day = rec.day || beijingToday();
+          var k = day + "|" + rec.sym;
+          if (fastAlerted[k]) return;
+          fastAlerted[k] = Date.now();
+          fastTrigPerf[rec.sym] = performance.now();
+          var lv = rec.plan || {};
+          var pathTxt = rec.fastPath === "impact" ? "冲击抢板"
+            : rec.fastPath === "dip" ? "分歧承接" : (rec.entryPath || "量来吃卖档站稳");
+          var body = (slotLabel || "主选") + "已触发·" + pathTxt + " " + rec.name + " " +
+            rec.code + " 现价" + fmtPrice(rec.price) +
+            (isFinite(lv.buyZoneLow) && isFinite(lv.buyZoneHigh)
+              ? " 买区" + fmtPrice(lv.buyZoneLow) + "–" + fmtPrice(lv.buyZoneHigh) : "") +
+            (isFinite(lv.invalidationPrice) ? " 失效" + fmtPrice(lv.invalidationPrice) : "") +
+            " " + fmtClock(new Date());
+          if (fastPrefs.sound) fastBeep();
+          if (fastPrefs.vibrate && navigator.vibrate) {
+            try { navigator.vibrate([180, 80, 180, 80, 320]); } catch (e) {}
+          }
+          if (fastPrefs.notify) fastNotify("🔴支持买入·" + rec.name, body);
+          var note = document.getElementById("fastNote");
+          if (note) setTextIfChanged(note, "已触发提醒：" + body +
+            "。页面本地触发，不等智能体确认；按买区买，跌破失效位不买。");
+          renderFastBar(true);
+        }
+        function measureFastPaint(rec) {
+          if (!rec || !fastTrigPerf[rec.sym]) return;
+          var t0 = fastTrigPerf[rec.sym];
+          delete fastTrigPerf[rec.sym];
+          requestAnimationFrame(function () {
+            var ms = Math.round((performance.now() - t0) * 10) / 10;
+            fastPaintMs.push(ms);
+            if (fastPaintMs.length > 20) fastPaintMs.shift();
+            renderFastBar(true);
+          });
+        }
+        function setFastPreRank(txt) {
+          if (txt === fastPreTxt) return;
+          fastPreTxt = txt;
+          var el = document.getElementById("fastPre");
+          if (el) setTextIfChanged(el, txt);
+        }
+        function fastPctile(arr, p) {
+          if (!arr.length) return null;
+          var s = arr.slice().sort(function (a, b) { return a - b; });
+          return s[Math.min(s.length - 1, Math.floor(p * s.length))];
+        }
+        function recordFastLatency() {
+          fastLatSamples.push({
+            fetchMs: lastFetchMs, evalMs: lastEvalMs,
+            srcAgeMs: lastSrcDelayMs, pollMs: lastPollIntervalMs
+          });
+          if (fastLatSamples.length > 180) fastLatSamples.shift();
+        }
+        function fastLatencyTxt() {
+          var fetchArr = [], evalArr = [], srcArr = [], pollArr = [];
+          fastLatSamples.forEach(function (x) {
+            if (isFinite(x.fetchMs)) fetchArr.push(x.fetchMs);
+            if (isFinite(x.evalMs)) evalArr.push(x.evalMs);
+            if (isFinite(x.srcAgeMs)) srcArr.push(x.srcAgeMs);
+            if (isFinite(x.pollMs)) pollArr.push(x.pollMs);
+          });
+          if (!evalArr.length && fastSelfTestRes)
+            return "引擎自测" + fastSelfTestRes.pass + "/" + fastSelfTestRes.total +
+              " · 单次判定约" + fastSelfTestRes.avgMs + "ms · 等行情实测";
+          if (!evalArr.length) return "延迟实测中";
+          var evalP95 = fastPctile(evalArr, 0.95);
+          var fetchP95 = fastPctile(fetchArr, 0.95);
+          var srcP50 = fastPctile(srcArr, 0.5);
+          var pollP50 = fastPctile(pollArr, 0.5);
+          var paint = fastPaintMs.length ? fastPaintMs[fastPaintMs.length - 1] : null;
+          return "到达→判定 p95 " + evalP95 + "ms" +
+            (fetchP95 !== null ? " · 请求往返 p95 " + Math.round(fetchP95) + "ms" : "") +
+            (pollP50 !== null ? " · 轮询约" + Math.round(pollP50) + "ms" : " · 轮询300–500ms") +
+            (srcP50 !== null ? " · 源时间戳年龄约" + (srcP50 / 1000).toFixed(1) + "秒" : "") +
+            (paint !== null ? " · 红卡上屏" + paint + "ms" : "") +
+            " · 样本" + evalArr.length;
+        }
+        function renderFastBar(force) {
+          var nowMs = Date.now();
+          if (!force && nowMs - fastBarAt < 900) return;
+          fastBarAt = nowMs;
+          var dot = document.getElementById("fastDot");
+          var txt = document.getElementById("fastTxt");
+          var lat = document.getElementById("fastLat");
+          if (!txt || !lat) return;
+          var ageSec = lastOkAt ? (nowMs - lastOkAt.getTime()) / 1000 : null;
+          var live = isTrading() && !paused && lastOkAt && ageSec <= 20 &&
+            quoteHealth.state !== "fail";
+          if (dot) setClassIfChanged(dot, "fast-dot" + (live ? " live" : paused ? " warn" : ""));
+          setTextIfChanged(txt, paused ? "秒级触发已暂停"
+            : !isTrading() ? "秒级触发待命·" + marketPhase()
+            : live ? "秒级触发运行中·红卡≤1秒"
+            : "秒级触发·行情未连通无法判定");
+          setTextIfChanged(lat, fastLatencyTxt());
+          var pre = document.getElementById("fastPre");
+          if (pre && fastPreTxt) setTextIfChanged(pre, fastPreTxt);
+        }
+        function fastSyncButtons() {
+          var map = [["fastSoundBtn", "sound", "声音"], ["fastVibrateBtn", "vibrate", "震动"],
+                     ["fastNotifyBtn", "notify", "通知"]];
+          map.forEach(function (m) {
+            var btn = document.getElementById(m[0]);
+            if (!btn) return;
+            btn.setAttribute("aria-pressed", fastPrefs[m[1]] ? "true" : "false");
+            setTextIfChanged(btn, m[2] + (fastPrefs[m[1]] ? " 开" : " 关"));
+          });
+        }
+        function fastSelfTest() {
+          function mkSamples(n, stepMs, priceFn, volFn, askFn) {
+            var out = [], vol = 1000000;
+            for (var i = 0; i < n; i++) {
+              var price = priceFn(i);
+              vol += volFn(i);
+              var askVol = askFn(i);
+              out.push({ t: i * stepMs, price: price, vol: vol,
+                askVol: askVol, bidVol: 50000,
+                ask1Price: price + 0.01, bid1Price: price - 0.01,
+                asks: [{ p: price + 0.01, v: askVol / 5 }, { p: price + 0.03, v: askVol / 5 }],
+                bids: [{ p: price - 0.01, v: 10000 }] });
+            }
+            return out;
+          }
+          var impact = mkSamples(16, 400,
+            function (i) { return 10 + i * 0.006; },
+            function () { return 1200; },
+            function (i) { return 60000 - i * 1500; });
+          var impactCtx = { pct: 6, vsVwap: 3.2, pullback: 0.1, distLimit: 3,
+            amtWan: 80000, is20: false };
+          var detectMs = null;
+          for (var k = 3; k <= impact.length; k++) {
+            if (fastEvalSamples(impact.slice(0, k), impactCtx).ok) {
+              detectMs = impact[k - 1].t; break;
+            }
+          }
+          var dip = mkSamples(16, 400,
+            function (i) { return 9.85 + i * 0.005; },
+            function () { return 700; },
+            function (i) { return 50000 - i * 900; });
+          var fake = mkSamples(16, 400,
+            function (i) { return 10 + i * 0.004; },
+            function () { return 2; },
+            function (i) { return 60000 - i * 2500; });
+          var sealed = mkSamples(16, 400,
+            function (i) { return 10.9 + i * 0.002; },
+            function () { return 1500; },
+            function (i) { return 30000 - i * 1200; });
+          var drift = mkSamples(16, 400,
+            function (i) { return 10 + i * 0.0007; },
+            function () { return 150; },
+            function () { return 60000; });
+          var smash = mkSamples(16, 400,
+            function (i) { return 10 - i * 0.005; },
+            function () { return 1500; },
+            function () { return 60000; });
+          smash.forEach(function (x, i) { x.bidVol = 50000 - i * 2200; });
+          var cases = [
+            ["冲击抢板触发", fastEvalSamples(impact, impactCtx).path === "impact"],
+            ["分歧承接触发", fastEvalSamples(dip, { pct: 1, vsVwap: 0.4, pullback: 2,
+              distLimit: 8, amtWan: 50000, is20: false }).path === "dip"],
+            ["卖档无量消退不触发", !fastEvalSamples(fake, impactCtx).ok],
+            ["贴板封死不抢", !fastEvalSamples(sealed, { pct: 9.6, vsVwap: 4,
+              pullback: 0, distLimit: 0.3, amtWan: 90000, is20: false }).ok],
+            ["慢漂移不触发", !fastEvalSamples(drift, { pct: 1, vsVwap: 0.5,
+              pullback: 1.5, distLimit: 8, amtWan: 50000, is20: false }).ok],
+            ["放量砸盘不触发", !fastEvalSamples(smash, { pct: -1, vsVwap: -0.5,
+              pullback: 2, distLimit: 10, amtWan: 50000, is20: false }).ok],
+            ["加速后15秒内检出", detectMs !== null && detectMs <= 15000]
+          ];
+          // 整批计时再除次数，避免浏览器时钟粒度把单次耗时测成一帧
+          var durations = [];
+          for (var b = 0; b < 10; b++) {
+            var t0 = performance.now();
+            for (var r = 0; r < 100; r++) fastEvalSamples(impact, impactCtx);
+            durations.push((performance.now() - t0) / 100);
+          }
+          var avg = durations.reduce(function (a, b) { return a + b; }, 0) / durations.length;
+          var pass = cases.filter(function (c) { return c[1]; }).length;
+          return { pass: pass, total: cases.length, cases: cases,
+            detectMs: detectMs, avgMs: Math.round(avg * 1000) / 1000,
+            p95Ms: Math.round(fastPctile(durations, 0.95) * 1000) / 1000 };
+        }
+        function fastRunTestPanel() {
+          var box = document.getElementById("fastTest");
+          if (!box) return;
+          var res = fastSelfTest();
+          fastSelfTestRes = res;
+          var fetchArr = [], evalArr = [], srcArr = [];
+          fastLatSamples.forEach(function (x) {
+            if (isFinite(x.fetchMs)) fetchArr.push(x.fetchMs);
+            if (isFinite(x.evalMs)) evalArr.push(x.evalMs);
+            if (isFinite(x.srcAgeMs)) srcArr.push(x.srcAgeMs);
+          });
+          var liveTxt = evalArr.length
+            ? "实盘样本" + evalArr.length + "批：行情到达→判定完成 p50 " +
+              fastPctile(evalArr, 0.5) + "ms / p95 " + fastPctile(evalArr, 0.95) + "ms" +
+              (fetchArr.length ? "；请求往返 p95 " + Math.round(fastPctile(fetchArr, 0.95)) + "ms" : "") +
+              (srcArr.length ? "；行情源时间戳年龄中位约" +
+                (fastPctile(srcArr, 0.5) / 1000).toFixed(1) + "秒（免费源本身延迟，页面改不了，只能如实显示）" : "") +
+              (fastPaintMs.length ? "；最近红卡锁定→上屏 " +
+                fastPaintMs[fastPaintMs.length - 1] + "ms" : "；红卡上屏待真实触发实测")
+            : "实盘样本积累中（开页后每批行情自动记延迟）";
+          box.hidden = false;
+          box.innerHTML = "<b>触发延迟深测</b> 自测 " +
+            (res.pass === res.total ? '<span class="ok">' : '<span class="bad">') +
+            res.pass + "/" + res.total + "</span>：" +
+            res.cases.map(function (c) {
+              return escHtml(c[0]) + (c[1] ? "✓" : "✗");
+            }).join(" · ") +
+            "。合成加速行情检出时刻 " +
+            (res.detectMs === null ? "未检出" : (res.detectMs / 1000).toFixed(1) + "秒") +
+            "（目标总延迟≤20秒）；单只秒级判定平均 " + res.avgMs + "ms / p95 " + res.p95Ms + "ms。" +
+            escHtml(liveTxt) +
+            "。结论：页面本地触发在行情到达后毫秒级判定+同批红卡，目标触发到红卡≤1秒、总延迟≤20秒；" +
+            "总延迟主要由0.3–0.5秒轮询与免费行情源时间戳年龄决定，智能体确认不阻塞触发。" +
+            (fastPrefs.sound || fastPrefs.vibrate || fastPrefs.notify
+              ? "已按当前开关发测试提醒。" : "声音/震动/通知未开，点上方开关开启后触发瞬间提醒。");
+          if (fastPrefs.sound) fastBeep();
+          if (fastPrefs.vibrate && navigator.vibrate) {
+            try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+          }
+          if (fastPrefs.notify)
+            fastNotify("盯盘提醒测试", "这是测试通知，真实触发时显示主选/备选、现价、买区、失效位。");
+          renderFastBar(true);
+        }
+        (function initFastBar() {
+          fastSyncButtons();
+          try { fastSelfTestRes = fastSelfTest(); } catch (e) {}
+          var soundBtn = document.getElementById("fastSoundBtn");
+          var vibBtn = document.getElementById("fastVibrateBtn");
+          var notifyBtn = document.getElementById("fastNotifyBtn");
+          var testBtn = document.getElementById("fastTestBtn");
+          var note = document.getElementById("fastNote");
+          if (soundBtn) soundBtn.addEventListener("click", function () {
+            fastPrefs.sound = !fastPrefs.sound;
+            fastSavePrefs(); fastSyncButtons();
+            if (fastPrefs.sound) {
+              if (!fastBeep() && note)
+                setTextIfChanged(note, "此浏览器不支持声音提醒，红卡与通知照常。");
+            }
+          });
+          if (vibBtn) vibBtn.addEventListener("click", function () {
+            fastPrefs.vibrate = !fastPrefs.vibrate;
+            fastSavePrefs(); fastSyncButtons();
+            if (fastPrefs.vibrate) {
+              if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+              else if (note) setTextIfChanged(note, "此设备/浏览器不支持震动（iPhone网页多不支持），请开声音或通知。");
+            }
+          });
+          if (notifyBtn) notifyBtn.addEventListener("click", function () {
+            if (fastPrefs.notify) {
+              fastPrefs.notify = false; fastSavePrefs(); fastSyncButtons(); return;
+            }
+            if (!("Notification" in window)) {
+              if (note) setTextIfChanged(note, "此浏览器不支持通知，红卡与声音照常；页面须保持打开。");
+              return;
+            }
+            if (Notification.permission === "granted") {
+              fastPrefs.notify = true; fastSavePrefs(); fastSyncButtons();
+              fastNotify("盯盘通知已开", "触发瞬间通知主选/备选、现价、买区、失效位。");
+              return;
+            }
+            if (Notification.permission === "denied") {
+              if (note) setTextIfChanged(note, "通知已被浏览器拒绝，请在浏览器站点设置里允许通知；红卡与声音照常。");
+              return;
+            }
+            Notification.requestPermission().then(function (perm) {
+              fastPrefs.notify = perm === "granted";
+              fastSavePrefs(); fastSyncButtons();
+              if (fastPrefs.notify)
+                fastNotify("盯盘通知已开", "触发瞬间通知主选/备选、现价、买区、失效位。");
+              else if (note)
+                setTextIfChanged(note, "通知未授权，红卡与声音照常；页面须保持打开。");
+            }).catch(function () {});
+          });
+          if (testBtn) testBtn.addEventListener("click", fastRunTestPanel);
+          // 声音开关跨刷新保留时，浏览器要求用户手势后才能出声：首次点按即解锁
+          document.addEventListener("pointerdown", function unlockAudio() {
+            if (fastPrefs.sound) fastEnsureAudio();
+            document.removeEventListener("pointerdown", unlockAudio);
+          });
+          renderFastBar(true);
+        })();
         function bookDetailHtml(it) {
           var bk = evalBook(it);
           if (!bk.ok) return '<div class="book-detail">盘口明细：' + escHtml(bk.detail) + "</div>";
@@ -5337,6 +5903,7 @@
           }).join(""));
         }
         function renderFreshness() {
+          try { renderFastBar(false); } catch (e) {}
           resetDailyIfNeeded();
           renderHealth();
           queueDisplay("blkFresh", 1000, renderBlockFresh);
@@ -8684,6 +9251,7 @@ renderP0News();
             items.push({ key: "volprice", weight: 25, label: "量价承接", detail: "近 5 分钟下跌缩量、反弹放量：反弹段量 " + Math.round(vs.up) + " 手 > 下跌段量 " + Math.round(vs.down) + " 手" });
           }
           var bk = evalBook(it);
+          var fast = fastTriggerOf(it, s); // 秒级引擎：近2–12秒量吃卖档站稳，双路径
           if (bk.ok) {
             var bkLabel = bk.event === "sweep" ? bk.verdict + "（承接强证据）"
               : bk.event === "setup" ? bk.verdict + "（只观察不触发）"
@@ -8749,15 +9317,20 @@ renderP0News();
             bk.event !== "lure" && bk.event !== "pressure" &&
             bk.priceChg !== null && bk.priceChg !== undefined && bk.priceChg >= -0.05);
           var eatOk = !!(bigEat || ordinaryEat);
-          var bookOk = !!(eatOk || bookSweepOk);
+          var bookOk = !!(eatOk || bookSweepOk || fast.ok); // 秒级触发与慢路径任一齐即核心①齐
           // 核心②：位置不追高，距均价不过热（上限分档：常态+2.5%，强势
           // 放宽+4%，见 positionCapInfo；P0-4 均价缺失属关键项缺失，无法判定不推）
           var capInfo = positionCapInfo();
           var posCap = capInfo.cap;
-          var positionOk = vsVwapPct !== null && vsVwapPct <= posCap;
+          // 冲击抢板位置放宽：加速上冲距均价可至+5%，但须未封死还有空间；
+          // 分歧承接仍守原上限，不追高口径不变
+          var positionOk = vsVwapPct !== null && (vsVwapPct <= posCap ||
+            (fast.ok && fast.path === "impact" && vsVwapPct <= 5 &&
+             fast.distLimit !== null && fast.distLimit > 0.8));
           var probeSize = !!(capInfo.relaxed && vsVwapPct !== null && vsVwapPct > 2.5); // 放宽档才用到的位置：首笔只试探
           var hardBlock = !!link.downgrade; // 仅龙头跳水带动板块崩
-          var entryPath = bigEat && bookSweepOk ? "大单持续吃单+放量扫卖档"
+          var entryPath = fast.ok ? (fast.path === "impact" ? "秒级冲击抢板" : "秒级分歧承接")
+            : bigEat && bookSweepOk ? "大单持续吃单+放量扫卖档"
             : bigEat ? "大单持续吃单"
             : bookSweepOk ? "放量扫卖档"
             : ordinaryEat ? "持续吃单" : "";
@@ -8792,7 +9365,11 @@ renderP0News();
           }
           if (vsVwapPct === null) qMissing.push("距均价");
           if (isTrading() && (freshSec === null || freshSec > 20)) qMissing.push("行情新鲜度" + (freshSec === null ? "（无当日时间戳）" : "（延迟约" + Math.round(freshSec) + "秒）"));
-          var qualityOk = qMissing.length === 0;
+          // 秒级引擎自带近5秒成交增量/卖档消退证据，不等慢采样成形；
+          // 均价缺失或行情过期仍 fail-closed 不推
+          var qualityOk = qMissing.length === 0 ||
+            (fast.ok && vsVwapPct !== null &&
+             !(isTrading() && (freshSec === null || freshSec > 20)));
           var evidence = {
             time: fmtClock(new Date()), price: q.price, vsVwapPct: vsVwapPct,
             tradedVol: bk.ok ? bk.tradedVol : null, askDropPct: bk.ok ? bk.askDropPct : null,
@@ -8801,14 +9378,15 @@ renderP0News();
             sampleN: bk.ok ? bk.sampleN : null, lurePts: bk.ok ? bk.lurePts : null,
             maxCancelPct: bk.ok ? bk.maxCancelPct : null,
             askDropNoVol: bk.ok ? !!bk.askDropNoVol : null, thinJump: bk.ok ? !!bk.thinJump : null,
-            source: bk.ok ? "五档连续采样" : "无五档·无法判定",
+            fastPath: fast.ok ? fast.path : "", fastDetail: fast.detail || "",
+            source: fast.ok ? "秒级五档采样" : bk.ok ? "五档连续采样" : "无五档·无法判定",
             freshSec: freshSec === null ? null : Math.round(freshSec * 10) / 10
           };
           // 两重齐且采样质量门过才推；强/试探只是置信标注
           var confirmedCore = !!(bookOk && positionOk && !hardBlock && qualityOk);
           var tier = "";
           if (confirmedCore) {
-            tier = ((eatStrong || bookSweepOk) && (link.ok || div.ok) &&
+            tier = ((eatStrong || bookSweepOk || fast.ok) && (link.ok || div.ok || fast.ok) &&
               (vsVwapPct === null || vsVwapPct <= 1.5)) ? "strong" : "trial";
             if (probeSize) tier = "trial"; // 强势放宽档用到的位置只作试探：首笔10%，回踩均价吃单未撤再加10%
           }
@@ -8827,6 +9405,7 @@ renderP0News();
                 "；等大单持续吃单或放量扫卖档且价格站稳）"
               : "盘口无法判定（" + bk.reason + "，不推；刷新后五档须实时采样）");
           }
+          if (!bookOk && fast.miss) missList.push("秒级引擎差：" + fast.miss);
           if (!positionOk) missList.push(vsVwapPct === null
             ? "缺核心②位置无法判定（距均价缺失，采样质量门不推）"
             : "缺核心②位置不追高（距均价 " + fmtSigned(vsVwapPct) + "，超当前上限+" + posCap + "%过热不追；" + capInfo.why + "）");
@@ -8835,6 +9414,7 @@ renderP0News();
             " · 位置不追高≤+" + posCap + "%" + (positionOk ? "✓" : "✗") +
             (vsVwapPct === null ? "" : "距均价" + fmtSigned(vsVwapPct)) +
             (bonusList.length ? " · 加分：" + bonusList.join("/") : "") +
+            (fast.ok ? " · " + (fast.path === "impact" ? "秒级冲击抢板✓" : "秒级分歧承接✓") : "") +
             (hardBlock ? " · 硬拦" : "");
           if (bookOk && isFinite(q.vwap) && q.vwap > 0) {
             basis = { kind: "vwap", label: "均价线", value: q.vwap };
@@ -8876,6 +9456,7 @@ renderP0News();
                    entryOk: bookOk, entryPath: entryPath, missList: missList,
                    riskList: riskList, tier: tier, tierLabel: tierLabel, vsVwapPct: vsVwapPct,
                    posCap: posCap, posRelaxed: capInfo.relaxed, probeSize: probeSize, posCapWhy: capInfo.why,
+                   fast: fast,
                    downgrade: hardBlock, hardBlock: hardBlock, downgradeWhy: link.downgradeWhy,
                    gateCount: (bookOk ? 1 : 0) + (positionOk ? 1 : 0),
                    qualityOk: qualityOk, qMissing: qMissing, evidence: evidence,
@@ -8983,6 +9564,8 @@ renderP0News();
                 vsVwapPct: (typeof sup.vsVwapPct === "number" ? sup.vsVwapPct : null),
                 posCap: sup.posCap, posRelaxed: !!sup.posRelaxed, probeSize: !!sup.probeSize,
                 entryPath: sup.entryPath, bigEat: !!sup.bigEat, eatStrong: !!sup.eatStrong,
+                fastPath: sup.fast && sup.fast.ok ? sup.fast.path : "",
+                fastDetail: sup.fast && sup.fast.ok ? sup.fast.detail : "",
                 gateTxt: sup.gateTxt || "", latchedEntry: !!sup.latchedEntry,
                 divDetail: sup.div.detail, linkDetail: sup.link.detail,
                 // 推荐时盘口快照（收盘解读用；旧记录无此字段时从承接理由提取）
@@ -9016,9 +9599,19 @@ renderP0News();
                 invalidAt: null, invalidTime: "", invalidWhy: "",
                 closePrice: null, retPct: null
               };
+              if (plan && sup.fast && sup.fast.ok) {
+                // 秒级触发买区以触发价为准：冲击留0.8%上冲空间、分歧留0.3%，
+                // 红卡不因价格刚启动就冲出旧买区瞬间熄灭；超区仍不追
+                var fastHi = q.price * (sup.fast.path === "impact" ? 1.008 : 1.003);
+                if (!isFinite(plan.buyZoneHigh) || plan.buyZoneHigh < fastHi)
+                  plan.buyZoneHigh = Math.round(fastHi * 100) / 100;
+                if (!isFinite(plan.buyZoneLow) || plan.buyZoneLow > q.price)
+                  plan.buyZoneLow = Math.round(q.price * 0.995 * 100) / 100;
+              }
               list.push(rec);
               bySymRec[rec.sym] = rec;
               changed = true;
+              fastAlertOnTrigger(rec, slotLabel, sup); // 锁定瞬间提醒，不等智能体/微信补推
             });
           }
           if (planRetryMissing(list, scored, canPub)) changed = true;
@@ -9790,12 +10383,17 @@ renderP0News();
           var isDipRec = r.path === "dip" || (r.strategy && r.strategy.path === "dip");
           var cardCls = invalid ? " off" : r.tier === "trial" ? " trial" : " triggered";
           var statusCls = invalid ? "off" : r.tier === "trial" ? "trial" : "triggered";
-          var statusTxt = invalid ? tierTxt + " · 已失效" : "已触发 · " + tierTxt;
+          var statusTxt = invalid ? tierTxt + " · 已失效"
+            : "已触发 · " + tierTxt + (r.fastPath === "impact" ? " · 秒级冲击抢板"
+              : r.fastPath === "dip" ? " · 秒级分歧承接" : "");
           var reason = invalid
             ? "已失效 " + escHtml(String(r.invalidTime || "").slice(0, 5)) + (r.invalidWhy ? " · " + escHtml(r.invalidWhy) : "")
             : escHtml((isDipRec ? "分歧低吸独立触发 · " : "") +
                 (r.entryPath || "量来吃卖档站稳")) + " · 位置不追高" +
-              (typeof r.vsVwapPct === "number" && isFinite(r.vsVwapPct) ? " · 距均价 " + fmtSigned(r.vsVwapPct) : "");
+              (typeof r.vsVwapPct === "number" && isFinite(r.vsVwapPct) ? " · 距均价 " + fmtSigned(r.vsVwapPct) : "") +
+              (r.fastDetail ? " · " + escHtml(r.fastDetail) : "") +
+              (typeof r.evalMs === "number" ? " · 判定" + r.evalMs + "ms" : "") +
+              (typeof r.srcDelayMs === "number" ? " · 源延迟约" + (r.srcDelayMs / 1000).toFixed(1) + "秒" : "");
           var coreNow = recoCoreGate(r.sym);
           var roleNow = coreNow.ok ? coreNow.role
             : (r.core && r.core.role) || (isDipRec ? "昨日辨识度" : "");
@@ -9974,6 +10572,10 @@ renderP0News();
               cards.push('<div class="dip-none-note">备选暂无合格候选（核心/昨日辨识度未齐或已硬拦），不拿后排凑第二只；有合格备选自动上屏待触发。</div>');
             cardBox.className = cards.length >= 2 ? "two" : "";
             setHtmlIfChanged(cardBox, cards.join(""));
+            setFastPreRank("已触发 " + buyable.map(function (x, i) {
+              return (i === 0 ? "主选" : "备选") + x.r.name;
+            }).join(" · ") + (pending.length ? " · 备选待触发" + pending[0].s.it.name : ""));
+            buyable.forEach(function (x) { measureFastPaint(x.r); });
             setBuyBanner(true,
               "支持买入·" + bannerLine("主选", buyable[0]),
               buyable.length >= 2
@@ -9984,6 +10586,12 @@ renderP0News();
           } else {
             setBuyBanner(false);
             var pend2 = freshTrading ? pickPendingInfos(eligibleTop, 2, "", lockedCodes) : [];
+            setFastPreRank(pend2.length
+              ? "预排 " + pend2.map(function (info, i) {
+                  return (i === 0 ? "主选" : "备选") + info.s.it.name +
+                    (pendingSourceOf(info).key === "dip" ? "(分歧)" : "(冲击)");
+                }).join(" · ") + " · 待触发"
+              : freshTrading ? "预排暂无合格候选，不凑" : "候选预排中");
             if (pend2.length) {
               var pcards = [dipNoneHtml()].concat(pend2.map(function (info, i) {
                 return pendingCardHtml(info, i === 0 ? "主选" : "备选");
@@ -12164,7 +12772,7 @@ renderP0News();
         function bfCompute() {
           // 缓存只覆盖同一批判定（120ms），每批行情刷新内重算周期与
           // 回流，变盘不被缓存拖慢；同批多次调用仍只算一次。
-          if (bfCache.dirs && Date.now() - bfCache.at < 120) return bfCache;
+          if (bfCache.dirs && Date.now() - bfCache.at < 280) return bfCache; // 同批轮询内只算一次，下一批必重算
           var env = bfEnv();
           var snap = { amtRatio: env.amtRatio, brRatio: env.brRatio, ztCnt: env.ztCnt,
             dtCnt: env.dtCnt, zbRate: env.zbRate, height: env.height, phase: env.phase };
@@ -12686,8 +13294,8 @@ renderP0News();
           var divergence = (num(inp.pullback) && inp.pullback >= 0.8) ||
             (num(inp.pullback) && inp.pullback >= 0.3 && num(inp.vsVwap) && inp.vsVwap <= 0.5);
           if (!divergence) miss.push("今日未分歧（贴高点不追，等回落承接）");
-          if (!inp.lowRaise) miss.push("低点未抬高（反弹未守住一半）");
-          if (!(inp.volPrice || inp.pullbackHold || inp.bigEat || inp.bookSweep))
+          if (!inp.lowRaise && !inp.fastDip) miss.push("低点未抬高（反弹未守住一半）");
+          if (!(inp.volPrice || inp.pullbackHold || inp.bigEat || inp.bookSweep || inp.fastDip))
             miss.push("分歧承接形态未齐（量价/回踩承接未现）");
           if (!inp.confirmed) miss.push("两重核心未齐（量来吃卖档站稳＋位置不追高）");
           if (!num(inp.vsVwap)) miss.push("距均价无法判定，位置没确认不买");
@@ -12896,6 +13504,7 @@ renderP0News();
             lowRaise: !!keys.lowraise, volPrice: !!keys.volprice,
             pullbackHold: !!keys.pullback,
             bigEat: !!(sup && sup.bigEat), bookSweep: !!(sup && sup.bookSweepOk),
+            fastDip: !!(sup && sup.fast && sup.fast.ok && sup.fast.path === "dip"),
             confirmed: !!(sup && sup.confirmed), distLimit: distLimit
           };
         }
@@ -13290,13 +13899,14 @@ renderP0News();
             ? (q.high - q.price) / q.high * 100 : null;
           // 轮动/高标压制环境红色更严：须分歧低吸位置（回落+距均价双齐）
           // +量来吃卖档站稳+核心联动，一致高开/贴高点一律不红。
-          var strict = !!(bf.env.rotation || bf.env.suppress);
+          var fastImpact = !!(sup && sup.fast && sup.fast.ok && sup.fast.path === "impact");
+          var strict = !!(bf.env.rotation || bf.env.suppress) && !fastImpact;
           var strictWhy = bf.env.rotation ? "轮动环境" : "高标压制环境";
-          var consensus = bf.env.phase === "高潮" ||
+          var consensus = !fastImpact && (bf.env.phase === "高潮" ||
             (q && isFinite(q.pct) && q.pct >= 7 && vsVwap !== null && vsVwap >= 1.5 &&
               pullback !== null && pullback < 0.5) ||
             (strict && q && isFinite(q.pct) && q.pct >= 5 && vsVwap !== null && vsVwap >= 1.0 &&
-              pullback !== null && pullback < 0.8);
+              pullback !== null && pullback < 0.8));
           if (consensus) {
             return { ok: false, why: (strict ? strictWhy + "一致高开/贴高点一律不红，" : "") +
               "一致高潮不追，只提示做T兑现", dir: dir, role: role,
@@ -13320,7 +13930,7 @@ renderP0News();
             (vsVwap !== null && vsVwap <= 1.0) ||
             (q && isFinite(q.pct) && q.pct <= 4 && vsVwap !== null && vsVwap <= 1.5 &&
               pullback !== null && pullback >= 0.3);
-          if (!divergence) {
+          if (!divergence && !fastImpact) {
             return { ok: false, why: "未分歧（贴高点且距均价偏高），等回落承接再低吸", dir: dir, role: role,
               tZone: bfTZone(it, q ? q.price : null) };
           }
@@ -13330,7 +13940,13 @@ renderP0News();
           // 容量），重选者按均价承接重定买区，满足马上能买才红，
           // 否则写清差什么，同方向其余前排继续比。
           var reselected = null;
+          if (fastImpact && q && isFinite(q.price)) {
+            // 冲击抢板不等旧买区：以触发价重定买区，环境/联动硬拦已在上方过门
+            reselected = { oldTxt: "秒级冲击抢板触发", buyLo: q.price * 0.995,
+              buyHi: q.price * 1.008, stop: q.price * 0.98 };
+          }
           try {
+            if (fastImpact) throw { fastSkipAuction: true };
             var aucM = bfAuctionMark({ sym: it.sym, code: it.code });
             var aucPlan = bfAuctionPlan({ sym: it.sym, code: it.code }, dir, { role: role }, aucM);
             if (aucPlan.action === "nobuy") {
@@ -13374,9 +13990,10 @@ renderP0News();
                 ? "竞价旧买区已过期" : "竞价买区无法判定");
               if (rOut2) return rOut2;
             }
-          } catch (e) {}
+          } catch (e) { if (!(e && e.fastSkipAuction)) { /* 竞价证据异常不拖垮触发 */ } }
           var bk = sup && sup.book;
-          var trigger = mlGate.why + "；" +
+          var trigger = (fastImpact && sup.fast.detail ? sup.fast.detail + "；" : "") +
+            mlGate.why + "；" +
             (reselected ? reselected.oldTxt + "，已重选未封前排" + role + it.name +
               "，新买区" + fmtPrice(reselected.buyLo) + "–" + fmtPrice(reselected.buyHi) +
               "（均价承接重定）马上能买；" : "") +
@@ -15922,7 +16539,9 @@ renderP0News();
           evaluateSignals();
           lastEvalMs = Math.round((performance.now() - judgePerfStartedAt) * 10) / 10;
           lastJudgeMs = Date.now() - judgeStartedAt;
+          recordFastLatency(); // 每批实测：请求往返/到达→判定/源时间戳年龄
           renderFreshness();
+          renderFastBar(false);
           // 分时线头接实时行情 1 秒一刷新（线身 1 分钟粒度接口约 5 秒拉取）
           try {
             if (typeof chart !== "undefined" && chart && chart.open && chart.tab === "minute" &&
