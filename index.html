@@ -2734,6 +2734,7 @@
           grid-template-areas:
             "dip dip"
             "strat strat"
+            "chan chan"
             "env env"
             "strength flow"
             "strength core"
@@ -2746,6 +2747,7 @@
           grid-template-areas:
             "dip dip"
             "strat strat"
+            "chan chan"
             "jiepan jiepan"
             "env env"
             "strength flow"
@@ -2757,6 +2759,7 @@
           grid-template-areas:
             "dip dip"
             "strat strat"
+            "chan chan"
             "env env"
             "strength flow"
             "strength core"
@@ -2999,10 +3002,92 @@
       @media (prefers-reduced-motion: reduce) {
         .strat-fill, .strat-row { transition: none !important; }
       }
+      .blk-fresh { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ink-3);
+        font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .blk-fresh.stale { color: var(--amber); }
+      .bf-head, .env-head { flex-wrap: wrap; }
+      #envBar .blk-fresh { order: 4; margin-left: 0; } /* 标题order1/徽标3，新鲜度排标题行末尾 */
+      .idx-fresh-row { display: flex; justify-content: flex-end; }
       #jiepanBody { min-height: 68px; }
       .bf-panel, .dipwrap, .envbar { scroll-margin-top: 124px; }
       .icon-btn svg { display: block; margin: 0 auto; }
       .flow-chart:has(.flow-empty) { min-height: 0; }
+
+      /* ===== 缠论结构（30分钟K线）：上证 + 主选候选，图上标分型/笔/中枢/背驰候选，
+         点位大字；只作结构验证加分，不单独触发红色。固定高度、增量更新不跳版。 ===== */
+      #chanWrap { order: 1 !important; } /* 与策略面板同序、DOM 在其后：紧贴策略下方 */
+      .chan-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 4px; }
+      .chan-card {
+        background: rgba(0, 0, 0, 0.26); border: 1px solid var(--line-soft);
+        border-radius: 12px; padding: 10px 12px 11px; min-width: 0;
+      }
+      .chan-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; min-width: 0; min-height: 26px; }
+      .chan-name { font-size: 17px; font-weight: 900; letter-spacing: .01em; white-space: nowrap; }
+      .chan-code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+      .chan-why { font-size: 11px; font-weight: 700; color: var(--amber-ink); white-space: nowrap; }
+      .chan-px { font-family: var(--mono); font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .chan-px .pct { font-size: 12.5px; font-weight: 800; margin-left: 5px; }
+      .chan-px .up { color: var(--up-ink); } .chan-px .down { color: var(--down-ink); } .chan-px .flat { color: var(--ink-2); }
+      .chan-tag {
+        margin-left: auto; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+        border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--ink-2);
+      }
+      .chan-tag.bull { border-color: rgba(246, 70, 82, 0.55); color: var(--up-ink); }
+      .chan-tag.bear { border-color: rgba(18, 185, 129, 0.55); color: var(--down-ink); }
+      .chan-tag.watch { border-color: rgba(217, 168, 63, 0.6); color: var(--amber-ink); }
+      .chan-tag.stale { border-color: var(--amber); color: var(--amber-ink); }
+      .chan-chart {
+        position: relative; height: 218px; margin-top: 8px;
+        background: #080c12; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden;
+      }
+      .chan-chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .chan-empty {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        text-align: center; padding: 16px; font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.65;
+      }
+      .chan-card.is-stale .chan-chart canvas { opacity: 0.38; }
+      .chan-card.is-stale .chan-lv .v { color: var(--ink-3); }
+      .chan-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+      .chan-lv {
+        background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line-soft);
+        border-radius: 10px; padding: 7px 9px 8px; min-width: 0;
+      }
+      .chan-lv .k { display: block; font-size: 11px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+      .chan-lv .v {
+        display: block; font-family: var(--mono); font-weight: 900; line-height: 1.2;
+        font-size: clamp(17px, 4.8vw, 24px); font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .chan-lv.sup .v { color: var(--down-ink); }
+      .chan-lv.pres .v { color: var(--up-ink); }
+      .chan-lv.brk .v { color: var(--amber-ink); }
+      .chan-lv .s {
+        display: block; font-size: 11px; font-weight: 600; color: var(--ink-2); line-height: 1.45;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+      }
+      .chan-verdict { font-size: 13.5px; line-height: 1.65; margin-top: 9px; min-height: 45px; color: var(--ink); }
+      .chan-verdict b { font-weight: 900; }
+      .chan-meta {
+        font-size: 11px; font-weight: 600; color: var(--ink-3); margin-top: 5px;
+        font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .chan-meta.stale { color: var(--amber-ink); }
+      .chan-note { font-size: 11.5px; font-weight: 600; color: var(--ink-3); line-height: 1.6; margin-top: 9px; }
+      #chanCandCard[data-dip-sym] .chan-head { cursor: pointer; }
+      @media (min-width: 900px) {
+        .chan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .chan-chart { height: 252px; }
+      }
+      @media (min-width: 1024px) {
+        #chanWrap { grid-area: chan; }
+      }
+      @media (max-width: 640px) {
+        .chan-card { padding: 9px 10px 10px; }
+        .chan-chart { height: 208px; }
+        .chan-name { font-size: 16px; }
+        .chan-px { font-size: 16.5px; }
+        .chan-lv { padding: 6px 7px 7px; }
+        .chan-verdict { font-size: 13px; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -3017,24 +3102,24 @@
         <button class="btn icon-btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="暂停刷新" title="暂停刷新"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg></button>
         <button class="btn icon-btn" id="refreshBtn" type="button" aria-label="立即刷新" title="立即刷新"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg></button>
       </div>
-      <div class="idx-strip" id="idxStrip" aria-label="指数涨跌"><span class="idx-cell"><span class="idx-name">上证</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">深成</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">创业板</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">科创50</span><span class="idx-pct na">—</span></span></div>
+      <div class="idx-strip" id="idxStrip" aria-label="指数涨跌"><span class="idx-cell"><span class="idx-name">上证</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">深成</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">创业板</span><span class="idx-pct na">—</span></span><span class="idx-cell"><span class="idx-name">科创50</span><span class="idx-pct na">—</span></span></div><div class="idx-fresh-row"><span class="blk-fresh" data-fresh="idx" data-label="指数 ">指数 等待数据</span></div>
     </div>
 
     <main class="wrap">
       <div class="page active" data-page-panel="decision" id="page-value">
       <section class="dipwrap" id="dipWrap" aria-label="临盘手感·支持买入">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span><span class="blk-fresh" data-fresh="dip">等待行情</span></div>
         <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite" hidden></div>
         <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
-        <div class="auc-vol" id="aucVolCmp" aria-label="09:25竞价量每日对比"><div class="av-head"><span class="av-title">09:25 竞价量对比</span><span class="av-date">读取中…</span></div><div class="av-line">两市与核心竞价额 vs 前日 / 近5日均值，量能突变标变盘信号。</div></div>
+        <div class="auc-vol" id="aucVolCmp" aria-label="09:25竞价量每日对比"><div class="av-head"><span class="av-title">09:25 竞价量对比</span><span class="av-date">读取中…</span><span class="blk-fresh" data-fresh="aucvol" data-label="竞价量 ">竞价量 等待定格</span></div><div class="av-line">两市与核心竞价额 vs 前日 / 近5日均值，量能突变标变盘信号。</div></div>
         <div class="plan-line" id="planLine" aria-label="交易计划" hidden></div>
       </section>
 
 
       <section class="bf-panel strat-panel" id="stratPanel" aria-label="多策略动态面板">
-        <div class="bf-head"><span class="bf-title">多策略动态面板</span><span class="bf-main-hint">五套并行打分 · 权重随环境切换 · 候选不是推荐</span></div>
+        <div class="bf-head"><span class="bf-title">多策略动态面板</span><span class="bf-main-hint">五套并行打分 · 权重随环境切换 · 候选不是推荐</span><span class="blk-fresh" data-fresh="strat">等待行情</span></div>
         <div class="strat-regime" id="stratRegime"><span class="sr-env"><span class="sr-k">当前环境</span><span data-role="env">判定中</span></span><span class="sr-dom"><span class="sr-k">主导策略</span><span data-role="dom">—</span></span><span class="sr-state" data-role="state">等待行情</span></div>
         <div class="strat-grid" id="stratGrid">
           <div class="strat-row" data-strat="dip">
@@ -3066,13 +3151,42 @@
         <div class="strat-note">红色两条路：主线冲击看核心联动；分歧低吸凭昨日辨识度＋今日分歧有量承接＋低点抬高＋量来吃卖档站稳可独立推红，不等联动齐。两重核心与不追高不变，分数只排候选。</div>
       </section>
 
+      <section class="bf-panel chan-panel" id="chanWrap" aria-label="缠论结构">
+        <div class="bf-head"><span class="bf-title">缠论结构 · 30分钟</span><span class="bf-main-hint">分型 / 笔 / 中枢 / 背驰候选 · 只作结构验证加分，不单独触发买入</span><span class="blk-fresh" data-fresh="chan" data-label="K线 ">K线 等待数据</span></div>
+        <div class="chan-grid">
+          <article class="chan-card" id="chanIdxCard">
+            <div class="chan-head"><span class="chan-name" data-r="name">上证指数</span><span class="chan-code" data-r="code">000001</span><span class="chan-why" data-r="why">大盘环境</span><span class="chan-px" data-r="px">—</span><span class="chan-tag" data-r="tag">判定中</span></div>
+            <div class="chan-chart"><canvas data-r="canvas" aria-label="上证指数30分钟K线缠论图"></canvas><div class="chan-empty" data-r="empty">K线连接中…等待30分钟数据，未连通标无法判定，不拿旧数冒充。</div></div>
+            <div class="chan-levels">
+              <div class="chan-lv sup"><span class="k">支撑确认位</span><span class="v" data-r="sup">—</span><span class="s" data-r="supSub">等待数据</span></div>
+              <div class="chan-lv pres"><span class="k">压力位</span><span class="v" data-r="pres">—</span><span class="s" data-r="presSub">等待数据</span></div>
+              <div class="chan-lv brk"><span class="k">破位位</span><span class="v" data-r="brk">—</span><span class="s" data-r="brkSub">等待数据</span></div>
+            </div>
+            <div class="chan-verdict" data-r="verdict">结构判定中…等待K线。</div>
+            <div class="chan-meta" data-r="meta">30分钟K线 · 慢接口15秒独立刷新</div>
+          </article>
+          <article class="chan-card" id="chanCandCard">
+            <div class="chan-head"><span class="chan-name" data-r="name">暂无主选候选</span><span class="chan-code" data-r="code"></span><span class="chan-why" data-r="why">等核心候选出现</span><span class="chan-px" data-r="px">—</span><span class="chan-tag" data-r="tag">判定中</span></div>
+            <div class="chan-chart"><canvas data-r="canvas" aria-label="主选候选股30分钟K线缠论图"></canvas><div class="chan-empty" data-r="empty">暂无主选候选 · 核心候选出现后自动上图，不硬凑一只。</div></div>
+            <div class="chan-levels">
+              <div class="chan-lv sup"><span class="k">支撑确认位</span><span class="v" data-r="sup">—</span><span class="s" data-r="supSub">等待数据</span></div>
+              <div class="chan-lv pres"><span class="k">压力位</span><span class="v" data-r="pres">—</span><span class="s" data-r="presSub">等待数据</span></div>
+              <div class="chan-lv brk"><span class="k">破位位</span><span class="v" data-r="brk">—</span><span class="s" data-r="brkSub">等待数据</span></div>
+            </div>
+            <div class="chan-verdict" data-r="verdict">结构判定中…等待主选候选与K线。</div>
+            <div class="chan-meta" data-r="meta">30分钟K线（前复权）· 慢接口15秒独立刷新</div>
+          </article>
+        </div>
+        <div class="chan-note">红色门槛不变：分歧低吸独立触发/主线联动＋两重核心＋不追高；缠论分型/背驰只加分验证，单独出现不推红。点位是30分钟结构位：回踩支撑确认位不破＋底分型才算确认，跌破破位位结构走坏先降级。</div>
+      </section>
+
       <section class="bf-panel" id="jiepanWrap" aria-label="解盘" data-place="bottom">
-        <div class="bf-head"><span class="bf-title">解盘</span></div>
+        <div class="bf-head"><span class="bf-title">解盘</span><span class="blk-fresh" data-fresh="jiepan">判定中</span></div>
         <div id="jiepanBody"><div class="jiepan-line"><span class="jiepan-txt">解盘判定中…等待环境情绪与主线强弱证据。</span></div></div>
       </section>
 
       <section class="envbar" id="envBar" aria-label="环境情绪">
-        <div class="env-head"><span class="env-title"><span class="bf-no">2</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span></div>
+        <div class="env-head"><span class="env-title"><span class="bf-no">2</span>环境情绪</span><span class="env-badge na" id="envBadge">判定中</span><span class="env-cap" id="envCap"></span><span class="blk-fresh" data-fresh="env">判定中</span><span class="blk-fresh" data-fresh="news" data-label="快讯 " style="margin-left:0">快讯 等待数据</span></div>
         <div class="env-metrics" id="envMetrics"></div>
         <div class="bf-oneline" id="yPremLine"><b>昨日涨停溢价</b> 无法判定（读取中，不假零）</div>
         <div class="bf-oneline" id="mainNewsLine" hidden></div>
@@ -3080,12 +3194,12 @@
       </section>
 
       <section class="bf-panel" id="strengthWrap" aria-label="主线强弱榜">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">只认一条主线·其余轮动不接 · 个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">3</span>主线强弱</span><span class="bf-main-hint">只认一条主线·其余轮动不接 · 个股强→弱</span><span class="bf-badge na" id="strengthBadge">判定中</span><span class="blk-fresh" data-fresh="strength">判定中</span></div>
         <div id="strengthBody"><div class="bf-empty">主线强弱判定中…等待涨停池、行业成交额与行情。</div></div>
       </section>
 
       <section class="bf-panel" id="flowWrap" aria-label="板块资金流向">
-        <div class="bf-head"><span class="bf-title">板块资金流向</span><span class="bf-main-hint">主力净流入 · 流入前五 / 流出前五</span><span class="bf-badge na" id="flowBadge">连接中</span></div>
+        <div class="bf-head"><span class="bf-title">板块资金流向</span><span class="bf-main-hint">主力净流入 · 流入前五 / 流出前五</span><span class="bf-badge na" id="flowBadge">连接中</span><span class="blk-fresh" data-fresh="flow">连接中</span></div>
         <div class="flow-breadth" id="flowBreadth"></div>
         <div class="flow-chart" id="flowBody"><div class="flow-empty">板块资金流连接中…等待行业/概念板块主力净流入数据，不编数。</div></div>
         <div class="flow-speed" id="flowSpeed"></div>
@@ -3093,18 +3207,18 @@
       </section>
 
       <section class="bf-panel" id="coreWrap" aria-label="核心与300弹性">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">4</span>核心与 300 弹性</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">4</span>核心与 300 弹性</span><span class="blk-fresh" data-fresh="core">判定中</span></div>
         <div class="bf-oneline" id="auctionCoreLine"><b>竞价核心溢价</b> 无法判定（等待核心股开盘价，不假零）</div>
         <div id="coreBody"><div class="bf-empty">核心判定中…等待主线强弱与行情。</div></div>
       </section>
 
       <section class="bf-panel" id="supportWrap" aria-label="板块承接最强">
-        <div class="bf-head"><span class="bf-title"><span class="bf-no">5</span>板块承接最强</span><span class="bf-badge na" id="supportBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title"><span class="bf-no">5</span>板块承接最强</span><span class="bf-badge na" id="supportBadge">判定中</span><span class="blk-fresh" data-fresh="support">判定中</span></div>
         <div id="supportBody"><div class="bf-empty">承接判定中…等待五档连续采样（约 1 分钟成形）。</div></div>
       </section>
 
       <section class="bf-panel" id="linpanWrap" aria-label="临盘手感记录">
-        <div class="bf-head"><span class="bf-title">临盘手感记录</span><span class="bf-main-hint">盘前选 · 盘中实时 · 盘后总结</span><span class="bf-badge na" id="linpanBadge">判定中</span></div>
+        <div class="bf-head"><span class="bf-title">临盘手感记录</span><span class="bf-main-hint">盘前选 · 盘中实时 · 盘后总结</span><span class="bf-badge na" id="linpanBadge">判定中</span><span class="blk-fresh" data-fresh="linpan">判定中</span></div>
         <div id="linpanBody"><div class="lp-none">记录判定中…等待主线强弱与行情。</div></div>
       </section>
 
@@ -3244,7 +3358,7 @@
         var lastEvalMs = null;     // 最近一批核心评估耗时 ms（performance.now 实测，新鲜度小字显示）
         var lastJudgeMs = null;    // 上批判定+渲染耗时 ms
         var lastSrcDelayMs = null; // 行情时间戳与本机差 ms（源时间戳只到秒，为约数）
-        var TIMEOUT_MS = 5000; // 手机网络抖动容忍，超时太短会误判连接失败闪断
+        var TIMEOUT_MS = 4000; // 快行情超时降级：挂死源 4 秒切备用，不整页冻结等 5 秒
         // 渲染只更新变化部分：内容未变不写 DOM（判定本身每批照常执行）。
         // 视觉稳住：增量 patch 现有节点（只改变化的文本/属性、保留节点），
         // 不整块 innerHTML 重建——数字不闪、动画不重启、滚动位置不被打断。
@@ -3334,6 +3448,103 @@
         function setClassIfChanged(el, clsName) {
           if (!el || el.className === clsName) return false;
           el.className = clsName; return true;
+        }
+        /* ---------- 展示合并调度（治卡顿，判定不合并） ----------
+           快行情 0.3–0.5 秒一批，判定/推荐锁定逐批同步执行；纯展示块
+           （健康条、资金曲线、尾部小块）按各自间隔合并：间隔内多次调用
+           只排一次尾随渲染，最新数据必上屏、不丢、不整页重绘抢主线程。
+           慢接口独立 15 秒错峰（见底部调度），不阻塞快行情。 */
+        /*DISPLAY-PURE-START*/
+        function displayDueStep(lastAt, nowMs, gapMs) {
+          if (!lastAt || nowMs - lastAt >= gapMs) return { run: true, waitMs: 0 };
+          return { run: false, waitMs: gapMs - (nowMs - lastAt) };
+        }
+        function nextTickDelay(startMs, nowMs, periodMs) {
+          // 自校正节拍：按起始时刻对齐，迟到不补发一串（跳过错过槽位防请求风暴）
+          var elapsed = nowMs - startMs;
+          if (elapsed < 0) return periodMs;
+          var rem = elapsed % periodMs;
+          return rem === 0 ? periodMs : periodMs - rem;
+        }
+        function freshTxtOf(atMs, nowMs, staleMs, trading, clockTxt) {
+          if (!atMs) return { txt: "等待数据", stale: true };
+          var ageSec = Math.max(0, Math.round((nowMs - atMs) / 1000));
+          var stale = !!trading && (nowMs - atMs > staleMs);
+          return { txt: "更新 " + clockTxt + " · " + ageSec + "秒前" + (stale ? " · 已过期" : ""),
+                   stale: stale };
+        }
+        /*DISPLAY-PURE-END*/
+        var displaySlots = {}; // key -> {lastAt, timer, fn}
+        function queueDisplay(key, gapMs, fn) {
+          var slot = displaySlots[key] || (displaySlots[key] = { lastAt: 0, timer: null, fn: null });
+          slot.fn = fn;
+          var step = displayDueStep(slot.lastAt, Date.now(), gapMs);
+          if (step.run) {
+            if (slot.timer) { clearTimeout(slot.timer); slot.timer = null; }
+            slot.lastAt = Date.now();
+            fn();
+            return;
+          }
+          if (!slot.timer) {
+            slot.timer = setTimeout(function () {
+              slot.timer = null;
+              if (document.hidden) return; // 回前台由可见性恢复统一刷新
+              slot.lastAt = Date.now();
+              if (slot.fn) slot.fn();
+            }, step.waitMs);
+          }
+        }
+        // 慢接口组内错峰：同组 3–4 个请求间隔 450ms 发，不再同秒齐发
+        // 触发限流；每路仍独立 15 秒周期，一路超时不拖其他路与快行情。
+        function staggerCalls(fns) {
+          fns.forEach(function (fn, i) {
+            if (i === 0) { fn(); return; }
+            setTimeout(function () { if (!document.hidden && !paused) fn(); }, i * 450);
+          });
+        }
+        // 本机记录缓存：推荐/日志/布档/竞价量此前每批行情都 JSON.parse
+        // 整表（30–40 天），是主线程卡顿源之一。raw 未变直接用缓存对象，
+        // 写入后 raw 变化自动重解析一次，口径与落盘内容不变。
+        var storeCache = {};
+        function loadCachedStore(key) {
+          try {
+            var raw = window.localStorage.getItem(key);
+            var hit = storeCache[key];
+            if (hit && hit.raw === raw) return hit.obj;
+            var o = raw ? JSON.parse(raw) : {};
+            if (!o || typeof o !== "object") o = {};
+            storeCache[key] = { raw: raw, obj: o };
+            return o;
+          } catch (e) { return {}; }
+        }
+        // 每块数据到达时刻（新鲜度标注用；过期琥珀色，不拿旧数冒充实时）
+        var blockAt = {}; // dip/strat/jiepan/env/strength/flow/core/support/linpan/news
+        function markBlock(key) { blockAt[key] = Date.now(); }
+        function renderBlockFresh() {
+          var nowMs = Date.now(), trading = isTrading() && !paused;
+          document.querySelectorAll("[data-fresh]").forEach(function (el) {
+            var key = el.getAttribute("data-fresh");
+            var atMs = (key === "dip" || key === "strat" || key === "idx")
+              ? (lastOkAt ? lastOkAt.getTime() : 0)
+              : key === "flow" // 资金块用数据到达时间，不用渲染时间冒充新鲜
+                ? ((typeof flowState !== "undefined" && flowState.at) ? flowState.at.getTime() : 0)
+                : key === "chan" // 缠论K线用两路数据到达时间较旧者，慢接口15秒一轮
+                  ? ((typeof chanState !== "undefined" && chanState && chanState.idx.at)
+                      ? Math.min(chanState.idx.at,
+                          (chanState.cand.sym && chanState.cand.at) ? chanState.cand.at : chanState.idx.at)
+                      : 0)
+                  : (blockAt[key] || 0);
+            var staleMs = key === "chan" ? 45000 : key === "flow" || key === "news" ? 40000 : (key === "dip" || key === "strat" || key === "idx") ? 20000 : 30000;
+            var r = freshTxtOf(atMs, nowMs, staleMs, trading,
+              atMs ? fmtClock(new Date(atMs)) : "");
+            if (paused && atMs) r = { txt: "已暂停 · 最后 " + fmtClock(new Date(atMs)), stale: true };
+            if (!atMs && key === "aucvol") r = { txt: "等待定格/今日缺失 · 无法判定", stale: true };
+            var label = el.getAttribute("data-label") || "";
+            if (label) r = { txt: label + r.txt, stale: r.stale };
+            setTextIfChanged(el, r.txt);
+            var clsName = "blk-fresh" + (r.stale && atMs ? " stale" : "");
+            if (el.className !== clsName) el.className = clsName;
+          });
         }
         // JSONP 回调清理：超时/完成先换 noop 保留 120 秒，迟到响应不再抛
         // "__xxx is not defined"；到期且仍是该 noop 才删（防误删新一轮回调）。
@@ -3879,13 +4090,7 @@
         }
         /*AUCVOL-PURE-END*/
         var AUCVOL_KEY = "agu_aucvol_v1";
-        function loadAucVolStore() {
-          try {
-            var raw = window.localStorage.getItem(AUCVOL_KEY);
-            var o = raw ? JSON.parse(raw) : {};
-            return (o && typeof o === "object") ? o : {};
-          } catch (e) { return {}; }
-        }
+        function loadAucVolStore() { return loadCachedStore(AUCVOL_KEY); }
         function saveAucVolStore(store) {
           try {
             var keys = Object.keys(store).sort();
@@ -3943,7 +4148,8 @@
             var r = store[d];
             return r && (r.mkt || (r.core && Object.keys(r.core).length));
           }).sort();
-          var head = '<div class="av-head"><span class="av-title">09:25 竞价量对比</span>';
+          var head = '<div class="av-head"><span class="av-title">09:25 竞价量对比</span>' +
+            '<span class="blk-fresh" data-fresh="aucvol" data-label="竞价量 ">竞价量 等待定格</span>';
           if (!dates.length) {
             var emptyTxt = weekend
               ? "暂无记录 · 交易日 09:25–09:31 打开页面自动记录两市与核心竞价额，积累后与前日/近5日均值对比，突变标变盘。"
@@ -3955,6 +4161,7 @@
             return;
           }
           var useDate = store[today] && dates.indexOf(today) !== -1 ? today : dates[dates.length - 1];
+          if (useDate === today) markBlock("aucvol"); // 今日定格已记录才标新鲜，缺失不冒充
           var rec = store[useDate];
           var priorDates = dates.filter(function (d) { return d < useDate; });
           var mktHistRows = priorDates.filter(function (d) {
@@ -4714,13 +4921,7 @@
           face300: { label: "300 新面孔", cls: "face" },
           newmain: { label: "新主线候选", cls: "face" }
         };
-        function loadLogStore() {
-          try {
-            var raw = window.localStorage.getItem(LOG_KEY);
-            var o = raw ? JSON.parse(raw) : {};
-            return (o && typeof o === "object") ? o : {};
-          } catch (e) { return {}; }
-        }
+        function loadLogStore() { return loadCachedStore(LOG_KEY); }
         function saveLogStore(store) {
           try {
             // 只保留最近 30 天（日期字符串可直接比较）
@@ -5016,7 +5217,8 @@
           return hcard(label, "", "连接中", POOL_MAIN_SRC[label] + "（失败切" + POOL_BAK_SRC[label] + "）",
             healthTimeTxt(o.at, o.tryAt, false), "待连通·暂无法判定");
         }
-        function renderHealth() {
+        function renderHealth() { queueDisplay("health", 1000, renderHealthNow); }
+        function renderHealthNow() {
           var box = document.getElementById("healthBar");
           if (!box) return;
           var chips = [];
@@ -5124,7 +5326,11 @@
         function renderFreshness() {
           resetDailyIfNeeded();
           renderHealth();
-          if (typeof refreshDipNone === "function") refreshDipNone();
+          queueDisplay("blkFresh", 1000, renderBlockFresh);
+          // 无推荐小字 1 秒一核即可（状态变化下一秒必达）；此前每 250ms
+          // 重拼并重算环境，行情停滞时也空转抢主线程。
+          if (typeof refreshDipNone === "function")
+            queueDisplay("dipNone", 1000, refreshDipNone);
           var el = document.getElementById("freshnessBar");
           if (!el) return;
           var retryMs0 = quoteRetryAt > Date.now() ? quoteRetryAt - Date.now() : 0;
@@ -5285,7 +5491,7 @@
             boardAmt.state = empty ? "empty" : "fail";
             boardAmt.list = []; // 断源/空返回清旧数，面板标无法判定
             boardFailStreak++; boardHostIdx++; // 换备用节点再试
-            boardRetryAt = Date.now() + Math.min(15000 * Math.pow(2, boardFailStreak - 1), 45000);
+            boardRetryAt = Date.now() + Math.min(8000 * Math.pow(2, boardFailStreak - 1), 20000);
             renderP0Grab(); renderHealth();
           }
           // clist 单页上限 100 条（实测 pz=200 只回 100）：取第 1+2 页合并，
@@ -7500,16 +7706,23 @@ renderP0News();
           evalZhongjun();
           evalFallbackLU();
           renderNewMainline();
-          renderRonglian();
-          renderZjRank();
           evalFenli();
-          updateReviewFold();
-          updateConclusion();
-          updateMarketBar();
-          renderEnvBar();
-          renderAttrContrast();
-          updateAutoReview();
-          if (typeof updateNavBadges === "function") updateNavBadges();
+          // 纯展示尾部合并到约 0.9 秒一刷（尾随必达）：不与判定抢主线程，
+          // 结论大卡/策略面板/指数条仍逐批实时（在 renderValue/下方）。
+          queueDisplay("tail", 900, function () {
+            renderRonglian();
+            renderZjRank();
+            updateReviewFold();
+            updateConclusion();
+            updateMarketBar();
+            renderEnvBar();
+            renderAttrContrast();
+            updateAutoReview();
+            if (typeof updateNavBadges === "function") updateNavBadges();
+            renderAuctionBar();
+            updateStatusSummary();
+            renderP0All();
+          });
           // 信号判定在每次行情到达后立即执行（本函数即由 fetchQuotes 成功回调直接调用），不等慢接口
           if (movers.state === "fail") renderMoversFallback();
           finalizeBuyLogs();
@@ -7518,9 +7731,6 @@ renderP0News();
           renderFreshness();
           renderIdxStrip();
           updateAuctionLifecycle();
-          renderAuctionBar();
-          updateStatusSummary();
-          renderP0All();
         }
 
         /* ---------- 性价比评分 / 低吸候选 ---------- */
@@ -7762,13 +7972,7 @@ renderP0News();
         }
         /* ---------- 推荐池：两重核心推荐，锁定记账、盘后结算（localStorage 30 天） ---------- */
         var RECO_KEY = "agu_reco_v1";
-        function loadRecoStore() {
-          try {
-            var raw = window.localStorage.getItem(RECO_KEY);
-            var o = raw ? JSON.parse(raw) : {};
-            return (o && typeof o === "object") ? o : {};
-          } catch (e) { return {}; }
-        }
+        function loadRecoStore() { return loadCachedStore(RECO_KEY); }
         // 同股同日只保留最早一条推荐（旧版本若已写入重复记录，读取时即去重）
         function dedupeRecoList(list) {
           var seen = {}, out = [];
@@ -7795,13 +7999,7 @@ renderP0News();
            同股同日只记首次，盘后统计命中率（推断·胜率待验证）。 */
         var SETUP_KEY = "agu_setup_v1";
         var setupTodayMap = {}; // sym -> 今日布档标记（processSetupMarks 每批刷新）
-        function loadSetupStore() {
-          try {
-            var raw = window.localStorage.getItem(SETUP_KEY);
-            var o = raw ? JSON.parse(raw) : {};
-            return (o && typeof o === "object") ? o : {};
-          } catch (e) { return {}; }
-        }
+        function loadSetupStore() { return loadCachedStore(SETUP_KEY); }
         function saveSetupStore(store) {
           try {
             var keys = Object.keys(store).sort();
@@ -9469,7 +9667,7 @@ renderP0News();
               (lastOkAt ? "最后更新 " + fmtClock(lastOkAt) + "，自动重试中" : "自动重试中") + "</span></div>";
           }
           var rotNow = false;
-          try { rotNow = !!(bfCompute().env && bfCompute().env.rotation); } catch (e) {}
+          try { var bfEnvNow = bfCompute().env; rotNow = !!(bfEnvNow && bfEnvNow.rotation); } catch (e) {}
           return '<div class="dip-none quiet"><span class="dn-dot">●</span>' +
             '<span class="dn-main">暂无可买主线' + (rotNow ? " · 轮动" : "") + '</span><span class="dn-sub">' +
             (lastQuoteTime ? fmtClock(lastQuoteTime).slice(0, 5) + " 已验证 · " : "") +
@@ -9494,6 +9692,7 @@ renderP0News();
           if (hint) setTextIfChanged(hint, "推荐看上方大卡 · 这里只看评分排序");
           var infos = (scored || []).map(function (s) { return dipInfoOf(s, ebb, recMap); });
           lastDipInfos = infos;
+          markBlock("dip"); markBlock("strat");
           renderStratPanel(infos, ebb); // 策略面板常显：五套权重/最高分候选/分数条增量跳动
           var fresh = infos.filter(function (x) { return !x.rec; });
           var eligible = fresh.filter(function (x) { return x.eligible; })
@@ -9837,7 +10036,8 @@ renderP0News();
           // 前 12 只防判定变重，其余方向不凑。
           var dynScored = [];
           try {
-            var topDirName = (bfCompute().dirs || [])[0] ? bfCompute().dirs[0].name : "";
+            var bfTop = (bfCompute().dirs || [])[0];
+            var topDirName = bfTop ? bfTop.name : "";
             if (topDirName && typeof bfDynItems !== "undefined") {
               var seenSym = {};
               CANDIDATE_FIXED.concat(nmWatchItems()).forEach(function (s) { seenSym[s.sym] = 1; });
@@ -9863,7 +10063,7 @@ renderP0News();
           var refBtn = document.getElementById("valueRefBtn");
           if (refBtn) {
             var hintEl = refBtn.querySelector(".fold-hint");
-            if (hintEl) hintEl.textContent = "前三：" + scored.slice(0, 3).map(function (x) { return x.it.name + " " + x.total; }).join(" · ") + " · 评分仅参考，非推荐";
+            if (hintEl) setTextIfChanged(hintEl, "前三：" + scored.slice(0, 3).map(function (x) { return x.it.name + " " + x.total; }).join(" · ") + " · 评分仅参考，非推荐");
           }
           if (!valueRefOpen) return; // 折叠时不每 0.3–0.5秒重建评分列表，展开时由按钮触发渲染
           // 降频重排：展示顺序 15 秒内不换（数字照常每 0.3–0.5秒刷新）；分档/失效结构变化时立即重排
@@ -9946,7 +10146,7 @@ renderP0News();
         /* ---------- 池数据可靠性：主源空/断 → 标无法判定清旧数 → 切备用口径 ----------
            涨停备用：备用涨停池（fetch，含首板判定）；跌停/炸板备用：全市场涨幅榜扫描估算。
            备用也不可用时保持 fail/empty 状态，各处显示「无法判定」，绝不显示旧数。 */
-        function poolRetryDelay(streak) { return Math.min(15000 * Math.pow(2, streak - 1), 45000); }
+        function poolRetryDelay(streak) { return Math.min(8000 * Math.pow(2, streak - 1), 20000); } // 失败约一轮内重试，不冻结 45 秒
         function fetchJsonTimeout(url, ms) {
           return new Promise(function (resolve, reject) {
             var done = false;
@@ -10359,7 +10559,7 @@ renderP0News();
           movers.state = empty ? "empty" : "fail";
           movers.list = []; // 空返回/断源清旧数，相关判定标无法判定
           moverFailStreak++; moverHostIdx++;
-          moverRetryAt = Date.now() + Math.min(15000 * Math.pow(2, moverFailStreak - 1), 45000);
+          moverRetryAt = Date.now() + Math.min(8000 * Math.pow(2, moverFailStreak - 1), 20000);
           renderMoversFallback();
           renderHealth();
           evalNewMainline();
@@ -10417,7 +10617,7 @@ renderP0News();
           gainers.state = empty ? "empty" : "fail";
           gainers.list = [];
           gainerFailStreak++; gainerHostIdx++;
-          gainerRetryAt = Date.now() + Math.min(15000 * Math.pow(2, gainerFailStreak - 1), 45000);
+          gainerRetryAt = Date.now() + Math.min(8000 * Math.pow(2, gainerFailStreak - 1), 20000);
           evalNewMainline();
         }
         function fetchGainers() {
@@ -11298,7 +11498,7 @@ renderP0News();
             breadth.state = empty ? "empty" : "fail";
             breadth.up = breadth.down = breadth.flat = null; // 断源清旧数，标无法判定不假零
             breadthFailStreak++; breadthHostIdx++;
-            breadthRetryAt = Date.now() + Math.min(15000 * Math.pow(2, breadthFailStreak - 1), 45000);
+            breadthRetryAt = Date.now() + Math.min(8000 * Math.pow(2, breadthFailStreak - 1), 20000);
             bfCache.at = 0; renderBoardFramework(); renderBoardFlow();
           }
           window.__breadthCb = function (resp) {
@@ -12258,30 +12458,39 @@ renderP0News();
             });
           var maxW = 0;
           STRAT_KEYS.forEach(function (k) { if (w[k] > maxW) maxW = w[k]; });
-          panel.querySelectorAll(".strat-row").forEach(function (row) {
-            var key = row.getAttribute("data-strat");
+          if (!panel._stratRows) {
+            panel._stratRows = Array.prototype.map.call(panel.querySelectorAll(".strat-row"), function (row) {
+              return { row: row, key: row.getAttribute("data-strat"),
+                wEl: row.querySelector('[data-role="weight"]'),
+                sEl: row.querySelector('[data-role="score"]'),
+                fill: row.querySelector('[data-role="fill"]'),
+                candEl: row.querySelector('[data-role="cand"]') };
+            });
+          }
+          panel._stratRows.forEach(function (refs) {
+            var row = refs.row, key = refs.key;
             if (!key || !STRAT_LABELS[key]) return;
             var top = stratTopOf(list, key);
             var isDom = envKnown && w[key] === maxW;
             if (row.classList.contains("dom") !== isDom) row.classList.toggle("dom", isDom);
-            var wEl = row.querySelector('[data-role="weight"]');
+            var wEl = refs.wEl;
             if (wEl && wEl._w !== w[key]) {
               wEl._w = w[key];
               wEl.innerHTML = "权重 <b>" + w[key] + "%</b>";
             }
             var scoreTxt = top ? top.score.toFixed(1) : (list.length ? "0.0" : "—");
-            var sEl = row.querySelector('[data-role="score"]');
+            var sEl = refs.sEl;
             if (sEl && sEl._v !== scoreTxt) {
               sEl._v = scoreTxt;
               sEl.innerHTML = scoreTxt + "<small>分</small>";
             }
-            var fill = row.querySelector('[data-role="fill"]');
+            var fill = refs.fill;
             var pctW = top ? Math.max(0, Math.min(100, top.score)) : 0;
             if (fill && Math.abs((fill._w || 0) - pctW) > 0.05) {
               fill._w = pctW;
               fill.style.width = pctW.toFixed(1) + "%";
             }
-            var candEl = row.querySelector('[data-role="cand"]');
+            var candEl = refs.candEl;
             if (candEl) {
               var candHtml = top
                 ? "最高分 <b>" + escHtml(top.name) + "</b> " + escHtml(top.code || "") +
@@ -13967,6 +14176,10 @@ renderP0News();
           }
           bfLastRenderAt = nowMs;
           var bf = bfCompute(), env = bf.env, dirs = bf.dirs;
+          // 无数据/无法判定不标新鲜：保留最后成功时间，过期自动琥珀色
+          if (env.phase !== "无法判定") markBlock("env");
+          if (dirs.some(function (d) { return d.grade !== "无法判定"; }))
+            ["strength", "core", "support", "jiepan", "linpan"].forEach(markBlock);
           bfUpdateDynItems(dirs); // 前3方向个股+核心进下一批主/备批量行情，回来重排强弱
           dirs.forEach(function (d) {
             (d.members || []).forEach(function (m) {
@@ -14443,7 +14656,7 @@ renderP0News();
             if (!merged.length) {
               flowState.state = "fail";
               flowFailStreak++; flowHostIdx++;
-              flowRetryAt = Date.now() + Math.min(15000 * Math.pow(2, flowFailStreak - 1), 45000);
+              flowRetryAt = Date.now() + Math.min(8000 * Math.pow(2, flowFailStreak - 1), 20000);
               renderBoardFlow();
               return;
             }
@@ -14495,7 +14708,7 @@ renderP0News();
           function one(kind, fs, po, cbName) {
             var settled = false;
             var script = document.createElement("script");
-            var killer = setTimeout(function () { fail(); }, 8000);
+            var killer = setTimeout(function () { fail(); }, 6000); // 单腿超时只丢该腿，其余照常合并上屏
             function cleanup() {
               clearTimeout(killer);
               if (script.parentNode) script.parentNode.removeChild(script);
@@ -14621,7 +14834,9 @@ renderP0News();
           });
           return svg + "</svg>";
         }
-        function renderBoardFlow() {
+        function renderBoardFlow() { queueDisplay("flow", 700, renderBoardFlowNow); }
+        function renderBoardFlowNow() {
+          markBlock("flow");
           var body = document.getElementById("flowBody");
           var badge = document.getElementById("flowBadge");
           var note = document.getElementById("flowNote");
@@ -15037,7 +15252,7 @@ renderP0News();
         function newsFail(empty) {
           news.state = empty ? "empty" : "fail";
           newsThemeStats = []; newsHot = [];
-          setNewsStatus("快讯" + (empty ? "空返回·无法判定（财经快讯主备两路无可用快讯）" : "接口未连通（财经快讯主备两路均无响应）") + " · 消息面暂无法判定，不造假新闻；将每 30 秒自动重试。已保留最后一次数据（如有）。", true);
+          setNewsStatus("快讯" + (empty ? "空返回·无法判定（财经快讯主备两路无可用快讯）" : "接口未连通（财经快讯主备两路均无响应）") + " · 消息面暂无法判定，不造假新闻；将每 15 秒自动重试。已保留最后一次数据（如有）。", true);
           if (!news.list.length) {
             var ml = document.getElementById("newsMainList");
             if (ml) ml.innerHTML = '<div class="news-empty">快讯未连通，重点方向相关消息暂无法显示，不造假。</div>';
@@ -15064,20 +15279,20 @@ renderP0News();
           // 0) 最新快讯流水（始终可见，一眼看出消息面在动；本批新到标红）
           var ltBox = document.getElementById("newsLatest");
           if (ltBox) {
-            ltBox.innerHTML = '<div class="news-latest"><div class="news-latest-head">最新快讯 · 最新一条 ' +
+            setHtmlIfChanged(ltBox, '<div class="news-latest"><div class="news-latest-head">最新快讯 · 最新一条 ' +
               newsTimeShort(list[0].showtime) + " · 本页更新 " + (news.at ? fmtClock(news.at) : "—") +
               (newsLastFreshCount === null ? "" : (newsLastFreshCount > 0 ? " · 本次新到 " + newsLastFreshCount + " 条" : " · 本次无新快讯（源端暂无更新）")) +
               "</div>" + list.slice(0, 5).map(function (it) {
                 return '<div class="news-latest-row"><span class="news-time">' + newsTimeShort(it.showtime) + "</span>" +
                   (newsFreshIds[it.id] ? '<span class="news-fresh-badge">新到</span>' : "") +
                   '<span class="news-title">' + hlKws(escHtml(it.title), MAIN_KWS) + "</span></div>";
-              }).join("") + "</div>";
+              }).join("") + "</div>");
           }
           // 1) 重点方向相关（昇腾/半导体/机器人/量子）
           var mainItems = list.filter(function (it) { return it.mainHits.length > 0; });
           if (mainBox) {
             if (mainItems.length) {
-              mainBox.innerHTML = mainItems.map(function (it) {
+              setHtmlIfChanged(mainBox, mainItems.map(function (it) {
                 var nState = p0NewsState(it.title);
                 return '<div class="news-card"><div class="news-card-top"><span class="p0-badge ' +
                   (nState === "证伪" ? "risk" : nState === "兑现" ? "real" : "rel") + '">' + nState +
@@ -15087,7 +15302,7 @@ renderP0News();
                   (it.digest ? '<div class="news-digest">' + hlKws(escHtml(it.digest), MAIN_KWS) + "</div>" : "") +
                   (it.url ? '<div style="margin-top:5px"><a class="news-link" href="' + escHtml(it.url) + '" target="_blank" rel="noopener">原文 →</a></div>' : "") +
                   "</div>";
-              }).join("");
+              }).join(""));
             } else {
               mainBox.innerHTML = '<div class="news-empty">本批最新 ' + list.length + ' 条快讯暂无重点方向相关（关键词：' + MAIN_KWS.join(" / ") + '），有新消息会自动置顶到这里。</div>';
             }
@@ -15110,12 +15325,12 @@ renderP0News();
           var maxTotal = Math.max.apply(null, stats.map(function (s) { return s.total; }).concat([1]));
           var rg = document.getElementById("radarGrid");
           if (rg) {
-            rg.innerHTML = stats.map(function (s) {
+            setHtmlIfChanged(rg, stats.map(function (s) {
               return '<div class="radar-cell' + (s.hot ? " hot" : "") + '"><div class="radar-top"><span class="radar-name">' + s.name +
                 (s.hot ? '<span class="radar-badge">异动</span>' : "") + '</span><span class="radar-cnt">' + s.total + ' 条</span></div>' +
                 '<div class="radar-track"><div class="radar-fill" style="width:' + Math.round(s.total / maxTotal * 100) + '%"></div></div>' +
                 '<div class="radar-sub">近90分钟 ' + s.recent + ' 条' + (s.latestTitle ? " · 最新：" + escHtml(s.latestTitle.slice(0, 22)) + (s.latestTitle.length > 22 ? "…" : "") : "") + "</div></div>";
-            }).join("");
+            }).join(""));
           }
           var rv = document.getElementById("radarVerdict");
           if (rv) {
@@ -15130,7 +15345,7 @@ renderP0News();
           }
           // 3) 全部快讯时间线
           if (tlBox) {
-            tlBox.innerHTML = list.map(function (it) {
+            setHtmlIfChanged(tlBox, list.map(function (it) {
               var open = newsExpanded[it.id] ? " open" : "";
               return '<div class="news-item' + (it.mainHits.length ? " is-main" : "") + open + '" data-news-id="' + escHtml(it.id) + '">' +
                 '<div class="news-item-top"><span class="news-time">' + newsTimeShort(it.showtime) + '</span>' +
@@ -15138,7 +15353,7 @@ renderP0News();
                 '<span class="news-title">' + hlKws(escHtml(it.title), MAIN_KWS) + '</span><span class="chev">▶</span></div>' +
                 '<div class="news-digest">' + (it.digest ? hlKws(escHtml(it.digest), MAIN_KWS) : "（无摘要）") +
                 (it.url ? ' <a class="news-link" href="' + escHtml(it.url) + '" target="_blank" rel="noopener">原文 →</a>' : "") + "</div></div>";
-            }).join("");
+            }).join(""));
             tlBox.style.display = newsTlOpen ? "" : "none";
             var nfb = document.getElementById("newsFoldBtn");
             if (nfb) { var ns = nfb.querySelector("span"); if (ns) ns.textContent = newsTlOpen ? "收起全部快讯" : "展开全部快讯（" + list.length + " 条）"; }
@@ -15146,7 +15361,7 @@ renderP0News();
           setNewsStatus("快讯：已连通财经快讯" + (newsSrcName ? "（" + newsSrcName + "）" : "") + " · 本批 " + list.length + " 条 · 重点方向相关 " + mainItems.length + " 条" +
             (newsHot.length ? " · 消息异动：" + newsHot.map(function (s) { return s.name; }).join("、") : "") +
             " · 最新一条 " + newsTimeShort(list[0].showtime) +
-            " · 更新 " + (news.at ? fmtClock(news.at) : "—") + " · 约 30 秒刷新", false);
+            " · 更新 " + (news.at ? fmtClock(news.at) : "—") + " · 约 15 秒刷新", false);
           renderHealth();
           // 联动信号页：雷达异动 / 新昇腾消息
           if (newsHot.length) {
@@ -15182,7 +15397,19 @@ renderP0News();
           parsed.sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); });
           return parsed;
         }
+        var newsLastSig = "";
         function applyNews(parsed, srcName) {
+          var sigNow = parsed.map(function (it) { return it.id; }).join("|");
+          if (newsSeenInit && sigNow === newsLastSig && news.list.length) {
+            // 本批与上批完全相同：只更新新鲜度，不重建列表打断阅读位置
+            news.state = "ok"; news.at = new Date(); news.src = srcName; newsSrcName = srcName;
+            newsLastFreshCount = 0; markBlock("news");
+            setNewsStatus("快讯：已连通财经快讯（" + srcName + "） · 本批 " + parsed.length +
+              " 条 · 本次无新快讯（源端暂无更新） · 更新 " + fmtClock(news.at) + " · 约 15 秒刷新", false);
+            renderHealth();
+            return;
+          }
+          newsLastSig = sigNow;
           // 新到判定（首批只建基线；后续新到的标「新到」，重点方向相关另发信号）
           var freshAll = parsed.filter(function (it) { return !newsKnownIds[it.id]; });
           var freshMain = freshAll.filter(function (it) { return it.mainHits.length; });
@@ -15190,7 +15417,7 @@ renderP0News();
           if (newsSeenInit) freshAll.forEach(function (it) { newsFreshIds[it.id] = true; });
           newsLastFreshCount = newsSeenInit ? freshAll.length : null;
           parsed.forEach(function (it) { newsKnownIds[it.id] = true; });
-          news.state = "ok"; news.list = parsed; news.at = new Date(); news.src = srcName; newsSrcName = srcName;
+          news.state = "ok"; news.list = parsed; news.at = new Date(); news.src = srcName; newsSrcName = srcName; markBlock("news");
           renderNews();
           if (newsSeenInit && freshMain.length) {
             fireSignal("news-main", "face", "重点方向新消息 · " + freshMain[0].mainHits.join("/"),
@@ -16370,7 +16597,11 @@ renderP0News();
             renderFreshness();
           } else {
             startTimer();
-            fetchQuotes(); fetchZtPool(); fetchDtPool(); fetchZbPool(); fetchMovers(); fetchGainers(); fetchBoardAmt(); fetchNews(); fetchAnnouncements(); fetchBreadth(); fetchYesterdayPremium(true);
+            fetchQuotes();
+            staggerCalls([fetchZtPool, fetchDtPool, fetchZbPool, fetchMovers,
+              fetchGainers, fetchBoardAmt, fetchBreadth, fetchBoardFlow,
+              fetchNews, fetchAnnouncements, fetchChan,
+              function () { fetchYesterdayPremium(true); }]);
           }
         });
         var tickerPauseBtn = document.getElementById("tickerPauseBtn");
@@ -16397,7 +16628,7 @@ renderP0News();
           });
         });
         /* ---------- 低吸大卡 / 候选行 / 新主线选股 / 操盘手行：点开分时日K ---------- */
-        ["dipWrap", "stratPanel", "nmWrap", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
+        ["dipWrap", "stratPanel", "chanWrap", "nmWrap", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
           var wrapEl = document.getElementById(id);
           if (!wrapEl) return;
           wrapEl.addEventListener("click", function (ev) {
@@ -16493,9 +16724,9 @@ renderP0News();
           ztRetryAt = 0; dtRetryAt = 0; zbRetryAt = 0; moverRetryAt = 0; gainerRetryAt = 0; flowRetryAt = 0;
           boardRetryAt = 0; breadthRetryAt = 0;
           fetchQuotes();
-          fetchZtPool(); fetchDtPool(); fetchZbPool();
-          setTimeout(function () { if (!paused) { fetchMovers(); fetchGainers(); fetchBoardAmt(); } }, 500);
-          setTimeout(function () { if (!paused) { fetchBreadth(); fetchBoardFlow(); fetchNews(); fetchAnnouncements(); } }, 1000);
+          staggerCalls([fetchZtPool, fetchDtPool, fetchZbPool, fetchMovers,
+            fetchGainers, fetchBoardAmt, fetchBreadth, fetchBoardFlow,
+            fetchNews, fetchAnnouncements, fetchChan]);
           prevAmt.hostIdx = 0; fetchPrevAmount();
         });
         document.addEventListener("visibilitychange", function () {
@@ -16513,14 +16744,828 @@ renderP0News();
             ztRetryAt = 0; dtRetryAt = 0; zbRetryAt = 0; moverRetryAt = 0; gainerRetryAt = 0; flowRetryAt = 0;
             boardRetryAt = 0; breadthRetryAt = 0;
             startTimer(); fetchQuotes();
-            fetchZtPool(); fetchDtPool(); fetchZbPool();
-            setTimeout(function () { if (!paused && !document.hidden) { fetchMovers(); fetchGainers(); fetchBoardAmt(); } }, 500);
-            setTimeout(function () { if (!paused && !document.hidden) { fetchBreadth(); fetchBoardFlow(); } }, 1000);
-            if (!news.at || Date.now() - news.at.getTime() > 25000) fetchNews();
-            if (!ann.at || Date.now() - ann.at.getTime() > 110000) fetchAnnouncements();
+            // 回前台立即补齐各块（组内错峰，不齐发限流）；快讯/公告过期才补
+            var resumeFns = [fetchZtPool, fetchDtPool, fetchZbPool, fetchMovers,
+              fetchGainers, fetchBoardAmt, fetchBreadth, fetchBoardFlow, fetchChan];
+            if (!news.at || Date.now() - news.at.getTime() > 20000) resumeFns.push(fetchNews);
+            if (!ann.at || Date.now() - ann.at.getTime() > 70000) resumeFns.push(fetchAnnouncements);
+            staggerCalls(resumeFns);
             }
           }
         });
+
+        /* ---------- 缠论结构（30分钟K线）：分型 / 笔 / 中枢 / 背驰候选 / 点位预判 ----------
+           上证指数 + 当前主选候选股。只作结构验证加分，不单独触发红色支持买入，
+           不参与任何推荐判定；红色门槛（分歧低吸独立触发/主线联动、两重核心、
+           不追高）不变。K线走东财慢接口独立 15 秒刷新，与快行情分开，一路失败
+           只降级本块（过期标无法判定），不拿旧数冒充实时。增量渲染：文本差异
+           写入、canvas 只在数据/尺寸签名变化时重绘，固定高度不跳版。 */
+        /*CHAN-PURE-START*/
+        function chanSecid(sym) {
+          if (!sym) return "";
+          var code = String(sym).slice(2);
+          return (String(sym).indexOf("sh") === 0 ? "1." : "0.") + code;
+        }
+        function chanParseKlines(lines) {
+          if (!lines || !lines.length) return null;
+          var out = [], seen = {};
+          lines.forEach(function (ln) {
+            var p = String(ln).split(",");
+            if (p.length < 6) return;
+            var bar = { t: p[0], o: parseFloat(p[1]), c: parseFloat(p[2]),
+              h: parseFloat(p[3]), l: parseFloat(p[4]), v: parseFloat(p[5]),
+              amt: parseFloat(p[6]) };
+            if (!bar.t || !isFinite(bar.o) || !isFinite(bar.c) ||
+                !isFinite(bar.h) || !isFinite(bar.l) || bar.h < bar.l || bar.c <= 0) return;
+            if (!isFinite(bar.v) || bar.v < 0) bar.v = 0;
+            if (seen[bar.t]) out[seen[bar.t] - 1] = bar; // 同根K重复返回取最新
+            else { seen[bar.t] = out.length + 1; out.push(bar); }
+          });
+          out.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+          return out.length ? out : null;
+        }
+        // K线包含处理：顺方向取高高/低低，逆方向取低高/高低
+        function chanMergeInclusion(bars) {
+          var merged = [], dirUp = null;
+          bars.forEach(function (b, i) {
+            if (!merged.length) {
+              merged.push({ h: b.h, l: b.l, hiIdx: i, loIdx: i, i0: i, i1: i });
+              return;
+            }
+            var last = merged[merged.length - 1];
+            var contained = (b.h <= last.h && b.l >= last.l) || (b.h >= last.h && b.l <= last.l);
+            if (!contained) {
+              dirUp = b.h > last.h || (b.h === last.h && b.l > last.l);
+              merged.push({ h: b.h, l: b.l, hiIdx: i, loIdx: i, i0: i, i1: i });
+              return;
+            }
+            var up;
+            if (merged.length >= 2) {
+              var prev = merged[merged.length - 2];
+              up = last.h > prev.h || (last.h === prev.h && last.l > prev.l);
+            } else if (dirUp !== null) up = dirUp;
+            else up = b.h >= last.h;
+            dirUp = up;
+            if (up) {
+              if (b.h > last.h) { last.h = b.h; last.hiIdx = i; }
+              if (b.l > last.l) { last.l = b.l; last.loIdx = i; }
+            } else {
+              if (b.h < last.h) { last.h = b.h; last.hiIdx = i; }
+              if (b.l < last.l) { last.l = b.l; last.loIdx = i; }
+            }
+            last.i1 = i;
+          });
+          return merged;
+        }
+        function chanFractals(merged) {
+          var out = [];
+          for (var i = 1; i < merged.length - 1; i++) {
+            var a = merged[i - 1], b = merged[i], c = merged[i + 1];
+            if (b.h > a.h && b.h > c.h && b.l > a.l && b.l > c.l)
+              out.push({ type: "top", mi: i, price: b.h, idx: b.hiIdx });
+            else if (b.l < a.l && b.l < c.l && b.h < a.h && b.h < c.h)
+              out.push({ type: "bottom", mi: i, price: b.l, idx: b.loIdx });
+          }
+          return out;
+        }
+        // 笔：分型交替、同类取极值、两分型间至少隔 3 根合并K（新笔口径，30分钟适用）
+        function chanPenPoints(fractals) {
+          function moreExtreme(f, ref) {
+            return f.type === "top" ? f.price > ref.price : f.price < ref.price;
+          }
+          function progress(from, to) {
+            return to.type === "top" ? to.price > from.price : to.price < from.price;
+          }
+          var pts = [], cand = null;
+          fractals.forEach(function (f) {
+            if (!pts.length) { pts.push(f); return; }
+            var last = pts[pts.length - 1];
+            if (f.type === last.type) {
+              if (cand) {
+                if (f.mi - cand.mi >= 3 && progress(cand, f)) {
+                  pts.push(cand); cand = null; pts.push(f);
+                } else {
+                  cand = null;
+                  if (moreExtreme(f, last)) pts[pts.length - 1] = f;
+                }
+              } else if (moreExtreme(f, last)) pts[pts.length - 1] = f;
+              return;
+            }
+            if (f.mi - last.mi < 3) return;
+            if (!progress(last, f)) return;
+            if (!cand || moreExtreme(f, cand)) cand = f;
+          });
+          if (cand) pts.push(cand);
+          return pts;
+        }
+        function chanPens(pts) {
+          var pens = [];
+          for (var i = 0; i + 1 < pts.length; i++) {
+            var a = pts[i], b = pts[i + 1];
+            pens.push({ from: a, to: b, dir: b.type === "top" ? "up" : "down",
+              lo: Math.min(a.price, b.price), hi: Math.max(a.price, b.price),
+              fromIdx: a.idx, toIdx: b.idx });
+          }
+          return pens;
+        }
+        // 中枢：连续三笔重叠为中枢，后续笔与中枢区间有重叠则延伸
+        function chanZhongshu(pens) {
+          var out = [], i = 0;
+          while (i + 2 < pens.length) {
+            var a = pens[i], b = pens[i + 1], c = pens[i + 2];
+            var zg = Math.min(a.hi, b.hi, c.hi), zd = Math.max(a.lo, b.lo, c.lo);
+            if (zg > zd) {
+              var j = i + 2;
+              var gg = Math.max(a.hi, b.hi, c.hi), dd = Math.min(a.lo, b.lo, c.lo);
+              while (j + 1 < pens.length) {
+                var n = pens[j + 1];
+                if (n.lo > zg || n.hi < zd) break;
+                j++; gg = Math.max(gg, n.hi); dd = Math.min(dd, n.lo);
+              }
+              out.push({ zg: zg, zd: zd, gg: gg, dd: dd, penFrom: i, penTo: j,
+                idxFrom: pens[i].fromIdx, idxTo: pens[j].toIdx });
+              i = j + 1;
+            } else i++;
+          }
+          return out;
+        }
+        function chanMacdHist(closes) {
+          var ema12 = closes[0], ema26 = closes[0], dea = 0, hist = [];
+          closes.forEach(function (c, i) {
+            if (i > 0) {
+              ema12 += (c - ema12) * 2 / 13;
+              ema26 += (c - ema26) * 2 / 27;
+            }
+            var dif = ema12 - ema26;
+            dea = i === 0 ? dif : dea + (dif - dea) * 2 / 10;
+            hist.push(2 * (dif - dea));
+          });
+          return hist;
+        }
+        // 背驰候选：最后一笔与上一同向笔比力度（MACD面积为主、量为辅），
+        // 创新极值+力度衰减=背驰候选，未创新极值但大幅衰减=盘整背驰候选。
+        // 只标候选不标确认，确认要等分型/笔走完。
+        function chanDivergence(bars, pens, hist) {
+          if (!pens || pens.length < 3) return { kind: null, why: "笔数不足" };
+          var last = pens[pens.length - 1], prev = pens[pens.length - 3];
+          if (last.dir !== prev.dir) return { kind: null, why: "笔向不齐" };
+          function area(pen) {
+            var s = 0;
+            for (var i = pen.fromIdx; i <= pen.toIdx && i < hist.length; i++) {
+              if (i < 0) continue;
+              s += last.dir === "down" ? Math.max(0, -hist[i]) : Math.max(0, hist[i]);
+            }
+            return s;
+          }
+          function vol(pen) {
+            var s = 0;
+            for (var i = pen.fromIdx; i <= pen.toIdx && i < bars.length; i++) {
+              if (i >= 0) s += bars[i].v || 0;
+            }
+            return s;
+          }
+          if (last.forming && last.toIdx - last.fromIdx < 3)
+            return { kind: null, why: "当前笔太短" };
+          var ampLast = last.hi - last.lo, ampPrev = prev.hi - prev.lo;
+          if (ampPrev < ampLast * 0.35)
+            return { kind: null, why: "前笔太小不可比" };
+          var aLast = area(last), aPrev = area(prev);
+          var vLast = vol(last), vPrev = vol(prev);
+          var areaRatio = aPrev > 0 ? aLast / aPrev : null;
+          var volRatio = vPrev > 0 ? vLast / vPrev : null;
+          var out = { kind: null, panZheng: false, dir: last.dir,
+            areaRatio: areaRatio, volRatio: volRatio,
+            penIdx: pens.length - 1, prevPenIdx: pens.length - 3,
+            extremePrice: last.dir === "down" ? last.lo : last.hi,
+            extremeIdx: last.toIdx, why: "" };
+          if (areaRatio === null) { out.why = "MACD面积无法判定"; return out; }
+          var decay = areaRatio < 0.85 || (volRatio !== null && volRatio < 0.8 && areaRatio < 1);
+          if (!decay) { out.why = "力度未衰减"; return out; }
+          if (last.dir === "down") {
+            if (last.lo <= prev.lo * 1.001) out.kind = "bottom";
+            else if (areaRatio < 0.7 && last.lo <= prev.lo * 1.01) { out.kind = "bottom"; out.panZheng = true; }
+            else out.why = "未创新低";
+          } else {
+            if (last.hi >= prev.hi * 0.999) out.kind = "top";
+            else if (areaRatio < 0.7 && last.hi >= prev.hi * 0.99) { out.kind = "top"; out.panZheng = true; }
+            else out.why = "未创新高";
+          }
+          return out;
+        }
+        // 点位预判：支撑确认位=现价下方最近结构位，压力位=上方最近结构位，
+        // 破位位=支撑下方下一档结构位（至少低 0.4%，没有就标无法判定不编数）
+        function chanLevels(price, bars, pens, zsList, pts) {
+          var cands = [];
+          function push(p, label) {
+            if (!isFinite(p) || p <= 0) return;
+            for (var i = 0; i < cands.length; i++)
+              if (Math.abs(cands[i].price - p) <= price * 0.0008) return;
+            cands.push({ price: p, label: label });
+          }
+          var zs = zsList.length ? zsList[zsList.length - 1] : null;
+          var prevZs = zsList.length > 1 ? zsList[zsList.length - 2] : null;
+          if (zs) { push(zs.zd, "中枢下沿"); push(zs.zg, "中枢上沿"); }
+          if (prevZs) { push(prevZs.zd, "前中枢下沿"); push(prevZs.zg, "前中枢上沿"); }
+          (pts || []).slice(-8).forEach(function (f) {
+            push(f.price, f.type === "top" ? "顶分型" : "底分型");
+          });
+          pens.forEach(function (p) { push(p.lo, "前低"); push(p.hi, "前高"); });
+          // 摆动高低点（±6根局部极值），补笔端点之外的结构位
+          var from = 0;
+          for (var i = from; i < bars.length; i++) {
+            var isHi = true, isLo = true;
+            for (var j = Math.max(0, i - 6); j <= Math.min(bars.length - 1, i + 6); j++) {
+              if (j === i) continue;
+              if (bars[j].h > bars[i].h) isHi = false;
+              if (bars[j].l < bars[i].l) isLo = false;
+            }
+            if (isHi) push(bars[i].h, "前高");
+            if (isLo) push(bars[i].l, "前低");
+          }
+          var lastDate = String(bars[bars.length - 1].t).slice(0, 10);
+          var tHi = -Infinity, tLo = Infinity, rLo = Infinity, rHi = -Infinity;
+          bars.forEach(function (b, i) {
+            if (String(b.t).slice(0, 10) === lastDate) {
+              tHi = Math.max(tHi, b.h); tLo = Math.min(tLo, b.l);
+            }
+            if (i >= bars.length - 40) { rLo = Math.min(rLo, b.l); rHi = Math.max(rHi, b.h); }
+          });
+          push(tLo, "今日低点"); push(tHi, "今日高点");
+          push(rLo, "近40根低点"); push(rHi, "近40根高点");
+          var eps = price * 0.0008;
+          var below = cands.filter(function (x) { return x.price < price - eps; })
+            .sort(function (a, b) { return b.price - a.price; });
+          var above = cands.filter(function (x) { return x.price > price + eps; })
+            .sort(function (a, b) { return a.price - b.price; });
+          var support = below.length ? below[0] : null;
+          var pressure = above.length ? above[0] : null;
+          // 压力优先高点类结构（前高/顶分型/中枢上沿），同价位附近不拿前低充数
+          if (pressure && /低|底/.test(pressure.label)) {
+            for (var m = 1; m < above.length; m++) {
+              if (above[m].price > pressure.price * 1.003) break;
+              if (!/低|底/.test(above[m].label)) { pressure = above[m]; break; }
+            }
+          }
+          var brk = null;
+          if (support) {
+            var rest = below.slice(1);
+            // 破位优先低点类结构（前低/底分型/中枢下沿），没有才用前高平台
+            for (var k = 0; k < rest.length; k++)
+              if (rest[k].price <= support.price * 0.996 && /低|底/.test(rest[k].label)) { brk = rest[k]; break; }
+            if (!brk) for (var k2 = 0; k2 < rest.length; k2++)
+              if (rest[k2].price <= support.price * 0.996) { brk = rest[k2]; break; }
+            if (!brk && rest.length) brk = rest[0];
+          }
+          return { support: support, pressure: pressure, brk: brk };
+        }
+        function chanAnalyze(bars) {
+          if (!bars || bars.length < 12) return null;
+          var merged = chanMergeInclusion(bars);
+          var fractals = chanFractals(merged);
+          var pts = chanPenPoints(fractals);
+          var completedPens = chanPens(pts);
+          var zsList = chanZhongshu(completedPens);
+          var lastBar = bars[bars.length - 1];
+          var price = lastBar.c;
+          var lastPt = pts.length ? pts[pts.length - 1] : null;
+          // 当前笔：最后一分型之后未走完的反向移动也是当前笔（进行中）；
+          // 若价格已破最后一分型极值，则是上一笔延伸，不另起一笔。
+          var pens = completedPens.slice();
+          var forming = false;
+          if (lastPt && bars.length - 1 > lastPt.idx) {
+            var epsP = price * 0.0005;
+            var exLo = Infinity, exLoIdx = -1, exHi = -Infinity, exHiIdx = -1;
+            for (var i = lastPt.idx; i < bars.length; i++) {
+              if (bars[i].l < exLo) { exLo = bars[i].l; exLoIdx = i; }
+              if (bars[i].h > exHi) { exHi = bars[i].h; exHiIdx = i; }
+            }
+            if (lastPt.type === "top" && exLo < lastPt.price - epsP) {
+              pens.push({ from: lastPt,
+                to: { type: "bottom", price: exLo, idx: exLoIdx, mi: merged.length - 1, forming: true },
+                dir: "down", lo: exLo, hi: lastPt.price,
+                fromIdx: lastPt.idx, toIdx: exLoIdx, forming: true });
+              forming = true;
+            } else if (lastPt.type === "bottom" && exHi > lastPt.price + epsP &&
+                       exLo >= lastPt.price - epsP) {
+              pens.push({ from: lastPt,
+                to: { type: "top", price: exHi, idx: exHiIdx, mi: merged.length - 1, forming: true },
+                dir: "up", lo: lastPt.price, hi: exHi,
+                fromIdx: lastPt.idx, toIdx: exHiIdx, forming: true });
+              forming = true;
+            } else if (lastPt.type === "bottom" && exLo < lastPt.price - epsP && pens.length) {
+              var lp = pens[pens.length - 1];
+              pens[pens.length - 1] = { from: lp.from,
+                to: { type: "bottom", price: exLo, idx: exLoIdx, mi: merged.length - 1, forming: true },
+                dir: "down", lo: exLo, hi: lp.hi,
+                fromIdx: lp.fromIdx, toIdx: exLoIdx, forming: true };
+              forming = true;
+            } else if (lastPt.type === "top" && exHi > lastPt.price + epsP && pens.length) {
+              var lp2 = pens[pens.length - 1];
+              pens[pens.length - 1] = { from: lp2.from,
+                to: { type: "top", price: exHi, idx: exHiIdx, mi: merged.length - 1, forming: true },
+                dir: "up", lo: lp2.lo, hi: exHi,
+                fromIdx: lp2.fromIdx, toIdx: exHiIdx, forming: true };
+              forming = true;
+            }
+          }
+          var hist = chanMacdHist(bars.map(function (b) { return b.c; }));
+          var div = chanDivergence(bars, pens, hist);
+          if (div.why === "当前笔太短" && completedPens.length >= 3) {
+            var divDone = chanDivergence(bars, completedPens, hist);
+            if (divDone.kind || (divDone.areaRatio !== null && divDone.areaRatio !== undefined))
+              div = divDone; // 当前笔太短时看上一完成笔的背驰，信息不丢
+          }
+          var levels = chanLevels(price, bars, pens, zsList, pts);
+          var zs = zsList.length ? zsList[zsList.length - 1] : null;
+          var lastPen = pens.length ? pens[pens.length - 1] : null;
+          var penConfirmed = false;
+          if (lastPt && !forming) {
+            var beyond = lastPt.type === "top" ? price > lastPt.price : price < lastPt.price;
+            penConfirmed = lastPt.mi <= merged.length - 3 && !beyond;
+          }
+          var confirmPrice = null;
+          if (forming && lastPen) {
+            confirmPrice = lastPen.dir === "down" ? lastBar.h : lastBar.l;
+          }
+          var position = !zs ? "无中枢" : price > zs.zg ? "中枢上方" : price < zs.zd ? "中枢下方" : "中枢内";
+          var pctDay = null, lastDate = String(lastBar.t).slice(0, 10);
+          for (var k = bars.length - 1; k >= 0; k--) {
+            if (String(bars[k].t).slice(0, 10) !== lastDate) {
+              if (bars[k].c > 0) pctDay = (price / bars[k].c - 1) * 100;
+              break;
+            }
+          }
+          var bias = "结构中性", biasCls = "";
+          if (div.kind === "bottom") { bias = "衰减观察"; biasCls = "watch"; }
+          else if (div.kind === "top") { bias = "冲高衰减"; biasCls = "watch"; }
+          else if (zs && price > zs.zg && lastPen && lastPen.dir === "up") { bias = "结构偏多"; biasCls = "bull"; }
+          else if (zs && price < zs.zd && lastPen && lastPen.dir === "down") { bias = "结构偏空"; biasCls = "bear"; }
+          else if (position === "中枢内") bias = "中枢震荡";
+          return { merged: merged, fractals: fractals, pts: pts, pens: pens,
+            completedPens: completedPens, forming: forming, confirmPrice: confirmPrice,
+            zsList: zsList, zs: zs, div: div, levels: levels, price: price,
+            pctDay: pctDay, lastBarT: lastBar.t, lastPen: lastPen, lastPt: lastPt,
+            penDir: lastPen ? lastPen.dir : null, penConfirmed: penConfirmed,
+            position: position, bias: bias, biasCls: biasCls };
+        }
+        function chanFreshState(atMs, nowMs, trading, isPaused) {
+          if (!atMs) return { state: "none", ageSec: null };
+          var ageSec = Math.max(0, Math.round((nowMs - atMs) / 1000));
+          if (isPaused) return { state: "paused", ageSec: ageSec };
+          if (trading && nowMs - atMs > 45000) return { state: "stale", ageSec: ageSec };
+          if (!trading) return { state: "closed", ageSec: ageSec };
+          return { state: "ok", ageSec: ageSec };
+        }
+        /*CHAN-PURE-END*/
+
+        var CHAN_HOSTS = ["push2his.eastmoney.com", "push2.eastmoney.com", "82.push2.eastmoney.com"];
+        function chanSlot(sym, name, code, isIndex) {
+          return { sym: sym, name: name, code: code, isIndex: !!isIndex, why: "",
+            bars: null, analysis: null, at: 0, tryAt: 0, state: "pending",
+            hostIdx: 0, inFlight: false, seq: 0, failStreak: 0, sig: "", els: null };
+        }
+        var chanState = {
+          idx: chanSlot("sh000001", "上证指数", "000001", true),
+          cand: chanSlot(null, "暂无主选候选", "", false)
+        };
+        chanState.idx.why = "大盘环境";
+        var chanCandSince = 0;
+
+        function chanPickCandidate() {
+          try {
+            var recs = recoCoreOnly(todayRecoList()).filter(function (r) { return r && !r.invalidAt; });
+            if (recs.length)
+              return { sym: recs[0].sym, name: recs[0].name, code: recs[0].code, why: "已推荐锁定" };
+          } catch (e) {}
+          var infos = (typeof lastDipInfos !== "undefined" && lastDipInfos) ? lastDipInfos : [];
+          var elig = infos.filter(function (x) {
+            return x && x.s && x.s.it && x.eligible && !x.rec;
+          }).sort(function (a, b) {
+            return (b.closeKey - a.closeKey) || (b.s.total - a.s.total);
+          });
+          if (elig.length) {
+            var it = elig[0].s.it;
+            return { sym: it.sym, name: it.name, code: it.code, why: "主选候选" };
+          }
+          var pool = infos.filter(function (x) {
+            return x && x.s && x.s.it && ((x.core && x.core.ok) || x.dipIdent);
+          }).sort(function (a, b) { return b.stratScore - a.stratScore; });
+          if (pool.length) {
+            var it2 = pool[0].s.it;
+            return { sym: it2.sym, name: it2.name, code: it2.code, why: "观察候选" };
+          }
+          return null;
+        }
+        function chanCandStillEligible(sym) {
+          var infos = (typeof lastDipInfos !== "undefined" && lastDipInfos) ? lastDipInfos : [];
+          for (var i = 0; i < infos.length; i++) {
+            var x = infos[i];
+            if (x && x.s && x.s.it && x.s.it.sym === sym && (x.eligible || (x.core && x.core.ok) || x.dipIdent))
+              return true;
+          }
+          return false;
+        }
+        // 主选候选防抖：45 秒内不因分数边沿来回换股；已推荐锁定/原候选退出立即换
+        function chanSyncCandidate(fetchIfChanged) {
+          var pick = chanPickCandidate();
+          var cur = chanState.cand;
+          if (!pick) {
+            if (cur.sym) {
+              chanState.cand = chanSlot(null, "暂无主选候选", "", false);
+              chanState.cand.why = "等核心候选出现";
+              chanCandSince = Date.now();
+              renderChan();
+            }
+            return;
+          }
+          if (pick.sym === cur.sym) {
+            if (cur.why !== pick.why) { cur.why = pick.why; renderChan(); }
+            return;
+          }
+          var dwellOk = Date.now() - chanCandSince >= 45000;
+          if (cur.sym && !dwellOk && pick.why !== "已推荐锁定" && chanCandStillEligible(cur.sym))
+            return;
+          chanState.cand = chanSlot(pick.sym, pick.name, pick.code, false);
+          chanState.cand.why = pick.why;
+          chanCandSince = Date.now();
+          renderChan();
+          if (fetchIfChanged) fetchChanSlot(chanState.cand);
+        }
+        function fetchChanSlot(slot) {
+          if (!slot || !slot.sym || slot.inFlight) return;
+          slot.inFlight = true;
+          slot.tryAt = Date.now();
+          var symAtStart = slot.sym;
+          var cbName = "__chanCb_" + (slot.isIndex ? "i" : "c") + "_" + (++slot.seq);
+          var script = document.createElement("script");
+          var settled = false;
+          var killer = setTimeout(function () { finish(null); }, 8000);
+          function finish(lines) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(killer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            retireCb(cbName);
+            slot.inFlight = false;
+            if (slot.sym !== symAtStart) return; // 已换股，旧响应作废不串图
+            var bars = lines ? chanParseKlines(lines) : null;
+            if (bars && bars.length >= 12) {
+              slot.bars = bars;
+              slot.at = Date.now();
+              slot.state = "ok";
+              slot.failStreak = 0;
+              slot.analysis = chanAnalyze(bars);
+            } else {
+              slot.state = slot.bars ? "stale" : "fail";
+              slot.failStreak++;
+              slot.hostIdx = (slot.hostIdx + 1) % CHAN_HOSTS.length; // 换节点重试
+            }
+            renderChan();
+          }
+          window[cbName] = function (resp) {
+            finish(resp && resp.data ? resp.data.klines : null);
+          };
+          script.onerror = function () { finish(null); };
+          script.src = "https://" + CHAN_HOSTS[slot.hostIdx] +
+            "/api/qt/stock/kline/get?cb=" + cbName + "&secid=" + chanSecid(slot.sym) +
+            "&ut=bd1d9ddb04089700cf9c27f6f7426281&fields1=f1,f2,f3,f4,f5,f6" +
+            "&fields2=f51,f52,f53,f54,f55,f56,f57&klt=30&fqt=" + (slot.isIndex ? 0 : 1) +
+            "&end=20500101&lmt=160&_=" + Date.now();
+          document.head.appendChild(script);
+        }
+        function fetchChan() {
+          chanSyncCandidate(false);
+          fetchChanSlot(chanState.idx);
+          setTimeout(function () {
+            if (!document.hidden && !paused) fetchChanSlot(chanState.cand);
+          }, 450); // 两路错峰，不与快行情同秒齐发
+        }
+
+        function chanEls(cardId) {
+          var card = document.getElementById(cardId);
+          if (!card) return null;
+          if (card._chanEls) return card._chanEls;
+          var els = { card: card };
+          card.querySelectorAll("[data-r]").forEach(function (el) {
+            els[el.getAttribute("data-r")] = el;
+          });
+          els.chartWrap = card.querySelector(".chan-chart");
+          card._chanEls = els;
+          return els;
+        }
+        function chanFmtPx(v) { return isFinite(v) ? Number(v).toFixed(2) : "—"; }
+        function chanLevelSub(lv, price, kind) {
+          if (!lv) return "无法判定";
+          var dist = (lv.price / price - 1) * 100;
+          var distTxt = (dist > 0 ? "+" : "") + dist.toFixed(1) + "%";
+          if (kind === "sup") return lv.label + " · 距现价" + distTxt;
+          if (kind === "pres") return lv.label + " · 还差" + distTxt;
+          return lv.label + " · 跌破走坏" + distTxt;
+        }
+        function chanVerdictHtml(slot, fresh) {
+          var a = slot.analysis;
+          if (!slot.sym) return "暂无主选候选：核心候选出现后自动上图，不硬凑一只。";
+          if (!a) return slot.state === "fail"
+            ? "K线未连通 · <b>无法判定</b>，恢复后自动判定，不拿旧数冒充。"
+            : "结构判定中…等待30分钟K线。";
+          if (fresh.state === "stale")
+            return "⚠ K线数据过期（" + fresh.ageSec + "秒未更新）· <b>无法判定</b>，下图与点位是旧结构，别按此下单。";
+          var penTxt = !a.penDir ? "笔未成形"
+            : "当前" + (a.penDir === "down" ? "下跌" : "上涨") + "笔" + (a.penConfirmed ? "已确认" : "进行中");
+          var zsTxt = a.zs
+            ? "价格在" + a.position + "（中枢 " + chanFmtPx(a.zs.zd) + "–" + chanFmtPx(a.zs.zg) + "）"
+            : "暂无中枢";
+          var divTxt;
+          if (a.div.kind === "bottom")
+            divTxt = "<b>" + (a.div.panZheng ? "盘整底背驰候选" : "底背驰候选") + "</b>（MACD面积为上笔" +
+              Math.round(a.div.areaRatio * 100) + "%" +
+              (a.div.volRatio !== null ? "、量比" + a.div.volRatio.toFixed(2) : "") + "）";
+          else if (a.div.kind === "top")
+            divTxt = "<b>" + (a.div.panZheng ? "盘整顶背驰候选" : "顶背驰候选") + "</b>（MACD面积为上笔" +
+              Math.round(a.div.areaRatio * 100) + "%" +
+              (a.div.volRatio !== null ? "、量比" + a.div.volRatio.toFixed(2) : "") + "）";
+          else if (a.div.areaRatio !== null && a.div.areaRatio !== undefined)
+            divTxt = a.div.areaRatio > 3
+              ? "无背驰候选（力度明显放大）"
+              : "无背驰候选（" + escHtml(a.div.why || "力度未衰减") + "，面积比" +
+                a.div.areaRatio.toFixed(2) + "）";
+          else divTxt = "背驰无法判定（" + escHtml(a.div.why || "数据不足") + "）";
+          var confirmTxt = "";
+          if (a.penDir === "down" && !a.penConfirmed && a.confirmPrice)
+            confirmTxt = "底分型待确认：站上" + chanFmtPx(a.confirmPrice) + "且不创新低才成立";
+          else if (a.penDir === "up" && !a.penConfirmed && a.confirmPrice)
+            confirmTxt = "顶分型待确认：跌破" + chanFmtPx(a.confirmPrice) + "才成立";
+          else if (a.penConfirmed)
+            confirmTxt = (a.penDir === "down" ? "底" : "顶") + "分型已确认";
+          return penTxt + "，" + zsTxt + "；" + divTxt +
+            (confirmTxt ? "；" + confirmTxt : "") +
+            "。结构只加分验证，不单独触发买入。";
+        }
+        function renderChanSlot(slot, cardId) {
+          var els = chanEls(cardId);
+          if (!els) return;
+          slot.els = els;
+          var fresh = chanFreshState(slot.at, Date.now(), isTrading(), paused);
+          var stale = fresh.state === "stale" || (slot.state === "stale" && isTrading() && !paused);
+          setClassIfChanged(els.card, "chan-card" + (stale ? " is-stale" : ""));
+          setTextIfChanged(els.name, slot.name || "—");
+          setTextIfChanged(els.code, slot.code || "");
+          setTextIfChanged(els.why, slot.why || "");
+          if (slot.sym && !slot.isIndex) {
+            if (els.card.getAttribute("data-dip-sym") !== slot.sym)
+              els.card.setAttribute("data-dip-sym", slot.sym);
+          } else if (els.card.hasAttribute("data-dip-sym")) {
+            els.card.removeAttribute("data-dip-sym");
+          }
+          var a = slot.analysis;
+          if (a) {
+            var pxHtml = chanFmtPx(a.price) +
+              (a.pctDay !== null
+                ? '<span class="pct ' + cls(a.pctDay) + '">' + fmtPct(a.pctDay) + "</span>" : "");
+            setHtmlIfChanged(els.px, pxHtml);
+          } else setTextIfChanged(els.px, "—");
+          var tagTxt = !slot.sym ? "无候选"
+            : stale ? "过期·无法判定"
+            : !a ? (slot.state === "fail" ? "未连通·无法判定" : "判定中")
+            : a.bias;
+          setTextIfChanged(els.tag, tagTxt);
+          setClassIfChanged(els.tag, "chan-tag" +
+            (stale || (a && a.biasCls === "watch") ? " watch" : a && a.biasCls ? " " + a.biasCls : ""));
+          var lv = a ? a.levels : null;
+          setTextIfChanged(els.sup, lv && lv.support ? chanFmtPx(lv.support.price) : "—");
+          setTextIfChanged(els.supSub, lv ? chanLevelSub(lv.support, a.price, "sup") : "等待数据");
+          setTextIfChanged(els.pres, lv && lv.pressure ? chanFmtPx(lv.pressure.price) : "—");
+          setTextIfChanged(els.presSub, lv ? chanLevelSub(lv.pressure, a.price, "pres") : "等待数据");
+          setTextIfChanged(els.brk, lv && lv.brk ? chanFmtPx(lv.brk.price) : "—");
+          setTextIfChanged(els.brkSub, lv ? chanLevelSub(lv.brk, a.price, "brk") : "等待数据");
+          setHtmlIfChanged(els.verdict, chanVerdictHtml(slot, fresh));
+          var meta;
+          if (!slot.sym) meta = "30分钟K线（前复权）· 慢接口15秒独立刷新";
+          else if (!a) meta = slot.state === "fail"
+            ? "K线未连通 · 无法判定 · 15秒后自动重试（换节点）"
+            : "30分钟K线连接中 · 慢接口15秒独立刷新";
+          else {
+            meta = "数据截至 " + String(a.lastBarT).slice(5) + " · 更新 " +
+              fmtClock(new Date(slot.at)) + " · 30分钟K线" + (slot.isIndex ? "" : "（前复权）") +
+              (fresh.state === "closed" ? " · " + marketPhase() + "，按最近行情"
+                : fresh.state === "paused" ? " · 已暂停刷新"
+                : stale ? " · ⚠已过期，无法判定" : "");
+          }
+          setTextIfChanged(els.meta, meta);
+          setClassIfChanged(els.meta, "chan-meta" + (stale ? " stale" : ""));
+          var showEmpty = !a;
+          if (els.empty) {
+            var emptyTxt = !slot.sym
+              ? "暂无主选候选 · 核心候选出现后自动上图，不硬凑一只。"
+              : slot.state === "fail"
+                ? "K线未连通 · 无法判定\n恢复后自动出图，不拿旧数冒充。"
+                : "K线连接中…等待30分钟数据。";
+            setTextIfChanged(els.empty, emptyTxt);
+            var disp = showEmpty ? "" : "none";
+            if (els.empty.style.display !== disp) els.empty.style.display = disp;
+          }
+          if (a) drawChanChart(slot, els, stale);
+        }
+        function renderChan() {
+          renderChanSlot(chanState.idx, "chanIdxCard");
+          renderChanSlot(chanState.cand, "chanCandCard");
+        }
+        function drawChanChart(slot, els, stale) {
+          var canvas = els.canvas, wrap = els.chartWrap;
+          if (!canvas || !wrap || !slot.bars || !slot.analysis) return;
+          var w = wrap.clientWidth, h = wrap.clientHeight;
+          if (!w || !h) return;
+          var a = slot.analysis;
+          var sig = slot.sym + "|" + slot.bars.length + "|" + a.lastBarT + "|" +
+            a.price + "|" + w + "x" + h + "|" + (stale ? "s" : "");
+          if (slot.sig === sig) return; // 数据/尺寸没变不重绘，刷新不跳
+          slot.sig = sig;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          var bars = slot.bars;
+          var visN = Math.min(bars.length, 90);
+          var start = bars.length - visN;
+          var vis = bars.slice(start);
+          var lo = Infinity, hi = -Infinity, vMax = 0;
+          vis.forEach(function (b) {
+            lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); vMax = Math.max(vMax, b.v);
+          });
+          [a.levels.support, a.levels.pressure, a.levels.brk].forEach(function (lv) {
+            if (!lv) return;
+            if (lv.price < lo && lv.price > lo - (hi - lo) * 0.18) lo = lv.price;
+            if (lv.price > hi && lv.price < hi + (hi - lo) * 0.18) hi = lv.price;
+          });
+          var pad = (hi - lo) * 0.07 || hi * 0.01;
+          hi += pad; lo -= pad;
+          var L = 6, R = w - 54, T = 12, B = h - 17;
+          var volH = Math.round((B - T) * 0.16);
+          var priceB = B - volH - 4;
+          function X(i) { return L + (i - start + 0.5) / visN * (R - L); }
+          function Y(p) { return T + (hi - p) / (hi - lo) * (priceB - T); }
+          var step = (R - L) / visN;
+          var bodyW = Math.max(1.6, Math.min(9, step * 0.62));
+          var C_UP = "#ff4d57", C_DOWN = "#12b981", C_GOLD = "#e8b13a",
+              C_AMBER = "#f5a623", C_INK3 = "#7e8ca3";
+          ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+          ctx.textBaseline = "middle";
+          // 网格 + 价格轴
+          for (var g = 0; g <= 3; g++) {
+            var gp = lo + (hi - lo) * g / 3, gy = Y(gp);
+            ctx.strokeStyle = "rgba(255,255,255,0.055)";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(R, gy); ctx.stroke();
+            ctx.fillStyle = C_INK3;
+            ctx.fillText(chanFmtPx(gp), R + 5, gy);
+          }
+          // 中枢区间（最近两个）
+          a.zsList.slice(-2).forEach(function (zs, zi, arr) {
+            var x0 = Math.max(L, X(Math.max(start, zs.idxFrom)) - step / 2);
+            var x1 = Math.min(R, X(Math.min(bars.length - 1, zs.idxTo)) + step / 2);
+            if (x1 <= x0) return;
+            var yTop = Y(zs.zg), yBot = Y(zs.zd);
+            ctx.fillStyle = zi === arr.length - 1 ? "rgba(232,177,58,0.10)" : "rgba(232,177,58,0.05)";
+            ctx.fillRect(x0, yTop, x1 - x0, Math.max(2, yBot - yTop));
+            ctx.strokeStyle = "rgba(232,177,58,0.55)";
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x0, yTop); ctx.lineTo(x1, yTop);
+            ctx.moveTo(x0, yBot); ctx.lineTo(x1, yBot);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (zi === arr.length - 1 && x1 - x0 > 74) {
+              ctx.fillStyle = C_GOLD;
+              ctx.fillText("中枢 " + chanFmtPx(zs.zd) + "–" + chanFmtPx(zs.zg), x0 + 4, yTop + 8);
+            }
+          });
+          // 点位线：支撑绿 / 压力红 / 破位琥珀
+          function levelLine(lv, color, dash, tag) {
+            if (!lv || lv.price < lo || lv.price > hi) return;
+            var y = Y(lv.price);
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.75;
+            ctx.setLineDash(dash);
+            ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = color;
+            ctx.fillText(tag + " " + chanFmtPx(lv.price), L + 3, y - 7);
+          }
+          levelLine(a.levels.support, C_DOWN, [5, 4], "支撑");
+          levelLine(a.levels.pressure, C_UP, [5, 4], "压力");
+          levelLine(a.levels.brk, C_AMBER, [2, 3], "破位");
+          // 量柱
+          if (vMax > 0) {
+            vis.forEach(function (b, vi) {
+              var vh = Math.max(1, b.v / vMax * volH);
+              ctx.fillStyle = b.c >= b.o ? "rgba(255,77,87,0.45)" : "rgba(18,185,129,0.45)";
+              ctx.fillRect(X(start + vi) - bodyW / 2, B - vh, bodyW, vh);
+            });
+          }
+          // K线
+          vis.forEach(function (b, vi) {
+            var x = X(start + vi), up = b.c >= b.o;
+            ctx.strokeStyle = up ? C_UP : C_DOWN;
+            ctx.fillStyle = up ? C_UP : C_DOWN;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, Y(b.h)); ctx.lineTo(x, Y(b.l)); ctx.stroke();
+            var yO = Y(b.o), yC = Y(b.c);
+            ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.2, Math.abs(yC - yO)));
+          });
+          // 笔（含当前进行中笔，虚线）
+          if (a.pens.length) {
+            ctx.strokeStyle = C_GOLD;
+            ctx.lineWidth = 1.6;
+            ctx.lineJoin = "round";
+            for (var pi = 0; pi < a.pens.length; pi++) {
+              var pen = a.pens[pi];
+              if (pen.toIdx < start) continue;
+              var isLastPen = pi === a.pens.length - 1;
+              ctx.setLineDash(isLastPen && (pen.forming || !a.penConfirmed) ? [5, 4] : []);
+              ctx.beginPath();
+              ctx.moveTo(X(Math.max(start, pen.fromIdx)), Y(pen.from.price));
+              ctx.lineTo(X(pen.toIdx), Y(pen.to.price));
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+          }
+          // 分型标记：顶红三角/底绿三角（笔端点大、其余小）
+          var ptIdx = {};
+          a.pts.forEach(function (p) { ptIdx[p.idx + p.type] = true; });
+          a.fractals.forEach(function (f) {
+            if (f.idx < start) return;
+            var big = !!ptIdx[f.idx + f.type];
+            var s = big ? 4.4 : 2.8;
+            var x = X(f.idx);
+            ctx.fillStyle = f.type === "top" ? C_UP : C_DOWN;
+            ctx.globalAlpha = big ? 0.95 : 0.55;
+            ctx.beginPath();
+            if (f.type === "top") {
+              var yt = Y(f.price) - 3;
+              ctx.moveTo(x - s, yt - s); ctx.lineTo(x + s, yt - s); ctx.lineTo(x, yt);
+            } else {
+              var yb = Y(f.price) + 3;
+              ctx.moveTo(x - s, yb + s); ctx.lineTo(x + s, yb + s); ctx.lineTo(x, yb);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+          // 背驰候选标记
+          if (a.div.kind && a.div.extremeIdx >= start) {
+            var dx = X(a.div.extremeIdx), dy = Y(a.div.extremePrice);
+            var isBottom = a.div.kind === "bottom";
+            ctx.strokeStyle = isBottom ? C_DOWN : C_UP;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(dx, dy, 7, 0, Math.PI * 2); ctx.stroke();
+            ctx.font = "700 11px -apple-system, 'PingFang SC', sans-serif";
+            ctx.fillStyle = isBottom ? "#63d6b6" : "#ff9aa2";
+            var label = (a.div.panZheng ? "盘整" : "") + (isBottom ? "底背驰候选" : "顶背驰候选");
+            var tw = ctx.measureText(label).width;
+            var tx = Math.max(L, Math.min(R - tw, dx - tw / 2));
+            var ty = isBottom ? Math.min(priceB - 8, dy + 18) : Math.max(T + 8, dy - 18);
+            ctx.fillText(label, tx, ty);
+            ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+          }
+          // 现价线
+          ctx.strokeStyle = "rgba(232,236,243,0.4)";
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(L, Y(a.price)); ctx.lineTo(R, Y(a.price)); ctx.stroke();
+          ctx.setLineDash([]);
+          // 日期轴
+          ctx.fillStyle = C_INK3;
+          var lastLabelX = -100, prevDate = "";
+          vis.forEach(function (b, vi) {
+            var date = String(b.t).slice(0, 10);
+            if (date === prevDate) return;
+            prevDate = date;
+            var x = X(start + vi);
+            if (x - lastLabelX < 52 || x > R - 30) return;
+            lastLabelX = x;
+            ctx.fillText(date.slice(5), Math.max(L, x - 14), B + 9);
+          });
+        }
+        var chanResizeTimer = null;
+        window.addEventListener("resize", function () {
+          if (chanResizeTimer) clearTimeout(chanResizeTimer);
+          chanResizeTimer = setTimeout(function () {
+            chanState.idx.sig = ""; chanState.cand.sig = "";
+            renderChan();
+          }, 160);
+        });
+        renderChan();
+        setTimeout(function () { if (!paused) fetchChan(); }, 900);
+        setInterval(function () {
+          if (!document.hidden && !paused) fetchChan();
+        }, 15000); // 慢接口独立节拍，不阻塞快行情
+        setInterval(function () {
+          if (!document.hidden && !paused) chanSyncCandidate(true);
+        }, 5000); // 主选候选变化及时换图（45秒防抖在 chanSyncCandidate 内）
 
         relocatePanels();
         setupRulesFolds();
@@ -16541,33 +17586,43 @@ renderP0News();
         restoreNmWatch();
         renderNewMainline();
         fetchQuotes();
-        fetchZtPool();
-        fetchDtPool();
-        fetchZbPool();
-        // 开页错峰：慢接口分三批间隔700ms发，不与行情同秒齐发触发限流
-        setTimeout(function () { if (!paused) { fetchMovers(); fetchGainers(); fetchBoardAmt(); } }, 700);
-        setTimeout(function () { if (!paused) { fetchBreadth(); fetchBoardFlow(); } }, 1400);
+        // 开页错峰：慢接口逐路间隔 450ms 发，不与行情同秒齐发触发限流
+        staggerCalls([fetchZtPool, fetchDtPool, fetchZbPool, fetchMovers,
+          fetchGainers, fetchBoardAmt, fetchBreadth, fetchBoardFlow]);
         flowRestoreStore(); // 先恢复当日已采样曲线/最近收盘，再拉接口更新
         renderBoardFlow();
-        setTimeout(function () { if (!paused) { fetchNews(); fetchAnnouncements(); } }, 2100);
+        setTimeout(function () { if (!paused) staggerCalls([fetchNews, fetchAnnouncements]); }, 3600);
         renderP0All();
         renderDip([], false, todayRecoList()); // 买入结论横幅开页先出结论，不等行情回来
         renderBoardFramework();
         renderHealth();
         renderTicker();
         updateTomorrowStale();
-        setInterval(function () { if (!document.hidden && !paused) fetchNews(); }, 30000);
-        setInterval(function () { if (!document.hidden && !paused) fetchAnnouncements(); }, 120000);
-        // 慢接口错峰轮询：三组轮转、每组15秒一轮，避免10个东财请求同秒齐发触发限流全屏无法判定
+        // 慢接口独立节拍（自校正对齐，长任务/后台回来不漂移、不补发风暴）：
+        // 三组轮转每组 15 秒、组内 450ms 错峰；快讯 15 秒错开半拍；
+        // 公告 60 秒。一路超时/失败只降级该块（标过期/无法判定），
+        // 不阻塞快行情与其它块。
+        var laneStart = Date.now();
+        function laneTimer(periodMs, offsetMs, fn) {
+          (function beat() {
+            setTimeout(function () {
+              if (!document.hidden && !paused) fn();
+              beat();
+            }, nextTickDelay(laneStart + offsetMs, Date.now(), periodMs));
+          })();
+        }
         var slowTick = 0;
-        setInterval(function () {
-          if (document.hidden || paused) return;
+        laneTimer(5000, 0, function () {
           slowTick = (slowTick + 1) % 3;
-          if (slowTick === 0) { fetchZtPool(); fetchDtPool(); fetchZbPool(); }
-          else if (slowTick === 1) { fetchMovers(); fetchGainers(); fetchBoardAmt(); }
-          else { fetchBreadth(); fetchBoardFlow(); fetchPromoBase(false); fetchYesterdayPremium(false); }
-        }, 5000);
-        setInterval(renderFreshness, 250); // 新鲜度数据年龄走字（只读展示，差异写入，不在触发路径）
+          if (slowTick === 0) staggerCalls([fetchZtPool, fetchDtPool, fetchZbPool]);
+          else if (slowTick === 1) staggerCalls([fetchMovers, fetchGainers, fetchBoardAmt]);
+          else staggerCalls([fetchBreadth, fetchBoardFlow,
+            function () { fetchPromoBase(false); },
+            function () { fetchYesterdayPremium(false); }]);
+        });
+        laneTimer(15000, 7500, fetchNews);
+        laneTimer(60000, 30000, fetchAnnouncements);
+        setInterval(renderFreshness, 500); // 新鲜度秒级走字（只读展示，差异写入，不在触发路径）
         // 实时刷新看门狗：交易时段行情超过 2 秒没更新且无在途请求，立即重拉，防轮询链断裂页面假死
         setInterval(function () {
           if (document.hidden || paused || inFlight || !isTrading()) return;
