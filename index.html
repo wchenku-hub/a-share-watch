@@ -2733,6 +2733,7 @@
           grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
           grid-template-areas:
             "dip dip"
+            "strat strat"
             "env env"
             "strength flow"
             "strength core"
@@ -2744,6 +2745,7 @@
         .page.active:has(> #jiepanWrap:not([hidden])) {
           grid-template-areas:
             "dip dip"
+            "strat strat"
             "jiepan jiepan"
             "env env"
             "strength flow"
@@ -2754,6 +2756,7 @@
         .page.active:has(> #jiepanWrap[data-place="bottom"]:not([hidden])) {
           grid-template-areas:
             "dip dip"
+            "strat strat"
             "env env"
             "strength flow"
             "strength core"
@@ -2762,6 +2765,7 @@
             "linpan linpan";
         }
         #dipWrap { grid-area: dip; }
+        #stratPanel { grid-area: strat; }
         #jiepanWrap { grid-area: jiepan; }
         #envBar { grid-area: env; }
         #strengthWrap { grid-area: strength; }
@@ -2900,13 +2904,101 @@
         .dip-none span.dn-sub { display: block; margin: 3px 0 0; }
       }
       .bf-tline.dim { opacity: .58; }
-      /* 多策略动态权重：一行小字，不堆分数、不占结论版面 */
-      .strat-line {
-        font-size: 11.5px; font-weight: 600; color: var(--ink-2);
-        font-variant-numeric: tabular-nums; line-height: 1.55;
-        overflow-wrap: anywhere; min-width: 0;
+      /* 多策略动态面板（结论区下方常显）：五套并行打分看得见，
+         环境/主导大字，五格各显权重+最高分候选+分数条；
+         绿色不占结论版面时面板照常，候选不是推荐。
+         增量更新：行高固定、数字等宽、条宽过渡，刷新不跳版。 */
+      #stratPanel { order: 1 !important; } /* 与结论区同序、DOM 在其后：紧贴结论下方，环境区之前 */
+      .strat-regime {
+        display: flex; align-items: baseline; gap: 8px 14px; flex-wrap: wrap;
+        margin: 2px 0 11px; min-width: 0;
       }
-      .strat-line b { color: var(--ink); font-weight: 800; }
+      .strat-regime .sr-env, .strat-regime .sr-dom {
+        font-size: clamp(20px, 5.6vw, 27px); font-weight: 900;
+        letter-spacing: .01em; line-height: 1.25; white-space: nowrap;
+      }
+      .strat-regime .sr-env { color: var(--ink); }
+      .strat-regime .sr-dom { color: var(--accent); }
+      .strat-regime .sr-k { font-size: 12px; font-weight: 700; color: var(--ink-3); margin-right: 6px; }
+      .strat-regime .sr-state {
+        margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--ink-2);
+        border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
+        white-space: nowrap; font-variant-numeric: tabular-nums;
+      }
+      .strat-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .strat-row {
+        background: rgba(0, 0, 0, 0.26); border: 1px solid var(--line-soft);
+        border-radius: 12px; padding: 9px 12px 10px; min-width: 0;
+        transition: border-color .25s ease, background-color .25s ease;
+      }
+      .strat-row.dom { border-color: rgba(217, 168, 63, 0.55); background: rgba(217, 168, 63, 0.06); }
+      .strat-row[data-dip-sym] { cursor: pointer; }
+      .strat-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .strat-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+      .strat-name { font-size: 16px; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+      .strat-row.dom .strat-name { color: var(--accent); }
+      .strat-domtag {
+        display: none; font-size: 10.5px; font-weight: 800; color: var(--on-amber);
+        background: var(--accent); border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+      }
+      .strat-row.dom .strat-domtag { display: inline-block; }
+      .strat-weight {
+        margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ink-2);
+        white-space: nowrap; font-variant-numeric: tabular-nums;
+      }
+      .strat-weight b { font-size: 17px; font-weight: 900; color: var(--ink); font-family: var(--mono); }
+      .strat-score {
+        font-family: var(--mono); font-size: 20px; font-weight: 900; line-height: 1;
+        min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .strat-score small { font-size: 10.5px; font-weight: 700; color: var(--ink-3); margin-left: 2px; }
+      .strat-bar {
+        height: 9px; border-radius: 999px; margin: 8px 0 7px; overflow: hidden;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .strat-fill {
+        display: block; height: 100%; width: 0%; border-radius: 999px;
+        background: var(--accent); transition: width .45s ease;
+      }
+      .strat-row[data-strat="link"] .strat-fill { background: var(--up); }
+      .strat-row[data-strat="auc"] .strat-fill { background: var(--amber); }
+      .strat-row[data-strat="cap"] .strat-fill { background: #5b9bd5; }
+      .strat-row[data-strat="elas"] .strat-fill { background: #9a7fd4; }
+      .strat-cand {
+        font-size: 13.5px; font-weight: 700; color: var(--ink-2); line-height: 1.45;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums; min-height: 20px;
+      }
+      .strat-cand b { color: var(--ink); font-size: 15px; font-weight: 900; }
+      .strat-cand .sc-tag {
+        font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px;
+        border: 1px solid var(--line); color: var(--ink-2); vertical-align: 1px; white-space: nowrap;
+      }
+      .strat-cand .sc-tag.core { border-color: rgba(246, 70, 82, 0.5); color: var(--up-ink); }
+      .strat-cand .sc-tag.dip { border-color: rgba(217, 168, 63, 0.55); color: var(--amber-ink); }
+      .strat-note { font-size: 11.5px; font-weight: 600; color: var(--ink-3); line-height: 1.6; margin-top: 9px; }
+      @media (min-width: 700px) and (max-width: 1023px) {
+        .strat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .strat-row:nth-child(4) { grid-column: 1 / span 1; }
+      }
+      @media (min-width: 1024px) {
+        .strat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .strat-top { gap: 6px; }
+        .strat-name { font-size: 15px; }
+        .strat-weight { font-size: 11.5px; }
+        .strat-weight b { font-size: 15px; }
+        .strat-score { font-size: 18px; min-width: 50px; }
+        .strat-cand { font-size: 12.5px; }
+        .strat-cand b { font-size: 14px; }
+      }
+      @media (max-width: 640px) {
+        .strat-regime .sr-state { margin-left: 0; }
+        .strat-name { font-size: 15.5px; }
+        .strat-score { font-size: 19px; min-width: 54px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .strat-fill, .strat-row { transition: none !important; }
+      }
       #jiepanBody { min-height: 68px; }
       .bf-panel, .dipwrap, .envbar { scroll-margin-top: 124px; }
       .icon-btn svg { display: block; margin: 0 auto; }
@@ -2933,12 +3025,45 @@
       <section class="dipwrap" id="dipWrap" aria-label="临盘手感·支持买入">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span></div>
         <div class="buy-banner no" id="buyBanner" role="status" aria-live="polite" hidden></div>
-        <div class="strat-line" id="stratLine" aria-label="多策略动态权重" title="五套策略并行打分、按盘面环境动态切换权重，只作候选内部排序，不改支持买入红色门槛">多策略动态 · 环境判定中</div>
         <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
         <div class="auc-vol" id="aucVolCmp" aria-label="09:25竞价量每日对比"><div class="av-head"><span class="av-title">09:25 竞价量对比</span><span class="av-date">读取中…</span></div><div class="av-line">两市与核心竞价额 vs 前日 / 近5日均值，量能突变标变盘信号。</div></div>
         <div class="plan-line" id="planLine" aria-label="交易计划" hidden></div>
+      </section>
+
+
+      <section class="bf-panel strat-panel" id="stratPanel" aria-label="多策略动态面板">
+        <div class="bf-head"><span class="bf-title">多策略动态面板</span><span class="bf-main-hint">五套并行打分 · 权重随环境切换 · 候选不是推荐</span></div>
+        <div class="strat-regime" id="stratRegime"><span class="sr-env"><span class="sr-k">当前环境</span><span data-role="env">判定中</span></span><span class="sr-dom"><span class="sr-k">主导策略</span><span data-role="dom">—</span></span><span class="sr-state" data-role="state">等待行情</span></div>
+        <div class="strat-grid" id="stratGrid">
+          <div class="strat-row" data-strat="dip">
+            <div class="strat-top"><span class="strat-name">分歧低吸</span><span class="strat-domtag">主导</span><span class="strat-weight" data-role="weight">权重 <b>—</b></span><span class="strat-score" data-role="score">—<small>分</small></span></div>
+            <div class="strat-bar" aria-hidden="true"><span class="strat-fill" data-role="fill"></span></div>
+            <div class="strat-cand" data-role="cand">最高分候选 · 等待行情</div>
+          </div>
+          <div class="strat-row" data-strat="link">
+            <div class="strat-top"><span class="strat-name">联动冲击</span><span class="strat-domtag">主导</span><span class="strat-weight" data-role="weight">权重 <b>—</b></span><span class="strat-score" data-role="score">—<small>分</small></span></div>
+            <div class="strat-bar" aria-hidden="true"><span class="strat-fill" data-role="fill"></span></div>
+            <div class="strat-cand" data-role="cand">最高分候选 · 等待行情</div>
+          </div>
+          <div class="strat-row" data-strat="auc">
+            <div class="strat-top"><span class="strat-name">竞价主动</span><span class="strat-domtag">主导</span><span class="strat-weight" data-role="weight">权重 <b>—</b></span><span class="strat-score" data-role="score">—<small>分</small></span></div>
+            <div class="strat-bar" aria-hidden="true"><span class="strat-fill" data-role="fill"></span></div>
+            <div class="strat-cand" data-role="cand">最高分候选 · 等待行情</div>
+          </div>
+          <div class="strat-row" data-strat="cap">
+            <div class="strat-top"><span class="strat-name">容量承接</span><span class="strat-domtag">主导</span><span class="strat-weight" data-role="weight">权重 <b>—</b></span><span class="strat-score" data-role="score">—<small>分</small></span></div>
+            <div class="strat-bar" aria-hidden="true"><span class="strat-fill" data-role="fill"></span></div>
+            <div class="strat-cand" data-role="cand">最高分候选 · 等待行情</div>
+          </div>
+          <div class="strat-row" data-strat="elas">
+            <div class="strat-top"><span class="strat-name">弹性点火</span><span class="strat-domtag">主导</span><span class="strat-weight" data-role="weight">权重 <b>—</b></span><span class="strat-score" data-role="score">—<small>分</small></span></div>
+            <div class="strat-bar" aria-hidden="true"><span class="strat-fill" data-role="fill"></span></div>
+            <div class="strat-cand" data-role="cand">最高分候选 · 等待行情</div>
+          </div>
+        </div>
+        <div class="strat-note">红色两条路：主线冲击看核心联动；分歧低吸凭昨日辨识度＋今日分歧有量承接＋低点抬高＋量来吃卖档站稳可独立推红，不等联动齐。两重核心与不追高不变，分数只排候选。</div>
       </section>
 
       <section class="bf-panel" id="jiepanWrap" aria-label="解盘" data-place="bottom">
@@ -7541,12 +7666,13 @@ renderP0News();
                 };
               }
             }
-            // 先过主线核心门槛，非核心吃单站稳也不触发；核心再看两重核心齐，
-            // 强/试探只是置信标注；评分不作门槛
+            // 红色双路径：主线核心联动齐，或昨日辨识度分歧独立触发；
+            // 两条路都须两重核心齐，强/试探只是置信标注；评分不作门槛
             var core = recoCoreGate(s.it.sym);
-            var sup = (core.ok || st) ? evalSupport(s.it, s) : null;
-            var qualifies = canPub && !ebbBlocks(s.it, ebb) && !s.failed && core.ok &&
-              sup && sup.confirmed && bfStrategyGate(s.it, sup).ok;
+            var sup = (core.ok || st || dipIdentOf(s.it, s.q)) ? evalSupport(s.it, s) : null;
+            var gateSig = sup && sup.confirmed ? bfStrategyGate(s.it, sup, s) : null;
+            var qualifies = canPub && !ebbBlocks(s.it, ebb) && !s.failed &&
+              sup && sup.confirmed && gateSig && gateSig.ok;
             if (qualifies && st && !st.active && st.deadAt) {
               // 今日已触发并熄灭：锁定，不再重复触发
               st.name = s.it.name;
@@ -7574,7 +7700,7 @@ renderP0News();
             } else if (st && st.active) {
               var why = "";
               if (!canPub) why = "非交易时段，信号结束";
-              else if (!core.ok) why = "非主线核心，信号关闭：" + core.why;
+              else if (!core.ok && !dipIdentOf(s.it, s.q)) why = "非主线核心且无昨日辨识度，信号关闭：" + core.why;
               else if (s.failed) why = "触发个股失效：" + s.failWhy;
               else if (ebbBlocks(s.it, ebb)) why = "昇腾退潮确认，信号关闭";
               else if (sup.downgrade) why = "硬拦：" + sup.downgradeWhy;
@@ -7611,9 +7737,9 @@ renderP0News();
                 '<div class="buysig-reason">触发理由：<span class="bs-reason">' + a.st.reason + '</span></div></div>';
             });
             if (!actives.length) {
-              html += '<div class="buysig-none">' + (canPub ? "暂无买入信号（只上主线核心：先过核心门槛，再看盘口吃单/扫卖档站稳+位置不过热；非核心不上，背离/联动/评分只加分）" : "非交易时段不发布买入信号 · 09:30 开盘起按主线核心+两重核心判定") + '</div>';
+              html += '<div class="buysig-none">' + (canPub ? "暂无买入信号（主线冲击看联动，或昨日辨识度分歧承接独立触发；两条路都须盘口吃单/扫卖档站稳+位置不过热）" : "非交易时段不发布买入信号 · 09:30 开盘起按双路径+两重核心判定") + '</div>';
             }
-            deads.filter(function (d) { return recoCoreGate(d.sym).ok; }).forEach(function (d) {
+            deads.forEach(function (d) {
               html += '<div class="buysig-card dead">' +
                 '<div class="buysig-top"><span class="buysig-badge">已失效 · 不再重复触发</span>' +
                 '<span class="buysig-name">' + d.st.name + '</span>' +
@@ -8149,11 +8275,11 @@ renderP0News();
             var q = s.q;
             if (!q || !q.qt || quoteDay(q.qt) !== today || !planIsNum(q.price)) return;
             var core = recoCoreGate(r.sym);
-            if (!core.ok) return;
+            if (!core.ok && !dipIdentOf(s.it, s.q)) return;
             var sup = evalSupport(s.it, s);
-            var gate = bfStrategyGate(s.it, sup);
+            var gate = bfStrategyGate(s.it, sup, s);
             if (!gate.ok) return;
-            var res = planTryCreate({ it: s.it, q: q, core: core, today: today,
+            var res = planTryCreate({ it: s.it, q: q, core: gate.core || core, today: today,
               probe: !!r.probeSize || r.tier === "trial",
               reason: (r.entryPath || "量来吃卖档站稳") +
                 "、位置不追高（数据/证据恢复后生成）" });
@@ -8585,10 +8711,12 @@ renderP0News();
               changed = true;
             }
           });
-          // 2) 发布（触发即推）：先过主线核心门槛（非核心一律不上），再看两重核心齐
-          // （评分/背离/联动不作门槛），未失效、所属方向未退潮，同股同日只推一次。
-          // 推荐只给一只：已有未失效推荐不再并列推第二只；同批多只齐触发时
-          // 只锁前排核心里最主动、性价比最好的一只，后排中位不凑数。
+          // 2) 发布（触发即推）：红色双路径——主线冲击（核心身份+
+          // 联动齐）或分歧低吸独立（昨日辨识度+分歧承接+低点抬高+
+          // 吃卖档站稳，不等联动齐）；两条路都须两重核心齐、不追高，
+          // 未失效、所属方向未退潮，同股同日只推一次。推荐只给一只：
+          // 已有未失效推荐不再并列推第二只；同批多只齐触发时按动态
+          // 权重+核心身位选最主动、性价比最好的一只，后排中位不凑数。
           if (canPub && !list.some(function (r) { return !r.invalidAt; })) {
             var recoCands = [];
             scored.forEach(function (s) {
@@ -8596,15 +8724,16 @@ renderP0News();
               var q = s.q;
               if (!q || !q.qt || quoteDay(q.qt) !== today) return;
               var core = recoCoreGate(s.it.sym);
-              if (!core.ok) return; // 非主线核心：吃单站稳也不推荐
+              if (!core.ok && !dipIdentOf(s.it, s.q)) return; // 非核心且无昨日辨识度不上
               var sup = evalSupport(s.it, s);
-              if (!sup.confirmed) return;
-              var gate = bfStrategyGate(s.it, sup);
-              if (!gate.ok) return; // 一致高开/核心补跌/地量轮动/退潮交叉释放一律绿不推
-              var strat = stratScoreFor(s, sup, core); // 同批多只齐触发时按动态权重选一只
-              recoCands.push({ sym: s.it.sym, s: s, core: core, sup: sup, gate: gate,
+              if (!sup.confirmed) return; // 两重核心保留：吃卖档站稳+位置不追高
+              var gate = bfStrategyGate(s.it, sup, s);
+              if (!gate.ok) return; // 双路径都未触发一律绿不推
+              var gateCore = gate.core || core;
+              var strat = stratScoreFor(s, sup, gateCore); // 同批多只齐触发时按动态权重选一只
+              recoCands.push({ sym: s.it.sym, s: s, core: gateCore, sup: sup, gate: gate,
                 stratScore: strat.total, stratParts: strat.parts,
-                tier: sup.tier, coreRank: core.rank, coreScore: core.score,
+                tier: sup.tier, coreRank: gateCore.rank, coreScore: gateCore.score,
                 vsVwapPct: sup.vsVwapPct,
                 bookPts: sup.book && sup.book.ok ? sup.book.pts : null });
             });
@@ -8646,7 +8775,9 @@ renderP0News();
                 evidence: sup.evidence || null, // P0-4 触发证据锁定：时间/价格/距均价/成交增量/卖档消退/扫档步数/采样源/新鲜度
                 core: { dir: core.dir ? core.dir.name : directionOf(s.it), role: core.role,
                   grade: core.grade, label: core.label, score: core.score, rank: core.rank },
+                path: gate && gate.ok ? gate.path || "mainline" : "",
                 strategy: gate && gate.ok ? { trigger: gate.trigger, invalid: gate.invalid, tZone: gate.tZone,
+                  path: gate.path || "mainline",
                   dir: gate.dir ? gate.dir.name : directionOf(s.it), role: gate.role || "" } : null,
                 srcDelayMs: lastQuoteTime ? Math.max(0, Date.now() - lastQuoteTime.getTime()) : null,
                 dataAgeMs: dataAgeMs,
@@ -8674,7 +8805,7 @@ renderP0News();
           var statusTxt, statusWarn = false;
           if (ebb) { statusTxt = "昇腾退潮确认：昇腾方向不发布新推荐、已发布按失效处理；半导体/量子/新主线等其他方向仍按两重核心判定，盘后照常结算。"; statusWarn = true; }
           else if (!canPub) statusTxt = "当前非交易时段：09:30 开盘起按两重核心监测，页面未打开期间不补造推荐。";
-          else statusTxt = "监测中（一条可买主线顺序：环境定仓位→只认有梯队有热度最强一条→核心联动看前排大容量→个股现价在买区吃单站稳；只上主线核心）：先过核心门槛（强/中主线龙头/容量中军/弹性核心、强弱榜靠前且为强），再看两重核心①盘口大单持续吃单或放量扫卖档、价格站稳 ②位置不追高（上限分档：常态距均价≤+2.5%；科创50涨≥+3%或创业板涨≥+2.5%且放量放宽至≤+4%，放宽档首笔只试探10%、回踩均价吃单未撤再加10%），两重齐即推。背离/联动/评分只加分，强/试探只是置信标注。仅退潮、个股失效、龙头跳水带动板块崩硬拦。盘口吃单须实时确认、不追认旧价。";
+          else statusTxt = "监测中（红色双路径：主线冲击看唯一主线核心联动；分歧低吸凭昨日辨识度+分歧承接+低点抬高独立触发，不等联动齐）：两条路都看两重核心①盘口大单持续吃单或放量扫卖档、价格站稳 ②位置不追高（上限分档：常态距均价≤+2.5%；科创50涨≥+3%或创业板涨≥+2.5%且放量放宽至≤+4%，放宽档首笔只试探10%、回踩均价吃单未撤再加10%），两重齐且任一路径触发即推。评分只排序，强/试探只是置信标注。退潮/冰点/高潮/环境硬拦、个股失效、龙头跳水带动板块崩硬拦。盘口吃单须实时确认、不追认旧价。";
           var html = '<div class="reco-status' + (statusWarn ? " warn" : "") + '">' + statusTxt + "</div>";
           if (list.length) {
             html += '<div class="reco-h">今日已推荐 · 锁定列表<span class="cnt">共 ' + list.length + " 只 · 同股同日只推一次 · 分时反复触动不再重复推</span></div>";
@@ -8958,10 +9089,11 @@ renderP0News();
             : distKind === "below" ? (price / zone.lo - 1) * 100 : 0;
           var rec = recMap[s.it.sym] || null;
           var mark = setupTodayMap[s.it.sym] || null;
+          var dipIdent = dipIdentOf(s.it, s.q); // 昨日辨识度：分歧独立路径身份
           return {
             s: s, sup: sup, bk: sup.book, zone: zone, mark: mark, core: core,
-            distKind: distKind, distPct: distPct,
-            eligible: core.ok && !ebbBlocks(s.it, ebb) && !s.failed && !rec, // 只上主线核心；评分不作门槛
+            distKind: distKind, distPct: distPct, dipIdent: dipIdent,
+            eligible: (core.ok || dipIdent) && !ebbBlocks(s.it, ebb) && !s.failed && !rec, // 主线核心或昨日辨识度；评分不作门槛
             rec: rec, activeRec: !!(rec && !rec.invalidAt),
             stratScore: strat.total, stratParts: strat.parts,
             // 按两重核心接近程度排：已确认最前，硬拦沉底；多策略加权分
@@ -8983,15 +9115,18 @@ renderP0News();
             (info.bk.trendLabel ? " · " + info.bk.trendLabel : "");
         }
         function dipMissingTxt(info) {
-          if (info.core && !info.core.ok) return info.core.why;
           if (info.sup.confirmed) {
-            var gate = (typeof bfStrategyGate === "function") ? bfStrategyGate(info.s.it, info.sup) : { ok: true };
-            if (!gate.ok) return "盘口已确认但低吸策略未触发：" + gate.why +
+            var gate = (typeof bfStrategyGate === "function")
+              ? bfStrategyGate(info.s.it, info.sup, info.s) : { ok: true };
+            if (!gate.ok) return "盘口已确认但红色未触发：" + gate.why +
               (gate.tZone ? "；" + gate.tZone : "");
-            return info.sup.tierLabel + "已确认" +
+            return (gate.path === "dip" ? "分歧低吸独立触发已齐" : info.sup.tierLabel + "已确认") +
               (info.sup.riskList.length ? "，提示：" + info.sup.riskList.join("；") : "");
           }
-          return info.sup.missList.length ? info.sup.missList.join("；") : "两重核心已齐";
+          var miss = info.sup.missList.length ? info.sup.missList.join("；") : "两重核心已齐";
+          if (info.core && !info.core.ok && !info.dipIdent)
+            return info.core.why + "；分歧独立差昨日辨识度/两重核心（" + miss + "）";
+          return miss;
         }
         /* 兼容旧调用：推荐列表已并入首屏大卡（renderDip），此处只保留首屏排序刷新 */
         function renderTodayRecoList() { updatePriority(); }
@@ -9200,18 +9335,36 @@ renderP0News();
               : (r.price > 0 ? r.price * 0.98 : null)
           };
         }
-        /* 已锁定推荐当下还能不能马上买：一条可买主线仍成立且现价仍在
-           买区内才红；环境/主线/联动转绿或冲过买区/跌出买区一律绿写清
-           差什么，锁定记录保留不删。 */
+        /* 已锁定推荐当下还能不能马上买：现价仍在买区内才红。
+           主线路径须一条可买主线仍成立；分歧独立路径锁定后不因
+           联动断而熄灭，只看环境未转退潮/冰点/高潮、指数未深跌，
+           冲过买区/跌出买区/破失效一律绿，锁定记录保留不删。 */
         function recoBuyableNow(r, gate) {
           var lv = recoLevelsOf(r);
-          if (!gate || !gate.ok) {
-            return { ok: false, why: gate ? gate.why : "一条可买主线无法判定，没确认不买", lv: lv };
-          }
-          var dirName = (r.core && r.core.dir) || r.dir || "";
-          if (gate.dir && dirName && dirName !== gate.dir.name) {
-            return { ok: false, why: "只认一条可买主线" + gate.dir.name + "，" + dirName +
-              "已不是唯一主线，不拿替代方向凑", lv: lv };
+          var isDip = r.path === "dip" || (r.strategy && r.strategy.path === "dip");
+          if (isDip) {
+            var envNow = null;
+            try { envNow = bfCompute().env; } catch (e) { envNow = null; }
+            var phaseNow = envNow ? envNow.phase : "无法判定";
+            if (phaseNow === "退潮" || phaseNow === "冰点" || phaseNow === "高潮" ||
+                phaseNow === "无法判定") {
+              return { ok: false, why: "环境" + phaseNow +
+                "，分歧低吸不再支持买入，锁定记录保留", lv: lv };
+            }
+            var shN = quotes["sh000001"], cybN = quotes["sz399006"];
+            if ((shN && isFinite(shN.pct) && shN.pct <= -1.5) ||
+                (cybN && isFinite(cybN.pct) && cybN.pct <= -2.5)) {
+              return { ok: false, why: "指数深跌，环境不支持买入，锁定记录保留", lv: lv };
+            }
+          } else {
+            if (!gate || !gate.ok) {
+              return { ok: false, why: gate ? gate.why : "一条可买主线无法判定，没确认不买", lv: lv };
+            }
+            var dirName = (r.core && r.core.dir) || r.dir || "";
+            if (gate.dir && dirName && dirName !== gate.dir.name) {
+              return { ok: false, why: "只认一条可买主线" + gate.dir.name + "，" + dirName +
+                "已不是唯一主线，不拿替代方向凑", lv: lv };
+            }
           }
           if (lv.price === null || lv.price === undefined) {
             return { ok: false, why: "现价无法判定，不拿旧价冒充", lv: lv };
@@ -9248,18 +9401,23 @@ renderP0News();
           var live = (q && isFinite(q.price) && r.price > 0) ? (q.price / r.price - 1) * 100 : null;
           var tierTxt = r.tierLabel || (r.tier === "trial" ? "试探推荐" : r.tier === "strong" ? "强推荐" : "推荐");
           var invalid = !!r.invalidAt;
+          var isDipRec = r.path === "dip" || (r.strategy && r.strategy.path === "dip");
           var cardCls = invalid ? " off" : r.tier === "trial" ? " trial" : " triggered";
           var statusCls = invalid ? "off" : r.tier === "trial" ? "trial" : "triggered";
           var statusTxt = invalid ? tierTxt + " · 已失效" : tierTxt;
           var reason = invalid
             ? "已失效 " + escHtml(String(r.invalidTime || "").slice(0, 5)) + (r.invalidWhy ? " · " + escHtml(r.invalidWhy) : "")
-            : escHtml(r.entryPath || "量来吃卖档站稳") + " · 位置不追高" +
+            : escHtml((isDipRec ? "分歧低吸独立触发 · " : "") +
+                (r.entryPath || "量来吃卖档站稳")) + " · 位置不追高" +
               (typeof r.vsVwapPct === "number" && isFinite(r.vsVwapPct) ? " · 距均价 " + fmtSigned(r.vsVwapPct) : "");
           var coreNow = recoCoreGate(r.sym);
-          var roleShort = coreNow.role === "容量中军" ? "中军"
-            : coreNow.role === "300/20cm弹性" ? "弹性核心" : coreNow.role;
-          var dirTxt = (coreNow.dir ? coreNow.dir.name : directionOfSym(r.sym, r.dir)) +
-            (roleShort ? "·" + roleShort : "");
+          var roleNow = coreNow.ok ? coreNow.role
+            : (r.core && r.core.role) || (isDipRec ? "昨日辨识度" : "");
+          var roleShort = roleNow === "容量中军" ? "中军"
+            : roleNow === "300/20cm弹性" ? "弹性核心" : roleNow;
+          var dirTxt = ((coreNow.ok && coreNow.dir) ? coreNow.dir.name
+              : (r.core && r.core.dir) || directionOfSym(r.sym, r.dir)) +
+            (roleShort ? "·" + roleShort : "") + (isDipRec ? "·分歧独立" : "");
           // 点位横虚线：推荐价 + 买区上下沿 + 失效位（锁定计划优先，缺计划按同套点位推导，仍缺只标推荐价/失效−2%）
           var lv = (r.plan && isFinite(r.plan.buyZoneLow)) ? r.plan : null;
           if (!lv && typeof planLevelsFor === "function") {
@@ -9324,7 +9482,6 @@ renderP0News();
           if (cardBox) setHtmlIfChanged(cardBox, dipNoneHtml());
         }
         function renderDip(scored, ebb, recoList) {
-          renderStratLine(); // 多策略动态权重一行小字，随环境/竞价时段切换
           var cardBox = document.getElementById("dipCard");
           var listBox = document.getElementById("dipList");
           if (!cardBox) return;
@@ -9337,6 +9494,7 @@ renderP0News();
           if (hint) setTextIfChanged(hint, "推荐看上方大卡 · 这里只看评分排序");
           var infos = (scored || []).map(function (s) { return dipInfoOf(s, ebb, recMap); });
           lastDipInfos = infos;
+          renderStratPanel(infos, ebb); // 策略面板常显：五套权重/最高分候选/分数条增量跳动
           var fresh = infos.filter(function (x) { return !x.rec; });
           var eligible = fresh.filter(function (x) { return x.eligible; })
             .sort(function (a, b) { return (b.closeKey - a.closeKey) || (b.s.total - a.s.total); });
@@ -9344,18 +9502,20 @@ renderP0News();
           try { mlGate = mainlineBuyGate(); } catch (e) { mlGate = null; }
           var eligibleTop = (mlGate && mlGate.dir)
             ? eligible.filter(function (x) {
-                return x.core.dir && x.core.dir.name === mlGate.dir.name;
+                return x.dipIdent || (x.core.dir && x.core.dir.name === mlGate.dir.name);
               })
             : eligible;
-          // 走马灯：已推荐（核心）在前，唯一主线核心候选随后，非核心/替代方向不上
+          // 走马灯：已推荐在前，主线核心与昨日辨识度分歧候选随后
           setTickerItems(todayRecs.map(tickerRecoItem).concat(eligibleTop.slice(0, 5).map(function (info) {
             return { sym: info.s.it.sym, name: info.s.it.name, kind: "cand",
               status: (info.core.dir ? info.core.dir.name : directionOf(info.s.it)) + "·" +
-                (info.core.role === "容量中军" ? "中军" : info.core.role === "300/20cm弹性" ? "弹性核心" : info.core.role) + "候选" };
+                (info.core.role === "容量中军" ? "中军" : info.core.role === "300/20cm弹性" ? "弹性核心"
+                  : info.core.role || "分歧辨识度") + "候选" };
           })));
-          // 1) 推荐区只推支持买入：已锁定、一条可买主线仍成立且现价仍在
-          //    买区马上能买，才红色大字横幅+大卡；不支持买入内部照算，
-          //    版面只留一行小字，不列最接近核心、不写差什么、不占版面。
+          // 1) 推荐区只推支持买入：已锁定且现价仍在买区马上能买
+          //    （主线路径联动仍成立，或分歧独立触发后环境未转退潮），
+          //    才红色大字横幅+大卡；不支持买入内部照算，版面只留
+          //    一行小字，不列最接近核心、不写差什么、不占版面。
           var activeRecs = todayRecs.filter(function (r) { return !r.invalidAt; })
             .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
           var buyable = activeRecs.map(function (r) {
@@ -9365,13 +9525,21 @@ renderP0News();
           if (buyable.length) {
             // 推荐只给一只：横幅与大卡只报最先锁定的可买那只，不多只并列
             var bx = buyable[0], blv = bx.chk.lv;
+            var bxDip = bx.r.path === "dip" ||
+              (bx.r.strategy && bx.r.strategy.path === "dip");
+            var bxDir = (bx.r.core && bx.r.core.dir) || bx.r.dir ||
+              (mlGate && mlGate.dir ? mlGate.dir.name : "");
             setHtmlIfChanged(cardBox, recoHeroHtml(bx.r));
-            setBuyBanner(true, "支持买入：" + escHtml(mlGate.dir.name) + "·" +
+            setBuyBanner(true, "支持买入：" + escHtml(bxDir) +
+              (bxDip ? "·分歧低吸" : "") + "·" +
               bbPriceLine(bx.r.name, bx.r.code, blv.price, blv.buyLo, blv.buyHi, blv.stop),
               escHtml(String(bx.r.time || "").slice(0, 5)) + " 已推荐，推荐价" +
               '<span class="bb-px">' + fmtPrice(bx.r.price) + "元</span>。" +
-              escHtml(mlGate.why) +
-              "，前排核心只推这一只，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
+              escHtml(bxDip
+                ? ((bx.r.strategy && bx.r.strategy.trigger) ||
+                   "分歧低吸独立触发：昨日辨识度＋分歧承接＋低点抬高＋量来吃卖档站稳，不等联动齐")
+                : (mlGate ? mlGate.why : "")) +
+              "，只推这一只，现价在买区马上能买；按买入价买，跌破失效位不买；下方分时横虚线只是辅助对照。");
           } else {
             setBuyBanner(false);
             setHtmlIfChanged(cardBox, dipNoneHtml());
@@ -9727,7 +9895,7 @@ renderP0News();
           }
           function cardHtml(s, rank) {
             var q = s.q;
-            var dipCond = "所属方向：" + directionOf(s.it) + "；只上主线核心：先过核心门槛（强/中主线龙头/容量中军/弹性核心、强弱榜靠前且为强），再看盘口大单持续吃单或放量扫卖档站稳 + 位置不追高（常态距均价≤+2.5%，强势放宽≤+4%）；非核心不上，背离/联动/评分只加分";
+            var dipCond = "所属方向：" + directionOf(s.it) + "；红色双路径：主线核心联动齐，或昨日辨识度分歧承接独立触发；两条路都须盘口大单持续吃单或放量扫卖档站稳 + 位置不追高（常态距均价≤+2.5%，分歧独立≤+1.5%）；评分只排序";
             var failCond = (s.it.sym === XUANJI.sym)
               ? "跌破 5.83 或日内低点 " + fmtPrice(q.low) + " 且放量收不回，放弃低吸"
               : "跌破日内低点 " + fmtPrice(q.low) + " 且放量收不回，放弃低吸";
@@ -10648,11 +10816,14 @@ renderP0News();
             var it = nmWatch[p.sym] || { sym: p.sym, name: p.name, code: p.code, theme: p.theme, dir: p.theme, role: p.role };
             var s = scoreStock(it);
             var core = recoCoreGate(p.sym);
-            if (!core.ok) {
-              stat = '<span class="nm-support">观察中 · 非主线核心不上推荐（' + escHtml(core.why) + '）</span>';
-            } else if (s) {
+            if (s) {
               var sup = evalSupport(it, s);
-              if (sup.confirmed) stat = '<span class="nm-support done">' + escHtml(sup.tierLabel) + '已确认 · 待推荐池发布' + (sup.riskList.length ? '，提示：' + escHtml(sup.riskList.join("；")) : '') + '</span>';
+              var gateNm = sup.confirmed ? bfStrategyGate(it, sup, s) : null;
+              if (gateNm && gateNm.ok) stat = '<span class="nm-support done">' +
+                (gateNm.path === "dip" ? "分歧低吸独立触发已齐" : escHtml(sup.tierLabel) + '已确认') +
+                ' · 待推荐池发布' + (sup.riskList.length ? '，提示：' + escHtml(sup.riskList.join("；")) : '') + '</span>';
+              else if (!core.ok && !dipIdentOf(it, s.q))
+                stat = '<span class="nm-support">观察中 · 非主线核心且无昨日辨识度不上推荐（' + escHtml(core.why) + '）</span>';
               else if (sup.downgrade) stat = '<span class="nm-support">硬拦不推 · ' + escHtml(sup.downgradeWhy) + '</span>';
               else stat = '<span class="nm-support">观察中 · 等两重核心 ' + sup.gateCount + '/2，缺：' + escHtml(sup.missList.join("；")) + ' · 评分 ' + s.total + '（仅参考）</span>';
             } else stat = '<span class="nm-support na">观察中 · 两重核心判定数据不足</span>';
@@ -10762,7 +10933,7 @@ renderP0News();
           });
           var html = '<div class="nm-verdict' + verdictCls + '">' + escHtml(verdict) + '</div>' + routesHtml + blocks +
             (locked.length || cands.length
-              ? '<div class="nm-note">观察池个股已接入实时行情与两重核心判定，点个股看分时/日K；只上主线核心：先过核心门槛，再看盘口吃单/扫卖档站稳+位置不过热才进推荐池锁定，非核心不上，背离/联动/评分只加分。</div>'
+              ? '<div class="nm-note">观察池个股已接入实时行情与两重核心判定，点个股看分时/日K；主线核心联动齐，或昨日辨识度分歧承接独立触发，再加盘口吃单/扫卖档站稳+位置不过热才进推荐池锁定；评分只排序。</div>'
               : "");
           if (html !== nmRenderSig) {
             nmRenderSig = html;
@@ -11962,6 +12133,72 @@ renderP0News();
           });
           return Math.round(total * 10) / 10;
         }
+
+        // 策略面板每套最高分候选：同分按加权总分、再按代码定序，
+        // tick 级等分不来回换人；全零分不硬凑候选（缺数/未触发）。
+        function stratTopOf(list, key) {
+          var best = null;
+          (list || []).forEach(function (x) {
+            if (!x || x.failed || x.ebbBlock) return;
+            var sc = x.parts && typeof x.parts[key] === "number" ? x.parts[key] : null;
+            if (sc === null || !isFinite(sc)) return;
+            var cand = { sym: x.sym, name: x.name, code: x.code, price: x.price,
+              pct: x.pct, score: Math.round(sc * 10) / 10,
+              total: typeof x.total === "number" && isFinite(x.total) ? x.total : 0,
+              tag: x.tag || "", tagCls: x.tagCls || "" };
+            if (!best || cand.score > best.score ||
+                (cand.score === best.score && cand.total > best.total) ||
+                (cand.score === best.score && cand.total === best.total &&
+                 String(cand.sym) < String(best.sym))) best = cand;
+          });
+          return best && best.score > 0 ? best : null;
+        }
+        // 分歧低吸独立触发（操盘手自定门槛，取代旧「联动齐才红」）：
+        // 昨日辨识度 + 今日分歧有量承接 + 低点抬高 + 量来吃卖档站稳
+        // 即可推红，不再要求唯一主线/梯队热度/核心联动齐；主线冲击
+        // 仍走联动路径。保留：两重核心（confirmed）、不追高（距均价
+        // ≤+1.5%、涨幅≤7%、贴高点/贴涨停不追）、环境硬拦（退潮/
+        // 冰点/高潮/流动性硬拦/指数深跌）、没量不推（成交≥1亿）、
+        // 个股失效与方向退潮不接。缺数 fail-closed 标无法判定。
+        function dipIndependentOf(inp) {
+          inp = inp || {};
+          function num(v) { return typeof v === "number" && isFinite(v); }
+          var miss = [];
+          if (inp.phase === "退潮" || inp.phase === "冰点" || inp.phase === "高潮")
+            miss.push("环境" + inp.phase + "不低吸");
+          else if (!inp.phase || inp.phase === "无法判定")
+            miss.push("环境无法判定，没确认不买");
+          if (inp.hardBlock) miss.push(inp.hardBlockTxt || "环境硬拦，不新开仓");
+          if (inp.indexWeak) miss.push("指数深跌，环境不支持新开仓");
+          if (inp.indexUnknown) miss.push("指数行情无法判定，没确认不买");
+          if (inp.dirDead) miss.push("所属方向总龙头挂掉/退潮，不接");
+          if (inp.ebbBlock) miss.push("退潮方向不低吸");
+          if (inp.failed) miss.push("个股已失效，不推");
+          var ident = (num(inp.yestPct) && inp.yestPct >= 5.5) ||
+            (num(inp.yestPct) && inp.yestPct >= 4 && num(inp.amtWan) && inp.amtWan >= 30000) ||
+            (num(inp.board) && inp.board >= 2);
+          if (!ident) miss.push(num(inp.yestPct)
+            ? "昨日辨识度不足（昨涨" + inp.yestPct.toFixed(1) + "%，须≥5.5%或≥4%且成交≥3亿）"
+            : "昨日辨识度无法判定（日K未到，不拿旧数凑）");
+          if (!num(inp.amtWan) || inp.amtWan < 10000)
+            miss.push("今日成交额" + (num(inp.amtWan) ? "不足1亿" : "无法判定") + "，没量不推");
+          var divergence = (num(inp.pullback) && inp.pullback >= 0.8) ||
+            (num(inp.pullback) && inp.pullback >= 0.3 && num(inp.vsVwap) && inp.vsVwap <= 0.5);
+          if (!divergence) miss.push("今日未分歧（贴高点不追，等回落承接）");
+          if (!inp.lowRaise) miss.push("低点未抬高（反弹未守住一半）");
+          if (!(inp.volPrice || inp.pullbackHold || inp.bigEat || inp.bookSweep))
+            miss.push("分歧承接形态未齐（量价/回踩承接未现）");
+          if (!inp.confirmed) miss.push("两重核心未齐（量来吃卖档站稳＋位置不追高）");
+          if (!num(inp.vsVwap)) miss.push("距均价无法判定，位置没确认不买");
+          else if (inp.vsVwap > 1.5)
+            miss.push("距均价+" + inp.vsVwap.toFixed(1) + "%过热，分歧位置不追高（须≤+1.5%）");
+          if (!num(inp.pct)) miss.push("涨幅无法判定，不买");
+          else if (inp.pct > 7) miss.push("涨幅已高（+" + inp.pct.toFixed(1) + "%），追高不推");
+          else if (inp.pct < -6) miss.push("跌幅过深（" + inp.pct.toFixed(1) + "%），接飞刀不推");
+          if (num(inp.distLimit) && inp.distLimit <= 0.5)
+            miss.push("贴涨停买不进/一致不追");
+          return { ok: !miss.length, miss: miss, ident: !!ident };
+        }
         /*STRAT-PURE-END*/
         var stratWeightCache = { at: 0, val: null };
         var stratAucVolCache = { at: 0, store: null };
@@ -11983,13 +12220,199 @@ renderP0News();
           stratWeightCache = { at: Date.now(), val: val };
           return val;
         }
-        function renderStratLine() {
-          var el = document.getElementById("stratLine");
-          if (!el) return;
+        /* ---------- 策略面板渲染（增量更新，不重建 DOM） ----------
+           每批行情只改文字/条宽/主导高亮，行高与列宽固定，
+           分数条 width 过渡动态跳动，版面不跳；绿色时常显。 */
+        function renderStratPanel(infos, ebb) {
+          var panel = document.getElementById("stratPanel");
+          if (!panel) return;
           var sw = stratWeightsNow(), w = sw.weights;
-          setHtmlIfChanged(el, "多策略动态 · " + escHtml(sw.regime) +
-            " · 当前主导 <b>" + escHtml(sw.dominant) + "</b> · " +
-            STRAT_KEYS.map(function (k) { return STRAT_SHORT[k] + w[k] + "%"; }).join(" "));
+          var envKnown = sw.regime.indexOf("环境无法判定") !== 0;
+          var regimeEl = document.getElementById("stratRegime");
+          if (regimeEl) {
+            var envEl = regimeEl.querySelector('[data-role="env"]');
+            var domEl = regimeEl.querySelector('[data-role="dom"]');
+            var stateEl = regimeEl.querySelector('[data-role="state"]');
+            if (envEl) setTextIfChanged(envEl, sw.regime);
+            if (domEl) setTextIfChanged(domEl, envKnown ? sw.dominant : "待判定");
+            if (stateEl) {
+              var ageSec = lastOkAt ? (Date.now() - lastOkAt.getTime()) / 1000 : null;
+              var stateTxt = paused ? "已暂停 · 分数冻结"
+                : !isTrading() ? marketPhase() + " · 按最近行情"
+                : (!lastOkAt || ageSec > 20 || quoteHealth.state === "fail")
+                  ? "行情未连通 · 无法判定"
+                  : "实时打分 · " + fmtClock(lastQuoteTime || lastOkAt).slice(0, 5);
+              setTextIfChanged(stateEl, stateTxt);
+            }
+          }
+          var list = (infos || []).filter(function (x) { return x && x.s && x.s.it && x.s.q; })
+            .map(function (x) {
+              var ident = dipIdentOf(x.s.it, x.s.q);
+              return { sym: x.s.it.sym, name: x.s.it.name, code: x.s.it.code,
+                price: x.s.q.price, pct: x.s.q.pct, parts: x.stratParts,
+                total: x.stratScore, failed: !!x.s.failed,
+                ebbBlock: ebbBlocks(x.s.it, ebb),
+                tag: x.rec ? "已推荐" : (x.core && x.core.ok) ? "核心"
+                  : ident ? "分歧辨识度" : "观察",
+                tagCls: x.rec || (x.core && x.core.ok) ? "core" : ident ? "dip" : "" };
+            });
+          var maxW = 0;
+          STRAT_KEYS.forEach(function (k) { if (w[k] > maxW) maxW = w[k]; });
+          panel.querySelectorAll(".strat-row").forEach(function (row) {
+            var key = row.getAttribute("data-strat");
+            if (!key || !STRAT_LABELS[key]) return;
+            var top = stratTopOf(list, key);
+            var isDom = envKnown && w[key] === maxW;
+            if (row.classList.contains("dom") !== isDom) row.classList.toggle("dom", isDom);
+            var wEl = row.querySelector('[data-role="weight"]');
+            if (wEl && wEl._w !== w[key]) {
+              wEl._w = w[key];
+              wEl.innerHTML = "权重 <b>" + w[key] + "%</b>";
+            }
+            var scoreTxt = top ? top.score.toFixed(1) : (list.length ? "0.0" : "—");
+            var sEl = row.querySelector('[data-role="score"]');
+            if (sEl && sEl._v !== scoreTxt) {
+              sEl._v = scoreTxt;
+              sEl.innerHTML = scoreTxt + "<small>分</small>";
+            }
+            var fill = row.querySelector('[data-role="fill"]');
+            var pctW = top ? Math.max(0, Math.min(100, top.score)) : 0;
+            if (fill && Math.abs((fill._w || 0) - pctW) > 0.05) {
+              fill._w = pctW;
+              fill.style.width = pctW.toFixed(1) + "%";
+            }
+            var candEl = row.querySelector('[data-role="cand"]');
+            if (candEl) {
+              var candHtml = top
+                ? "最高分 <b>" + escHtml(top.name) + "</b> " + escHtml(top.code || "") +
+                  " · " + fmtPrice(top.price) + ' <span class="' + cls(top.pct) + '">' +
+                  fmtPct(top.pct) + '</span> <span class="sc-tag ' + top.tagCls + '">' +
+                  escHtml(top.tag) + "</span>"
+                : list.length ? "最高分候选 · 暂无得分（缺数/未触发）"
+                : "最高分候选 · 等待行情";
+              setHtmlIfChanged(candEl, candHtml);
+            }
+            if (top) {
+              if (row.getAttribute("data-dip-sym") !== top.sym)
+                row.setAttribute("data-dip-sym", top.sym);
+              row.setAttribute("role", "button");
+              row.setAttribute("tabindex", "0");
+              row.setAttribute("aria-label", STRAT_LABELS[key] + "权重" + w[key] +
+                "%，最高分候选" + top.name + " " + top.score.toFixed(1) + "分，点开看分时日K");
+            } else {
+              row.removeAttribute("data-dip-sym");
+              row.removeAttribute("role");
+              row.removeAttribute("tabindex");
+              row.setAttribute("aria-label", STRAT_LABELS[key] + "权重" + w[key] + "%，暂无得分候选");
+            }
+          });
+        }
+        /* ---------- 分歧低吸独立触发：证据采集 ----------
+           昨日辨识度读日K（动态候选缺日K时按需补拉，当日只拉一次）；
+           其余证据与两重核心同源（evalSupport），不另造口径。 */
+        var dipKlineTried = {};
+        function dipYestPct(sym) {
+          var ser = klineData[sym];
+          if (!ser || ser.length < 2) return null;
+          var yi = ser[ser.length - 1].d === beijingToday() ? ser.length - 2 : ser.length - 1;
+          if (yi < 1 || !(ser[yi].c > 0) || !(ser[yi - 1].c > 0)) return null;
+          return (ser[yi].c / ser[yi - 1].c - 1) * 100;
+        }
+        function dipMaybeFetchKline(it, q) {
+          if (!it || klineData[it.sym]) return;
+          if (!q || !isFinite(q.amtWan) || q.amtWan < 10000) return;
+          // 只给有分歧低吸潜力的补拉日K，避免请求风暴挤占实时行情
+          if (!isFinite(q.pct) || q.pct > 7 || q.pct < -6) return;
+          if (!(isFinite(q.high) && q.high > 0 && isFinite(q.price) &&
+                (q.high - q.price) / q.high * 100 >= 0.3)) return;
+          var today = beijingToday();
+          if (dipKlineTried[it.sym] === today) return;
+          dipKlineTried[it.sym] = today;
+          var delay = (Object.keys(dipKlineTried).length % 20) * 250;
+          setTimeout(function () {
+            try { fetchKline(it.sym, false); } catch (e) {}
+          }, delay);
+        }
+        function dipIdentOf(it, q) {
+          var y = dipYestPct(it.sym);
+          if (y === null) { dipMaybeFetchKline(it, q); return false; }
+          return y >= 5.5 || (y >= 4 && q && isFinite(q.amtWan) && q.amtWan >= 30000);
+        }
+        function dipEvidenceOf(it, sup, s, core) {
+          var q = quotes[it.sym] || (s && s.q) || {};
+          var bf = null;
+          try { bf = bfCompute(); } catch (e) { bf = null; }
+          var env = bf && bf.env ? bf.env : {};
+          var sh = quotes["sh000001"], cyb = quotes["sz399006"];
+          var shPct = sh && isFinite(sh.pct) ? sh.pct : null;
+          var cybPct = cyb && isFinite(cyb.pct) ? cyb.pct : null;
+          var keys = {};
+          if (sup && sup.items) sup.items.forEach(function (x) { keys[x.key] = true; });
+          var board = null, dirDead = !!(core && core.dir && core.dir.leaderDead);
+          ((bf && bf.dirs) || []).forEach(function (d) {
+            (d.members || []).forEach(function (m) {
+              if (m.sym === it.sym) {
+                if (m.board !== null && m.board !== undefined) board = m.board;
+                if (d.leaderDead) dirDead = true;
+              }
+            });
+          });
+          var hardTxt = "";
+          try { hardTxt = envHardBlock(env) || ""; } catch (e2) { hardTxt = ""; }
+          var distLimit = s && isFinite(s.distLimit) ? s.distLimit : null;
+          if (distLimit === null && isFinite(q.price) && q.price > 0 &&
+              isFinite(q.prevClose) && q.prevClose > 0) {
+            var code = String(it.code || "");
+            var rate = (code.indexOf("300") === 0 || code.indexOf("301") === 0 ||
+              code.indexOf("688") === 0) ? 0.20 : 0.10;
+            distLimit = (q.prevClose * (1 + rate) / q.price - 1) * 100;
+          }
+          if (dipYestPct(it.sym) === null) dipMaybeFetchKline(it, q);
+          var ebbNow = false;
+          try { ebbNow = isEbb(); } catch (e3) { ebbNow = false; }
+          return {
+            phase: env.phase || "无法判定",
+            hardBlock: !!hardTxt, hardBlockTxt: hardTxt,
+            indexWeak: (shPct !== null && shPct <= -1.5) || (cybPct !== null && cybPct <= -2.5),
+            indexUnknown: shPct === null || cybPct === null,
+            dirDead: dirDead, ebbBlock: ebbBlocks(it, ebbNow),
+            failed: !!(s && s.failed),
+            yestPct: dipYestPct(it.sym), board: board,
+            amtWan: isFinite(q.amtWan) ? q.amtWan : null,
+            pullback: (isFinite(q.high) && q.high > 0 && isFinite(q.price))
+              ? (q.high - q.price) / q.high * 100 : null,
+            vsVwap: sup && typeof sup.vsVwapPct === "number" ? sup.vsVwapPct : null,
+            pct: isFinite(q.pct) ? q.pct : null,
+            lowRaise: !!keys.lowraise, volPrice: !!keys.volprice,
+            pullbackHold: !!keys.pullback,
+            bigEat: !!(sup && sup.bigEat), bookSweep: !!(sup && sup.bookSweepOk),
+            confirmed: !!(sup && sup.confirmed), distLimit: distLimit
+          };
+        }
+        function dipIndependentGate(it, sup, s, core, mainGate) {
+          var ev = dipEvidenceOf(it, sup, s, core);
+          var res = dipIndependentOf(ev);
+          if (!res.ok) return { ok: false, path: "dip", miss: res.miss, ev: ev,
+            why: "分歧独立差：" + res.miss.join("、") };
+          var dirName = core && core.dir ? core.dir.name : directionOf(it);
+          var role = core && core.ok ? core.role : "昨日辨识度";
+          var coreOut = core && core.ok ? core
+            : { ok: true, why: "", dip: true, role: role,
+                dir: { name: dirName, grade: core ? core.grade || "" : "", members: [] },
+                grade: core ? core.grade || "" : "", label: "分歧", score: 70, rank: 2,
+                dataKnown: true, identityClear: true };
+          var trigger = "分歧低吸独立触发（不等核心联动齐" +
+            (mainGate && mainGate.stage ? "，主线路径卡在" + mainGate.stage : "") +
+            "）：昨日辨识度" + (ev.yestPct !== null && ev.yestPct !== undefined
+              ? "昨涨" + ev.yestPct.toFixed(1) + "%" : ev.board + "连板身位") +
+            "，今日较高点回落" +
+            ev.pullback.toFixed(1) + "%、低点抬高、成交" +
+            (ev.amtWan / 10000).toFixed(1) + "亿有量承接，量来吃卖档站稳，距均价" +
+            fmtSigned(ev.vsVwap) + "不追高";
+          return { ok: true, path: "dip", dir: coreOut.dir, role: role, core: coreOut,
+            trigger: trigger, ev: ev, miss: [],
+            invalid: "跌破均价且放量砸买档 / 跌破推荐价−2% / 跌回日内低点低点抬高失效 / 环境转退潮",
+            tZone: bfTZone(it, quotes[it.sym] ? quotes[it.sym].price : null) };
         }
         function stratAucVolStore() {
           if (stratAucVolCache.store && Date.now() - stratAucVolCache.at < 5000) {
@@ -12332,9 +12755,11 @@ renderP0News();
             (env.shiftWhy ? "；变盘（" + env.shiftWhy + "）已切周期重判" : "") +
             (env.suppress ? "；" + env.suppressWhy + "，仓位预期已下调、只做分歧低吸" : ""), "通过");
         }
-        function bfStrategyGate(it, sup) {
+        // 主线冲击路径：核心身份→唯一主线→核心联动→分歧位置→竞价买区，
+        // 联动不齐不红（与分歧低吸独立路径并行，见 bfStrategyGate）。
+        function bfMainlineGate(it, sup) {
           var bf = bfCompute();
-          var core = recoCoreGate(it.sym); // 先过核心门槛，非核心不进低吸判定
+          var core = recoCoreGate(it.sym); // 主线路径先过核心门槛
           var dir = core.dir, role = core.role;
           var q = quotes[it.sym];
           if (!core.ok) return { ok: false, why: core.why, dir: dir, role: role, core: core };
@@ -12457,6 +12882,21 @@ renderP0News();
             "总龙头挂掉、核心补跌整线降级或环境转退潮末端";
           return { ok: true, why: "", dir: dir, role: role, core: core, mlGate: mlGate, trigger: trigger, invalid: invalid,
             reselected: reselected, tZone: bfTZone(it, q ? q.price : null) };
+        }
+        // 红色双路径总门：主线冲击仍看联动；主线路径卡住时再验
+        // 分歧低吸独立触发（昨日辨识度+分歧承接+低点抬高+吃卖档站稳），
+        // 过了即红、不等联动齐。两条路都保留两重核心与不追高，
+        // 环境硬拦/退潮/冰点/高潮两条路都不放行。
+        function bfStrategyGate(it, sup, s) {
+          var main = bfMainlineGate(it, sup);
+          if (main.ok) { main.path = "mainline"; return main; }
+          var dip = dipIndependentGate(it, sup, s || null, main.core || null, main.mlGate || main);
+          if (dip.ok) return dip;
+          main.path = "";
+          main.dipMiss = dip.miss;
+          main.why = (main.why || "主线路径未触发") + "；" + dip.why;
+          if (!main.tZone && dip.tZone) main.tZone = dip.tZone;
+          return main;
         }
         function bfMetric(k, v, s, na) {
           return '<div class="env-metric"><div class="k">' + k + '</div><div class="v' + (na ? " na" : "") + '">' +
@@ -12626,10 +13066,12 @@ renderP0News();
             return fail("主线核心无法判定（数据未齐），不上推荐");
           }
         }
-        // 已锁定推荐显示同门校验：非核心记录不上推荐卡/走马灯/计数
+        // 已锁定推荐显示同门校验：主线核心或分歧独立触发的记录上卡；
+        // 非核心且非分歧独立的旧记录不上推荐卡/走马灯/计数
         function recoCoreOnly(list) {
           return (list || []).filter(function (r) {
-            return r && r.sym && recoCoreGate(r.sym).ok;
+            return r && r.sym && (r.path === "dip" ||
+              (r.strategy && r.strategy.path === "dip") || recoCoreGate(r.sym).ok);
           });
         }
         // 接近触发：两重已齐/盘口已吃单站稳，或位置不追高且已有吃单/布档迹象。
@@ -13754,7 +14196,7 @@ renderP0News();
             return;
           }
           var x = best.x, bk = x.bk, sup = x.sup, it = x.s.it, q = x.s.q;
-          var gate = bfStrategyGate(it, sup);
+          var gate = bfStrategyGate(it, sup, x.s);
           var isCore = !!coreSyms[it.sym];
           if (badge) {
             badge.textContent = sup.confirmed && gate.ok ? "低吸触发已齐" : isCore ? "核心承接观察" : "非核心·不低吸";
@@ -15227,10 +15669,17 @@ renderP0News();
                   distLimit: isFinite(lp) && q.price > 0 ? (lp / q.price - 1) * 100 : NaN };
           }
           var core = recoCoreGate(chart.it.sym);
-          if (!core.ok) return " · 非主线核心不上推荐（" + core.why + "）";
           var sup = evalSupport(chart.it, s);
-          if (sup.confirmed) return " · " + sup.tierLabel + "已确认（主线核心+两重核心齐：" + sup.entryPath + "）" +
-            (sup.riskList.length ? "，提示：" + sup.riskList.join("；") : "");
+          if (sup.confirmed) {
+            var gateCh = bfStrategyGate(chart.it, sup, s.failed !== undefined ? s : null);
+            if (gateCh.ok) return " · " + (gateCh.path === "dip"
+              ? "分歧低吸独立触发已齐（昨日辨识度+分歧承接+低点抬高+吃卖档站稳，不等联动齐）"
+              : sup.tierLabel + "已确认（主线核心联动+两重核心齐：" + sup.entryPath + "）") +
+              (sup.riskList.length ? "，提示：" + sup.riskList.join("；") : "");
+            return " · 两重核心已齐但红色未触发：" + gateCh.why;
+          }
+          if (!core.ok && !dipIdentOf(chart.it, q))
+            return " · 非主线核心且无昨日辨识度不上推荐（" + core.why + "）";
           return " · 两重核心：" + sup.gateTxt + "，缺：" + sup.missList.join("；");
         }
         function updateChartStatus() {
@@ -15386,7 +15835,8 @@ renderP0News();
           }
           var rec = null;
           dedupeRecoList(loadRecoStore()[day] || []).forEach(function (r) {
-            if (r.sym === sym && day === beijingToday() && !recoCoreGate(sym).ok) return; // 非核心不上推荐标记
+            if (r.sym === sym && day === beijingToday() && r.path !== "dip" &&
+                !(r.strategy && r.strategy.path === "dip") && !recoCoreGate(sym).ok) return; // 非核心且非分歧独立不上推荐标记
             if (r.sym === sym) rec = r;
           });
           if (rec && rec.price > 0) {
@@ -15947,7 +16397,7 @@ renderP0News();
           });
         });
         /* ---------- 低吸大卡 / 候选行 / 新主线选股 / 操盘手行：点开分时日K ---------- */
-        ["dipWrap", "nmWrap", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
+        ["dipWrap", "stratPanel", "nmWrap", "p0WatchPanel", "strengthWrap", "coreWrap", "supportWrap"].forEach(function (id) {
           var wrapEl = document.getElementById(id);
           if (!wrapEl) return;
           wrapEl.addEventListener("click", function (ev) {
