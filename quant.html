@@ -65,13 +65,6 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .fresh{font-size:11px;color:var(--faint);margin-top:2px;font-family:var(--mono)}
 .fresh.bad{color:var(--amber);font-weight:700}
 
-/* ===== 滚动条 ===== */
-.ticker{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#070c16;padding:7px 0;white-space:nowrap}
-.ticker-track{display:inline-block;animation:tick 46s linear infinite;will-change:transform}
-.ticker:hover .ticker-track{animation-play-state:paused}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.tk{display:inline-block;margin:0 16px;font-size:13px}
-.tk b{font-weight:600}.tk .num{margin-left:6px;font-weight:700}
 
 /* ===== 指数 ===== */
 .indices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -112,13 +105,20 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .tag.red{background:var(--red);color:#fff;box-shadow:0 0 16px rgba(255,46,77,.6)}
 .tag.amber{background:rgba(255,176,32,.16);color:var(--amber);border:1px dashed rgba(255,176,32,.6)}
 .tag.grey{background:rgba(125,144,181,.14);color:var(--dim);border:1px solid var(--line2)}
+.tag.green{background:rgba(0,214,143,.16);color:#7df0c4;border:1px solid rgba(0,214,143,.6)}
 .mainbuy .stock{font-size:clamp(30px,4vw,46px);font-weight:900;line-height:1.15;margin-top:9px}
+.verdictbig{font-size:clamp(36px,4.8vw,54px);font-weight:900;line-height:1.1}
+.stocksub{font-size:clamp(20px,2.6vw,30px);font-weight:900;margin-left:14px;vertical-align:6px}
+.mainbuy.nobuy{border-color:rgba(0,214,143,.6);background:linear-gradient(135deg,rgba(0,214,143,.13),rgba(0,214,143,.03) 55%,var(--panel));box-shadow:0 0 36px rgba(0,214,143,.16),inset 0 1px 0 rgba(255,255,255,.06)}
+.mainbuy.nobuy::after{content:"NO BUY";color:rgba(0,214,143,.08)}
+.mainbuy.nobuy .why{color:#b9f2dc}
 .mainbuy .stock .code{font-family:var(--mono);font-size:.52em;color:var(--dim);font-weight:700;margin-left:10px}
 .mainbuy .why{font-size:13px;color:#ffc9d2;margin-top:5px;line-height:1.55;max-width:92%}
 .kvrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px;position:relative;z-index:1}
 .kv{background:rgba(5,8,15,.55);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 11px}
 .kv .k{font-size:11px;color:var(--dim);letter-spacing:.12em}
 .kv .v{font-family:var(--mono);font-size:clamp(17px,2vw,24px);font-weight:800;margin-top:2px}
+.evline{font-size:11.5px;color:var(--dim);font-family:var(--mono);line-height:1.65;margin-top:6px;position:relative;z-index:1;word-break:break-word}
 .statusline{margin-top:12px;font-size:clamp(15px,1.7vw,19px);font-weight:900;letter-spacing:.02em;position:relative;z-index:1}
 .backups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .bk{border:1px dashed rgba(255,176,32,.45);border-radius:12px;padding:11px 12px;background:rgba(255,176,32,.04)}
@@ -170,6 +170,7 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .logbox .r{color:var(--red2);font-weight:700}
 .logbox .a{color:var(--amber)}
 .logbox .c{color:var(--cyan)}
+@media(max-width:640px){.rank{font-size:12px}.rank td,.rank th{padding:5px 3px}.rank .cd{display:none}}
 
 /* ===== KPI ===== */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -199,8 +200,8 @@ footer .warn{color:var(--amber)}
   header{padding:10px 12px;gap:10px}
   .brand{gap:9px}.en-title{letter-spacing:.22em}
   .idx .px{font-size:21px}.idx .chg{font-size:12px}.idx .nm{font-size:11px;letter-spacing:.06em}
-  .wrap>header{order:1}.wrap>.ticker{order:2}.wrap>.indices{order:3}.wrap>.grid{order:4}.wrap>.creed{order:5}.wrap>.kpis{order:6}.wrap>footer{order:7}
   .mainbuy .why{max-width:100%}
+  .wrap>header{order:1}.wrap>.indices{order:2}.wrap>.grid{order:3}.wrap>.creed{order:5}.wrap>.kpis{order:6}.wrap>footer{order:7}
 }
 .refreshbtn{border:1px solid var(--line2);background:rgba(34,211,238,.10);color:var(--cyan);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px}
 .refreshbtn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
@@ -263,7 +264,7 @@ footer .warn{color:var(--amber)}
   .path{grid-template-columns:74px 1fr 82px}
   .logbox{height:300px}
   .autopill{font-size:11px;padding:5px 10px}
-  .wrap>.regimepanel{order:5}.wrap>.creed{order:6}.wrap>.kpis{order:7}.wrap>footer{order:8}
+  .wrap>.regimepanel{order:4}.wrap>.creed{order:5}.wrap>.kpis{order:6}.wrap>footer{order:7}
 }
 html[data-hatch-target="tv"] .regimepanel{display:none}
 html[data-hatch-target="tv"] .logtools{display:none}
@@ -281,7 +282,6 @@ html[data-hatch-target="tv"] .sub{font-size:9px;margin-top:2px}
 html[data-hatch-target="tv"] .clock{font-size:23px}
 html[data-hatch-target="tv"] .session{font-size:10px;margin-top:1px}
 html[data-hatch-target="tv"] .fresh{font-size:9px;margin-top:0}
-html[data-hatch-target="tv"] .ticker,html[data-hatch-target="tv"] footer{display:none}
 html[data-hatch-target="tv"] .indices{gap:6px}
 html[data-hatch-target="tv"] .idx{padding:4px 12px;display:flex;align-items:baseline;gap:10px}
 html[data-hatch-target="tv"] .idx .px{font-size:23px}
@@ -366,8 +366,6 @@ html[data-hatch-target="tv"] .kpi .n{font-size:16px}
 html[data-hatch-target="tv"] header{padding:3px 12px}
 html[data-hatch-target="tv"] h1{font-size:21px}
 html[data-hatch-target="tv"] .clock{font-size:20px}
-html[data-hatch-target="tv"] .ticker{display:block;padding:2px 0}
-html[data-hatch-target="tv"] .tk{font-size:10.5px;margin:0 10px}
 html[data-hatch-target="tv"] .cell{min-height:24px;flex-direction:row;align-items:baseline;gap:4px;padding:3px 5px}
 html[data-hatch-target="tv"] .cell .sn{font-size:9.5px;white-space:nowrap}
 html[data-hatch-target="tv"] .cell .sp{font-size:11.5px}
@@ -384,7 +382,6 @@ html[data-hatch-target="tv"] .kv .k{font-size:9.5px}
 html[data-hatch-target="tv"] .bnote{display:none}
 html[data-hatch-target="tv"] .bk{padding:4px 7px}
 html[data-hatch-target="tv"] .statusline{font-size:10.5px;margin-top:4px}
-html[data-hatch-target="tv"] .ticker{display:none}
 html[data-hatch-target="tv"] .cell{flex-direction:column;align-items:flex-start;gap:0;min-height:29px}
 html[data-hatch-target="tv"] .cell .sp{font-size:11px}
 html[data-hatch-target="tv"] .mainbuy{padding:6px 10px}
@@ -395,6 +392,11 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
 
 
 html[data-hatch-target="tv"] .kpis{display:none}
+html[data-hatch-target="tv"] .evline{display:none}
+html[data-hatch-target="tv"] .creed{display:none}
+html[data-hatch-target="tv"] .cell{min-height:23px}
+html[data-hatch-target="tv"] .kv .k{white-space:nowrap}
+html[data-hatch-target="tv"] .hold .dist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-hatch-target="tv"] #pathnote,html[data-hatch-target="tv"] #lognote{display:none}
 html[data-hatch-target="tv"] .logbox{height:32px;overflow:hidden}
 html[data-hatch-target="tv"] .logbox>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;border-bottom:none;line-height:1.55}
@@ -411,8 +413,27 @@ html[data-hatch-target="tv"] .logbox{height:auto;overflow:hidden}
 html[data-hatch-target="tv"] .logbox>div{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
 
+html[data-hatch-target="tv"] .logbox>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-hatch-target="tv"] .path{padding:1px 0}
+html[data-hatch-target="tv"] footer{display:none}
+html[data-hatch-target="tv"] .pt .note{display:none}
+html[data-hatch-target="tv"] .kvrow{gap:4px}
+html[data-hatch-target="tv"] .kv{gap:4px;padding:2px 6px}
+html[data-hatch-target="tv"] .kv .k{font-size:9px}
+html[data-hatch-target="tv"] .kv .v{font-size:13px}
+html[data-hatch-target="tv"] .hold .lv{flex-wrap:nowrap;font-size:9px;gap:6px}
+html[data-hatch-target="tv"] .hold .lv span:first-child{display:none}
+html[data-hatch-target="tv"] .hold .dist{white-space:normal;overflow:visible;text-overflow:clip;font-size:9.5px;line-height:1.35}
+html[data-hatch-target="tv"] .bar{margin-top:4px}
+html[data-hatch-target="tv"] .bk .bst{line-height:1.35}
+html[data-hatch-target="tv"] .logbox{height:16px;overflow:hidden}
+html[data-hatch-target="tv"] .logbox>div{max-width:100%;white-space:normal;overflow:hidden;text-overflow:clip;word-break:break-all}
+html[data-hatch-target="tv"] .verdictbig{font-size:22px}
+html[data-hatch-target="tv"] .stocksub{font-size:16px;margin-left:7px;vertical-align:2px}
+html[data-hatch-target="tv"] .grid>.col:last-child>section:nth-child(3){display:none}
+html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-column:1/4}
 @media(prefers-reduced-motion:reduce){
-  .ticker-track{animation:none}.live i,.lamp.a,.lamp.r{animation:none}
+  .live i,.lamp.a,.lamp.r{animation:none}
 }
 </style>
 </head>
@@ -434,10 +455,10 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
     </div>
   </header>
 
-  <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
-
   <section class="indices" id="indices"></section>
 
+
+  <div class="creed">先环境/联动<span class="arr">→</span>再量<span class="arr">→</span>再个股<span class="arr">→</span>再价格 · 差一关不买 · 全过才买</div>
 
   <section class="panel regimepanel" id="regimepanel">
     <div class="pt"><h2>行情 → 策略 · 动态对照</h2><span class="en">REGIME → STRATEGY</span></div>
@@ -447,9 +468,9 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
         <div class="maphead"><span>行情</span><span>判定条件（大盘点位 / 板块 / 量）</span><span>对应策略</span><span style="text-align:center">仓位</span><span style="text-align:center">状态</span></div>
         <div id="regimemap"></div>
         <div class="daystrip">
-          <span><b>12-22</b> 轮动无红色 → 停手，躲创业板 -3.40%</span>
-          <span><b>12-23</b> 退潮冰点边缘 → 仓位 ≤2 成，一致高开不追</span>
-          <span><b>12-24</b> 机器人 +8.12% 主线强势 → 等分歧低吸选核</span>
+          <span><b>12-22</b> 无量轮动 → 🟢不买0成，躲创业板 -3.40%</span>
+          <span><b>12-23</b> 退潮冰点边缘 → 新买0成，一致高开不追</span>
+          <span><b>12-24</b> 机器人 +8.12% 一致强势 → 新买不买，分歧四关全过才买</span>
         </div>
       </div>
     </div>
@@ -471,8 +492,8 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
 
       <!-- 强势榜 -->
       <section class="panel">
-        <div class="pt"><h2>扫描池强势榜</h2><span class="en">TOP MOVERS</span><span class="note" id="ranknote">117 只核心池实时排序</span></div>
-        <table class="rank"><thead><tr><th>个股</th><th>现价</th><th>涨跌幅</th><th>成交额</th></tr></thead>
+        <div class="pt"><h2>扫描池强势榜</h2><span class="en">TOP MOVERS</span><span class="note" id="ranknote">只看强度与量 · 买入只认上方主选/备选结论</span></div>
+        <table class="rank"><thead><tr><th>个股</th><th>现价</th><th>涨跌幅</th><th>量比</th><th>分时均价</th></tr></thead>
         <tbody id="rankbody"></tbody></table>
       </section>
     </div>
@@ -480,7 +501,7 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
     <div class="col">
       <!-- 持仓 -->
       <section class="panel">
-        <div class="pt"><h2>持仓卖点盯防</h2><span class="en">POSITION GUARD</span><span class="note">减仓 / 失效 / 兑现</span></div>
+        <div class="pt"><h2>持仓结论</h2><span class="en">POSITION GUARD</span><span class="note">每只写死：持有 / 减半 / 清仓</span></div>
         <div id="holds"></div>
       </section>
 
@@ -522,8 +543,8 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
   <section class="kpis">
     <div class="kpi"><div class="n" data-count="117">0</div><div class="l">扫描个股</div></div>
     <div class="kpi"><div class="n" data-count="20">0</div><div class="l">监控板块</div></div>
-    <div class="kpi hot"><div class="n" data-count="65">0</div><div class="l">量化策略</div></div>
-    <div class="kpi"><div class="n" data-count="14429">0</div><div class="l">程序行数</div></div>
+    <div class="kpi hot"><div class="n" id="kpiTrig">0</div><div class="l">当前触发 · 买/卖（只）</div></div>
+    <div class="kpi"><div class="n" id="kpiFresh">—</div><div class="l">数据新鲜度 · 秒前</div></div>
   </section>
 
   <footer>
@@ -535,31 +556,31 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
 
 <script>
 /* ================= 配置（与本地量化程序 config.json 同步） ================= */
-var MAIN = {name:"神州信息",code:"000555",sector:"网安信创",path:"分歧低吸",score:65.8,
+var MAIN = {main:true,name:"神州信息",code:"000555",sector:"网安信创",path:"分歧低吸",score:65.8,
   buyLow:13.68,buyHigh:13.75,invalid:13.47,
-  why:"12-24 扫描命中：网安信创均涨 +3.56%、广度 80%，分歧低吸路径评分 65.8 过线。现价进买区且量来吃卖档站稳才算支持买入，冲出买区不追、跌破失效位作废。"};
+  why:"12-24 扫描命中：网安信创均涨 +3.56%、广度 80%、评分 65.8。结论只认四关：环境/联动→量（量比≥1.2 且站分时均价）→个股（相对板块≥-1%）→价格进 13.68–13.75；全过 🔴买入，差一关 🟢不买 0 成并写差哪关。失效参考 13.47。"};
 var BACKUPS = [
-  {name:"奇安信",code:"688561",sector:"网安信创",buyLow:29.00,buyHigh:29.30,invalid:28.65,note:"网安分歧候选"},
-  {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性候选 · 承接薄小仓"},
-  {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:15.20,buyHigh:15.45,invalid:14.95,note:"网安分歧候选"}
+  {name:"奇安信",code:"688561",sector:"网安信创",buyLow:29.00,buyHigh:29.30,invalid:28.65,note:"网安分歧备选 · 四关全过才买"},
+  {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性备选 · 量/承接差一关即不买"},
+  {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:15.20,buyHigh:15.45,invalid:14.95,note:"网安分歧备选 · 四关全过才买"}
 ];
 var HOLDS = [
-  {name:"三六零",code:"601360",cost:null,reduce:8.98,invalid:8.60,take:9.44,close:9.07},
-  {name:"维宏股份",code:"300508",cost:null,reduce:61.40,invalid:60.10,take:67.54,close:64.00},
-  {name:"深信服",code:"300454",cost:156.00,reduce:156.00,invalid:154.80,take:159.50,close:156.26}
+  {name:"三六零",code:"601360",sector:"网安信创",cost:null,reduce:8.98,invalid:8.60,take:9.44,close:9.07},
+  {name:"维宏股份",code:"300508",sector:"机器人",cost:null,reduce:61.40,invalid:60.10,take:67.54,close:64.00},
+  {name:"深信服",code:"300454",sector:"网安信创",cost:156.00,reduce:156.00,invalid:154.80,take:159.50,close:156.26}
 ];
 var INDICES = [
   {name:"上证指数",sym:"sh000001"},{name:"创业板指",sym:"sz399006"},{name:"科创50",sym:"sh000688"}
 ];
 var PATHS = [
-  ["主线冲击",22,"主线确认+核心联动成立，未封前排吃卖档站稳即推"],
-  ["分歧低吸",20,"昨日辨识度、今日分歧有量承接、低点抬高独立触发"],
-  ["弹性点火",14,"300 弹性标均线多头发散、沿 5 日线加速、量够才推"],
-  ["容量承接",12,"容量中军回踩承接站稳，性价比优先于追高标"],
-  ["反核回流",10,"退潮末端前排核心快速回流并与指数共振"],
-  ["竞价主动",8,"09:25 竞价量与主动性定强弱，09:31 看开盘承接"],
-  ["突破新高",8,"突破平台须量价齐升，上方套牢重者降级"],
-  ["炸板回封",6,"炸板后回封且封单恢复，孤立冲板不抢"]
+  ["主线冲击",22,"环境/联动成立+进买入价区=🔴买入；差一关=🟢不买"],
+  ["分歧低吸",20,"昨日辨识度今日分歧：四关全过+进区=🔴买入，否则🟢不买并写差哪关"],
+  ["弹性点火",14,"300 弹性量比≥1.2 站均价+联动强才🔴买入；没量🟢不买"],
+  ["容量承接",12,"容量中军回踩进买入价区且有量承接才🔴买入；冲高🟢不买"],
+  ["反核回流",10,"前排回流+指数共振+联动强才🔴买入；核心弱整线🟢不买"],
+  ["竞价主动",8,"09:31 当场写死🔴买入或🟢不买，不拖到盘中"],
+  ["突破新高",8,"突破+量价齐升+进买入价区才🔴买入；套牢重🟢不买"],
+  ["炸板回封",6,"回封+联动强+有量承接才🔴买入；孤立冲板🟢不买"]
 ];
 var SECTORS = {
 "机器人":["300508","003021","603667","002031","603119","300503","002050","002472","002979","688017","300580"],
@@ -619,11 +640,12 @@ function fetchQuotes(){
       if(!raw) return;
       var f = raw.split("~");
       var price = parseFloat(f[3]), pct = parseFloat(f[32]), amt = parseFloat(f[37]);
+      var open = parseFloat(f[5]), vol = parseFloat(f[49]), avg = parseFloat(f[51]);
       if(isNaN(price)) return;
-      Q[sm] = {name:f[1], code:f[2], price:price, pct:isNaN(pct)?0:pct, amt:isNaN(amt)?0:amt/10000};
+      Q[sm] = {name:f[1], code:f[2], price:price, pct:isNaN(pct)?0:pct, amt:isNaN(amt)?0:amt/10000, open:isNaN(open)?null:open, vol:isNaN(vol)?null:vol, avg:isNaN(avg)?null:avg};
       got++;
     });
-    if(got>10){ lastOk = Date.now(); var _pill=document.getElementById("autopill"); if(_pill){ _pill.classList.remove("tick"); void _pill.offsetWidth; _pill.classList.add("tick"); } if(!live){ live=true; addLog("行情源已连通 · 自动1秒更新启动","c","scan"); } }
+    if(got>10){ lastOk = Date.now(); var _pill=document.getElementById("autopill"); if(_pill){ _pill.classList.remove("tick"); void _pill.offsetWidth; _pill.classList.add("tick"); } if(!live){ live=true; addLog("行情源已连通 · 自动1秒更新启动","c","scan","quote-connected"); } }
     s.remove(); render();
   };
   s.onerror = function(){ if(seq === fetchSeq) fetchBusyUntil = 0; s.remove(); render(); };
@@ -643,38 +665,97 @@ function renderIndices(){
   }).join("");
 }
 
-function buyStatus(x,price){
-  if(price==null) return {t:"⚠ 无法判定 · 行情未连通",c:"var(--amber)"};
-  if(price < x.invalid) return {t:"✕ 已跌破失效位 "+fmt(x.invalid)+" · 作废不买",c:"var(--green)"};
-  if(price >= x.buyLow && price <= x.buyHigh) return {t:"🔴 现价在买区 · 量来吃卖档站稳即支持买入",c:"var(--red2)"};
-  if(price < x.buyLow) return {t:"🟡 低于买区 "+fmt((x.buyLow-price)/price*100,1)+"% · 等进区承接确认",c:"var(--amber)"};
-  return {t:"🟡 高于买区 "+fmt((price-x.buyHigh)/price*100,1)+"% · 不追，等回踩 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh),c:"var(--amber)"};
+/* ===== 审计去重：联动→量→个股只判一次，买入/持仓/日志共用 =====
+   旧口径三处重复推理（进买区即红、破位即卖、日志再判一次）已删除。
+   站/破分时均价只在「量」一步验，个股一步只比相对板块强弱，不重复计。 */
+function isFresh(){ return !!lastOk && (Date.now()-lastOk) <= 15000; }
+function secOf(name,st){ if(!st) return null;
+  for(var i=0;i<st.length;i++) if(st[i].name===name) return st[i]; return null; }
+function linkageOf(x,st){
+  var sec = secOf(x.sector,st);
+  if(!sec || sec.snap || sec.breadth==null)
+    return {state:"unknown",sec:sec,label:(x.sector||"板块")+" 联动无法判定"};
+  var ev = sec.name+" 广度"+Math.round(sec.breadth*100)+"% 均涨"+pctTxt(sec.avg)+" 强势"+sec.strong+"只";
+  if(sec.breadth>=0.60 && sec.avg>=1 && sec.strong>=2) return {state:"strong",sec:sec,label:ev+" · 联动强"};
+  if(sec.breadth<=0.40 || sec.avg<=-1 || (sec.strong===0 && sec.avg<0)) return {state:"bad",sec:sec,label:ev+" · 联动坏"};
+  return {state:"neutral",sec:sec,label:ev+" · 联动未强未坏"};
 }
-
-function renderBuy(){
-  var d = q(MAIN.code), price = d?d.price:null, st = buyStatus(MAIN,price);
-  var inZone = price!=null && price>=MAIN.buyLow && price<=MAIN.buyHigh;
+function volOf(d){
+  if(!d || !(d.avg>0) || d.vol==null) return {known:false,buy:false,sell:false,above:false};
+  return {known:true, above:d.price>=d.avg,
+    buy:d.vol>=1.2 && d.price>=d.avg,          /* 量来承接 */
+    sell:d.vol>=1.5 && d.price<d.avg};          /* 放量出货 */
+}
+function relOf(d,link){ return (d && link.sec && !link.sec.snap) ? d.pct-link.sec.avg : null; }
+function chainEv(x,d,link,vol,rel){
+  return "先联动："+link.label+" → 再量："+(vol.known?("量比"+fmt(d.vol,2)+(vol.above?" 站均价":" 破均价")+fmt(d.avg)):"量比/均价无法判定")
+    +" → 再个股：相对板块"+(rel==null?"—":pctTxt(rel))+" · 失效参考 "+fmt(x.invalid)+" 只参考";
+}
+function posCap(x,rg){
+  if(!rg) return x.main?3:2;
+  if(rg.snap) return 0; /* 快照一致高潮：新仓0成，与对照表一致 */
+  if(rg.id==="impact"||rg.id==="diverge") return x.main?3:2;
+  if(rg.id==="repair") return x.main?2:1;
+  if(rg.id==="rotate") return x.main?2:0;
+  return 0;
+}
+function evaluateBuy(x,st,rg){
+  var d=q(x.code), price=d?d.price:null, link=linkageOf(x,st), vol=volOf(d), rel=relOf(d,link);
+  var weak=(rel!=null && rel<-1), ev=chainEv(x,d||{},link,vol,rel), cap=posCap(x,rg);
+  function NB(state,gate,detail){ return {state:state,cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--green)",
+    t:"🟢不买 "+x.name+x.code+" · 仓位0成 · 差"+gate+"关："+detail}; }
+  if(!d) return NB("unknown","数据","行情未连通，现价无法判定");
+  if(!isFresh()) return NB("unknown","数据","行情过期 "+Math.round((Date.now()-lastOk)/1000)+" 秒，现价 "+fmt(price)+" 不作数");
+  if(rg && (rg.id==="retreat"||rg.id==="climax"))
+    return NB("envblock","环境","当前"+rg.label+"，新买一律 0 成（"+rg.pos+"）");
+  if(rg && rg.id==="rotate" && !x.main)
+    return NB("envblock","环境","无量轮动只买主选辨识度，备选 0 成");
+  if(price < x.invalid){
+    if(link.state==="unknown" || !vol.known)
+      return NB("unknown","数据","现价 "+fmt(price)+" 破失效参考 "+fmt(x.invalid)+"，且联动/量数据不足");
+    if(link.state==="bad" && vol.sell && weak)
+      return NB("void","联动/量/个股","三关全坏（联动坏+放量出货+个股弱），本计划作废");
+    return NB("refbreak","价格","现价 "+fmt(price)+" 破失效参考 "+fmt(x.invalid)+"，原买入价区作废");
+  }
+  if(link.state==="unknown") return NB("unknown","联动",x.sector+" 广度/均涨数据不足");
+  if(link.state==="bad") return NB("linkbad","联动",link.label);
+  if(!vol.buy) return NB("novol","量",vol.known
+    ? "量比 "+fmt(d.vol,2)+"（需≥1.2）· 现价 "+fmt(price)+(vol.above?" 站":" 破")+"分时均价 "+fmt(d.avg)
+    : "量比/分时均价数据不足");
+  if(rel==null) return NB("unknown","个股","相对板块强弱数据不足");
+  if(weak) return NB("weak","个股","相对板块 "+pctTxt(rel)+"（需≥-1.00%）");
+  if(price < x.buyLow) return NB("waitzone","价格","现价 "+fmt(price)+" 低于买入价区 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+"，差 "+fmt((x.buyLow-price)/price*100,1)+"%");
+  if(price > x.buyHigh) return NB("chase","价格","现价 "+fmt(price)+" 高于买入价区 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+"，差 "+fmt((price-x.buyHigh)/price*100,1)+"%，不追高");
+  return {state:"buy",cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--red2)",
+    t:"🔴买入 "+x.name+x.code+" · 买入价 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+" · 仓位"+cap+"成 · 失效参考 "+fmt(x.invalid)+" · 现价 "+fmt(price)+" 在买入价区，环境/联动/量/个股四关全过"};
+}
+function renderBuy(st,rg){
+  var r=evaluateBuy(MAIN,st,rg), d=r.d, price=r.price, isBuy=(r.state==="buy"), trig=isBuy?1:0;
+  document.getElementById("mainbuy").className = "mainbuy "+(isBuy?"isbuy":"nobuy");
   document.getElementById("mainbuy").innerHTML =
-    '<span class="tag '+(inZone?"red":"amber")+'">'+(inZone?"🔴 支持买入 · 主选":"🟡 主选 · 待触发")+'</span>'
-    +' <span class="tag grey">'+MAIN.sector+' · '+MAIN.path+' · 评分 '+MAIN.score+'</span>'
-    +'<div class="stock">'+MAIN.name+'<span class="code">'+MAIN.code+'</span></div>'
+    '<span class="tag '+(isBuy?"red":"green")+'">'+(isBuy?"🔴买入 · 主选":"🟢不买 · 主选")+'</span>'
+    +' <span class="tag grey">'+MAIN.sector+' · '+MAIN.path+' · 评分 '+MAIN.score+' · 仓位上限'+r.cap+'成</span>'
+    +'<div class="stock"><span class="verdictbig '+(isBuy?"up":"dn")+'">'+(isBuy?"🔴买入":"🟢不买")+'</span><span class="stocksub">'+MAIN.name+'<span class="code">'+MAIN.code+'</span></span></div>'
     +'<div class="why">'+MAIN.why+'</div>'
     +'<div class="kvrow">'
     +'<div class="kv"><div class="k">现价</div><div class="v '+(d?cls(d.pct):"flat")+'">'+fmt(price)+'</div></div>'
     +'<div class="kv"><div class="k">涨跌幅</div><div class="v '+(d?cls(d.pct):"flat")+'">'+(d?pctTxt(d.pct):"—")+'</div></div>'
-    +'<div class="kv"><div class="k">买入区</div><div class="v" style="color:var(--red2)">'+fmt(MAIN.buyLow)+'–'+fmt(MAIN.buyHigh)+'</div></div>'
-    +'<div class="kv"><div class="k">失效位</div><div class="v" style="color:var(--green)">'+fmt(MAIN.invalid)+'</div></div>'
+    +'<div class="kv"><div class="k">买入价区</div><div class="v" style="color:var(--red2)">'+fmt(MAIN.buyLow)+'–'+fmt(MAIN.buyHigh)+'</div></div>'
+    +'<div class="kv"><div class="k">失效参考</div><div class="v" style="color:var(--green)">'+fmt(MAIN.invalid)+'</div></div>'
     +'</div>'
-    +'<div class="statusline" style="color:'+st.c+'">'+st.t+'</div>';
-
+    +'<div class="statusline" style="color:'+r.c+'">'+r.t+'</div>'
+    +'<div class="evline">'+r.ev+'</div>';
   document.getElementById("backups").innerHTML = BACKUPS.map(function(x){
-    var dd = q(x.code), p = dd?dd.price:null, s2 = buyStatus(x,p);
-    return '<div class="bk"><span class="tag amber">🟡 备选</span> <span class="tag grey">'+x.sector+'</span>'
-      +'<div class="bn" style="margin-top:7px">'+x.name+'<span class="code">'+x.code+'</span></div>'
+    var r2=evaluateBuy(x,st,rg), dd=r2.d, p=r2.price, b2=(r2.state==="buy");
+    if(b2) trig++;
+    return '<div class="bk"><span class="tag '+(b2?"red":"green")+'">'+(b2?"🔴买入 · 备选":"🟢不买 · 备选")+'</span> <span class="tag grey">'+x.sector+' · 仓位上限'+r2.cap+'成</span>'
+      +'<div class="bn" style="margin-top:7px"><span class="'+(b2?"up":"dn")+'">'+(b2?"🔴买入":"🟢不买")+'</span> '+x.name+'<span class="code">'+x.code+'</span></div>'
       +'<div class="bp '+(dd?cls(dd.pct):"flat")+'">'+fmt(p)+' <small style="font-size:13px">'+(dd?pctTxt(dd.pct):"")+'</small></div>'
-      +'<div class="bl">买入 <b>'+fmt(x.buyLow)+'–'+fmt(x.buyHigh)+'</b> · 失效 <b>'+fmt(x.invalid)+'</b><span class="bnote"><br>'+x.note+'</span></div>'
-      +'<div class="bst" style="color:'+s2.c+'">'+s2.t+'</div></div>';
+      +'<div class="bl">买入价 <b>'+fmt(x.buyLow)+'–'+fmt(x.buyHigh)+'</b> · 失效参考 <b>'+fmt(x.invalid)+'</b><span class="bnote"><br>'+x.note+'</span></div>'
+      +'<div class="bst" style="color:'+r2.c+'">'+r2.t+'</div>'
+      +'<div class="evline">'+r2.ev+'</div></div>';
   }).join("");
+  return trig;
 }
 
 function sectorStats(){
@@ -684,7 +765,7 @@ function sectorStats(){
     var avg = rows.reduce(function(a,r){return a+r.pct;},0)/rows.length;
     var amt = rows.reduce(function(a,r){return a+r.amt;},0);
     var up = rows.filter(function(r){return r.pct>0;}).length;
-    var strong = rows.filter(function(r){return r.pct>=5;}).length;
+    var strong = rows.filter(function(r){return r.pct>=3 && r.amt>=3;}).length; /* 强势口径与本地程序一致 */
     return {name:name,avg:avg,amt:amt,breadth:up/rows.length,strong:strong,snap:false};
   }).sort(function(a,b){return b.avg-a.avg;});
 }
@@ -698,9 +779,9 @@ function heatColor(p){
   if(p>-2) return "background:rgba(0,214,143,.32);color:#c2f5e0";
   return "background:linear-gradient(135deg,#046c4a,#00a873);color:#eafff5";
 }
-function renderHeat(){
-  var st = sectorStats(), anySnap = st.some(function(s){return s.snap;});
-  document.getElementById("heatnote").textContent = anySnap ? "行情未连通 · 显示 12-24 收盘快照" : "按板块均涨幅排名 · 红涨绿跌 · 实时";
+function renderHeat(st){
+  var anySnap = st.some(function(s){return s.snap;});
+  document.getElementById("heatnote").textContent = anySnap ? "行情未连通 · 显示 12-24 收盘快照" : "按板块均涨幅排名 · 强势=涨≥3%且额≥3亿 · 实时";
   document.getElementById("heat").innerHTML = st.map(function(s,i){
     var meta = s.snap ? ("成交 "+fmt(s.amt,0)+"亿 · 快照")
       : ("广度 "+Math.round(s.breadth*100)+"% · 强势 "+s.strong+" · "+fmt(s.amt,0)+"亿");
@@ -711,56 +792,71 @@ function renderHeat(){
   return st;
 }
 
-function renderHolds(){
+function evaluateHold(h,st){
+  var d=q(h.code), price=d?d.price:null, link=linkageOf(h,st), vol=volOf(d), rel=relOf(d,link);
+  var weak=(rel!=null && rel<-1), ev=chainEv(h,d||{},link,vol,rel);
+  function R(state,lamp,t){ return {state:state,lamp:lamp,t:t,c:(state==="sell"||state==="takereduce")?"var(--amber)":"var(--green)",ev:ev,d:d,price:price,link:link}; }
+  function HOLD(gate,detail,lamp){ return R("hold",lamp||"g","🟢持有（不卖）"+h.name+h.code+" · 现价 "+fmt(price)+" · 差卖出"+gate+"关："+detail); }
+  if(!d) return HOLD("数据","行情未连通，旧价不作卖出依据","a");
+  if(!isFresh()) return HOLD("数据","行情过期 "+Math.round((Date.now()-lastOk)/1000)+" 秒，旧价不作卖出依据","a");
+  if(link.state==="bad" && vol.sell && weak)
+    return R("sell","r","🟢清仓 "+h.name+h.code+" · 现价 "+fmt(price)+" · 理由：联动坏（"+link.label+"）+放量出货（量比 "+fmt(d.vol,2)+" 破分时均价 "+fmt(d.avg)+"）+个股弱于板块 "+pctTxt(rel));
+  if(price>=h.take){
+    if(link.state==="unknown") return HOLD("联动","现价到兑现参考 "+fmt(h.take)+"，但联动数据不足，点位不单独卖","a");
+    if(link.state==="strong") return HOLD("联动","现价到兑现参考 "+fmt(h.take)+"，但联动强（"+link.label+"）");
+    return R("takereduce","a","🟢减半 "+h.name+h.code+" · 现价 "+fmt(price)+" · 理由：到兑现参考 "+fmt(h.take)+" 且联动未强（"+link.label+"）");
+  }
+  if(price<h.invalid && (link.state==="unknown" || !vol.known))
+    return HOLD("数据","破失效参考 "+fmt(h.invalid)+"，但联动/量数据不足，点位不单独卖","a");
+  if(price<h.invalid)
+    return HOLD("三关确认","破失效参考 "+fmt(h.invalid)+"，但联动/量/个股未三坏（联动 "+link.state+" · 量比 "+fmt(d.vol,2)+" · 相对板块 "+(rel==null?"—":pctTxt(rel))+"）","a");
+  if(price<h.reduce)
+    return HOLD("三关确认","破减仓参考 "+fmt(h.reduce)+"，距失效参考 "+fmt((price-h.invalid)/price*100,2)+"%，联动/量/个股未三坏","a");
+  if(link.state==="bad" || vol.sell || weak){
+    var bad=[]; if(link.state==="bad")bad.push("联动坏"); if(vol.sell)bad.push("放量出货量比 "+fmt(d.vol,2)); if(weak)bad.push("个股弱于板块 "+pctTxt(rel));
+    return HOLD("三关确认","只有"+bad.join("、")+"，三坏未齐","a");
+  }
+  if(link.state==="unknown") return HOLD("联动","联动数据不足，点位不单独卖","a");
+  return HOLD("三关确认","联动/量/个股均未坏，距失效参考 "+fmt((price-h.invalid)/price*100,2)+"% · 距兑现参考 "+fmt((h.take-price)/price*100,2)+"%");
+}
+function renderHolds(st){
+  var trig=0;
   document.getElementById("holds").innerHTML = HOLDS.map(function(h){
-    var d = q(h.code), p = d?d.price:null;
-    var lamp="a", dist, distC="var(--amber)";
-    if(p==null){ dist="⚠ 无法判定 · 行情未连通（12-24 收 "+fmt(h.close)+"）"; }
-    else if(p < h.invalid){ lamp="r"; distC="var(--red2)"; dist="🔴 已破失效位 "+fmt(h.invalid)+" · 卖出纪律触发"; }
-    else if(p < h.reduce){ lamp="a"; dist="🟡 跌破减仓线 "+fmt(h.reduce)+" · 距失效 "+fmt((p-h.invalid)/p*100,2)+"% · 减仓盯防"; }
-    else if(p >= h.take){ lamp="g"; distC="var(--red2)"; dist="🔴 已到兑现位 "+fmt(h.take)+" · 分批兑现"; }
-    else { lamp="g"; distC="var(--green)"; dist="🟢 安全 · 距失效 "+fmt((p-h.invalid)/p*100,2)+"% · 距兑现 "+fmt((h.take-p)/p*100,2)+"%"; }
+    var r=evaluateHold(h,st), d=r.d, p=r.price;
+    if(r.state==="sell"||r.state==="takereduce") trig++;
     var pos = p==null?50:Math.max(0,Math.min(100,(h.take-p)/(h.take-h.invalid)*100));
     var pnl = (h.cost&&p!=null)?' · 成本 '+fmt(h.cost)+' 浮动 <b class="'+cls(p-h.cost)+'">'+pctTxt((p-h.cost)/h.cost*100)+'</b>':"";
-    return '<div class="hold"><div class="top"><span class="lamp '+lamp+'"></span>'
+    return '<div class="hold"><div class="top"><span class="lamp '+r.lamp+'"></span>'
       +'<span class="hn">'+h.name+'<span class="code">'+h.code+'</span></span>'
       +'<span class="hp '+(d?cls(d.pct):"flat")+'">'+fmt(p)+'<small>'+(d?pctTxt(d.pct):"—")+'</small></span></div>'
-      +'<div class="lv"><span>减仓 <b>'+fmt(h.reduce)+'</b></span><span>失效 <b style="color:var(--green)">'+fmt(h.invalid)+'</b></span>'
-      +'<span>兑现 <b style="color:var(--red2)">'+fmt(h.take)+'</b></span><span>'+pnl+'</span></div>'
+      +'<div class="lv"><span>'+h.sector+'</span><span>减仓参考 <b>'+fmt(h.reduce)+'</b></span><span>失效参考 <b style="color:var(--green)">'+fmt(h.invalid)+'</b></span>'
+      +'<span>兑现参考 <b style="color:var(--red2)">'+fmt(h.take)+'</b></span><span>'+pnl+'</span></div>'
       +'<div class="bar"><span class="mk" style="left:'+pos+'%"></span></div>'
-      +'<div class="barlab"><span>兑现 '+fmt(h.take)+'</span><span>减仓 '+fmt(h.reduce)+'</span><span>失效 '+fmt(h.invalid)+'</span></div>'
-      +'<div class="dist" style="color:'+distC+'">'+dist+'</div></div>';
+      +'<div class="barlab"><span>兑现参考 '+fmt(h.take)+'</span><span>减仓参考 '+fmt(h.reduce)+'</span><span>失效参考 '+fmt(h.invalid)+'</span></div>'
+      +'<div class="dist" style="color:'+r.c+'">'+r.t+'</div>'
+      +'<div class="evline">'+r.ev+'</div></div>';
   }).join("");
+  return trig;
 }
 
 function renderRank(){
   var rows = CODES.map(q).filter(Boolean).sort(function(a,b){return b.pct-a.pct;}).slice(0,10);
   document.getElementById("rankbody").innerHTML = rows.length ? rows.map(function(r,i){
+    var avgPos = (r.avg>0) ? '<span class="'+(r.price>=r.avg?"up":"dn")+'">'+(r.price>=r.avg?"站":"破")+" "+fmt(r.avg)+'</span>' : "—";
     return '<tr><td>'+(i+1)+'. '+esc(r.name)+'<span class="cd">'+esc(r.code)+'</span></td>'
       +'<td>'+fmt(r.price)+'</td><td class="'+cls(r.pct)+'" style="font-weight:800">'+pctTxt(r.pct)+'</td>'
-      +'<td style="color:var(--dim)">'+fmt(r.amt,1)+'亿</td></tr>';
-  }).join("") : '<tr><td colspan="4" style="color:var(--amber);text-align:center;padding:14px">⚠ 无法判定 · 行情未连通</td></tr>';
-}
-
-function renderTicker(st){
-  var items = [];
-  INDICES.forEach(function(i){ var d=Q[i.sym]; if(d) items.push([i.name,d.price,d.pct]); });
-  st.slice(0,8).forEach(function(s){ items.push([s.name,null,s.avg]); });
-  [MAIN].concat(BACKUPS,HOLDS).forEach(function(x){ var d=q(x.code); if(d) items.push([x.name,d.price,d.pct]); });
-  if(!items.length) items = Object.keys(SNAP).slice(0,10).map(function(k){return [k,null,SNAP[k]];});
-  var html = items.map(function(it){
-    return '<span class="tk"><b>'+esc(it[0])+'</b><span class="num '+(it[1]!=null?cls(it[2]):"")+'">'
-      +(it[1]!=null?fmt(it[1])+" ":"")+'</span><span class="num '+cls(it[2])+'">'+pctTxt(it[2])+'</span></span>';
-  }).join('<span style="color:var(--faint)">◆</span>');
-  document.getElementById("ticker").innerHTML = html + '<span style="color:var(--faint)">◆</span>' + html;
+      +'<td style="color:var(--dim)">'+fmt(r.vol,2)+'</td><td>'+avgPos+'</td></tr>';
+  }).join("") : '<tr><td colspan="5" style="color:var(--amber);text-align:center;padding:14px">🟢不买 · 差数据关：行情未连通</td></tr>';
 }
 
 function renderFresh(){
   var el = document.getElementById("fresh");
   var pill = document.getElementById("autopill"), atxt = document.getElementById("autotxt");
-  if(!lastOk){ el.textContent="⚠ 行情未连通 · 无法判定"; el.className="fresh bad";
+  var kf=document.getElementById("kpiFresh");
+  if(!lastOk){ if(kf)kf.textContent="—"; el.textContent="⚠ 行情未连通 · 无法判定"; el.className="fresh bad";
     if(pill){ pill.className="autopill bad"; atxt.textContent="自动更新重连中…不用手动刷新"; } return; }
   var ago = Math.round((Date.now()-lastOk)/1000);
+  if(kf){ kf.textContent=ago+"s"; kf.style.color=ago>15?"var(--amber)":""; }
   var t = new Date(lastOk);
   var hh = ("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
   if(ago>15){ el.textContent="⚠ 行情过期 "+ago+"s · 无法判定 · 别按此下单"; el.className="fresh bad";
@@ -770,18 +866,22 @@ function renderFresh(){
 }
 
 function render(){
-  renderIndices(); renderBuy(); var st=renderHeat(); renderHolds(); renderRank(); renderTicker(st); renderFresh(); renderRegime(st); checkTransitions();
+  var st=sectorStats(), rg=computeRegime(st);
+  renderIndices();
+  var trig=renderBuy(st,rg)+renderHolds(st);
+  var kt=document.getElementById("kpiTrig"); if(kt) kt.textContent=trig;
+  renderHeat(st); renderRank(); renderFresh(); renderRegime(st,rg); checkTransitions(st,rg);
 }
 
 
-/* ================= 行情→策略动态对照（板块风云） ================= */
+/* ================= 行情→策略动态对照 ================= */
 var REGIMES = [
-  {id:"impact", name:"主线冲击", cond:"核心联动成立 · 梯队完整 · 板块广度≥70% · 指数不弱", strat:"主线冲击＋弹性点火：未封前排量来吃卖档站稳即推主选＋备选", pos:"5–7成"},
-  {id:"diverge", name:"分歧低吸", cond:"昨日辨识度今日分歧 · 有量承接 · 低点抬高", strat:"分歧低吸＋容量承接：独立触发，不等联动齐，不追高标", pos:"3–5成"},
-  {id:"repair", name:"修复回流", cond:"退潮末端前排核心快速回流 · 与指数共振", strat:"反核回流：先选更主动的核心，核心不行整线降级", pos:"2–4成"},
-  {id:"rotate", name:"无量轮动", cond:"板块轮动无持续 · 量能不足 · 强势股稀少", strat:"不认主线：只低吸辨识度，没量不推、不凑最接近", pos:"≤2成"},
-  {id:"climax", name:"一致高潮", cond:"一致高开加速 · 核心兑现 · 利好脱敏", strat:"一致不追：持仓分批兑现，等分歧再选核", pos:"降仓"},
-  {id:"retreat", name:"退潮冰点", cond:"核心走弱 · 跌停压过涨停 · 广度崩塌", strat:"停手等待：不抄底、不制造焦虑，等前排回流确认", pos:"0–1成"}
+  {id:"impact", name:"主线冲击", cond:"核心联动成立 · 梯队完整 · 板块广度≥70% · 指数不弱", strat:"🔴买入主选3成+备选2成（四关全过+进买入价区）；差一关🟢不买", pos:"上限5成"},
+  {id:"diverge", name:"分歧低吸", cond:"昨日辨识度今日分歧 · 有量承接 · 低点抬高", strat:"🔴买入主选3成+备选2成（分歧四关全过）；一致冲高🟢不买", pos:"上限5成"},
+  {id:"repair", name:"修复回流", cond:"退潮末端前排核心快速回流 · 与指数共振", strat:"🔴买入主选2成+备选1成（回流四关全过）；核心弱🟢不买", pos:"上限3成"},
+  {id:"rotate", name:"无量轮动", cond:"板块轮动无持续 · 量能不足 · 强势股稀少", strat:"只🔴买入主选辨识度2成（四关全过）；备选🟢不买", pos:"上限2成"},
+  {id:"climax", name:"一致高潮", cond:"一致高开加速 · 核心兑现 · 利好脱敏", strat:"新买🟢不买0成；持仓到兑现且联动未强🟢减半", pos:"新仓0成"},
+  {id:"retreat", name:"退潮冰点", cond:"核心走弱 · 跌停压过涨停 · 广度崩塌", strat:"新买🟢不买0成；持仓三坏齐🟢清仓，未齐🟢持有", pos:"新仓0成"}
 ];
 var WEIGHT_MULT = {
   impact:{ "主线冲击":1.7,"弹性点火":1.5,"竞价主动":1.3,"突破新高":1.2,"分歧低吸":0.7,"容量承接":0.9,"反核回流":0.5,"炸板回封":1.1 },
@@ -791,14 +891,15 @@ var WEIGHT_MULT = {
   climax:{ "分歧低吸":0.9,"容量承接":0.6,"反核回流":0.5,"主线冲击":0.5,"弹性点火":0.5,"竞价主动":0.6,"突破新高":0.4,"炸板回封":0.8 },
   retreat:{ "反核回流":0.9,"分歧低吸":0.5,"容量承接":0.4,"主线冲击":0.25,"弹性点火":0.25,"竞价主动":0.5,"突破新高":0.2,"炸板回封":0.3 }
 };
-var lastRegimeId = null, prevInZone = null, prevHoldBreak = {};
+var lastRegimeId = null, prevState = {}, stateSeq = {}, regimeSeq = 0; /* 综合判定状态去重：同股同状态不重复记日志 */
+/* 环境层判定（定仓位）与个股联动层（linkageOf，定买卖）分工不同，不重复推理 */
 function computeRegime(st){
   var rows = CODES.map(q).filter(Boolean);
   var idx = INDICES.map(function(i){ return Q[i.sym]||null; });
   if(rows.length < 20 || !idx[0]){
-    return {id:"diverge", snap:true, label:"主线强势 · 等分歧",
-      strat:"分歧低吸选核 · 一致不追", pos:"等分歧确认 · 确认后仓位 3–5 成",
-      reason:"12-24 收盘快照判定（行情连通后自动切换实时）：机器人 +8.12%、广度 100% 属一致强势，次日只等分歧有量承接，不追一致高开。核心联动断了整线降级。",
+    return {id:"climax", snap:true, label:"一致高潮 · 新买不买",
+      strat:"新买🟢不买0成；持仓到兑现且联动未强🟢减半", pos:"新仓0成",
+      reason:"12-24 收盘快照判定（行情连通后自动切换实时）：机器人 +8.12%、广度 100% 属一致高潮，新买一律0成；环境改判分歧且四关全过才🔴买入，差一关🟢不买并写差哪关。",
       ev:["机器人 <b>+8.12%</b>","网安信创 <b>+3.56%</b>","快照 <b>12-24收盘</b>"]};
   }
   var idxAvg = idx.filter(Boolean).reduce(function(a,d){return a+d.pct;},0)/idx.filter(Boolean).length;
@@ -808,23 +909,23 @@ function computeRegime(st){
   var top = st[0];
   var id, label, strat, pos, reason;
   if(breadth<=0.32 || idxAvg<=-1.2 || (weak>=12 && strong<=3)){
-    id="retreat"; label="退潮冰点"; strat="停手等待 · 不抄底"; pos="仓位 0–1 成";
-    reason="核心走弱、广度崩塌，环境先定仓位：无节点无信号就停手，等前排核心快速回流并与指数共振再出手。";
+    id="retreat"; label="退潮冰点"; strat="新买🟢不买0成；持仓三坏齐🟢清仓，未齐🟢持有"; pos="新仓0成";
+    reason="核心走弱、广度崩塌：新买一律0成，持仓只认联动坏+放量出货+个股弱三坏齐才清仓。";
   } else if(top.avg>=5 && breadth>=0.72 && strong>=14){
-    id="climax"; label="一致高潮"; strat="一致不追 · 分批兑现"; pos="降仓 · 不新开追高";
-    reason="最强板块一致加速、强势股成片，属一致兑现段：分歧买辨识度、一致卖，持仓到兑现位分批走。";
+    id="climax"; label="一致高潮"; strat="新买🟢不买0成；持仓到兑现且联动未强🟢减半"; pos="新仓0成";
+    reason="最强板块一致加速、强势股成片：新买0成不追高，持仓到兑现参考且联动未强减半。";
   } else if(top.avg>=2.5 && top.breadth!=null && top.breadth>=0.7 && idxAvg>-0.4){
-    id="impact"; label="主线冲击"; strat="主线冲击＋弹性点火"; pos="仓位 5–7 成（节点顺势）";
-    reason="主线核心联动成立、梯队有热度：未封前排量来吃卖档站稳即推，孤立冲板和杂毛后排不抢。";
+    id="impact"; label="主线冲击"; strat="🔴买入主选3成+备选2成（四关全过+进买入价区）"; pos="仓位上限5成";
+    reason="主线核心联动成立、梯队有热度：四关全过进买入价区🔴买入，孤立冲板与杂毛后排🟢不买。";
   } else if(idxAvg>=0.6 && breadth>=0.62 && top.avg>=1.2){
-    id="repair"; label="修复回流"; strat="反核回流 · 选更主动核心"; pos="仓位 2–4 成";
-    reason="指数与广度同步修复、前排回流：先看核心联动成不成立，核心不行其他都不行。";
+    id="repair"; label="修复回流"; strat="🔴买入主选2成+备选1成（回流四关全过）"; pos="仓位上限3成";
+    reason="指数与广度同步修复：核心联动成立且四关全过才买，核心弱整线🟢不买。";
   } else if(top.avg<1.1 && strong<6){
-    id="rotate"; label="无量轮动"; strat="不认主线 · 只低吸辨识度"; pos="仓位 ≤2 成";
-    reason="板块轮动无持续、强势股稀少：没量不推、不凑最接近，轻仓等节点确认再顺势发力。";
+    id="rotate"; label="无量轮动"; strat="只🔴买入主选辨识度2成；备选🟢不买"; pos="仓位上限2成";
+    reason="板块轮动无持续、强势股稀少：备选一律不买，主选四关全过才买2成。";
   } else {
-    id="diverge"; label="分歧低吸"; strat="分歧低吸＋容量承接"; pos="仓位 3–5 成";
-    reason="分歧段选昨日辨识度、今日有量承接且低点抬高者，独立触发不等联动齐；贴高点未分歧不追。";
+    id="diverge"; label="分歧低吸"; strat="🔴买入主选3成+备选2成（分歧四关全过）"; pos="仓位上限5成";
+    reason="分歧段只买昨日辨识度：环境/联动/量/个股/价格差一关即🟢不买并写差哪关，四关全过进买入价区才🔴买入。";
   }
   var ev = INDICES.map(function(i,k){ var d=idx[k];
     return d ? (i.name+" <b>"+fmt(d.price)+"</b> "+pctTxt(d.pct)) : (i.name+" <b>—</b>"); });
@@ -843,8 +944,8 @@ function dynWeights(id){
   var mi = w.indexOf(Math.max.apply(null,w)); w[mi]+=diff;
   return w;
 }
-function renderRegime(st){
-  var r = computeRegime(st);
+function renderRegime(st,rg){
+  var r = rg || computeRegime(st);
   document.getElementById("verdictbox").innerHTML =
     '<div class="vk">当前行情判定'+(r.snap?" · 快照":" · 实时自动更新")+'</div>'
     +'<div class="vv">'+r.label+'</div>'
@@ -875,28 +976,30 @@ function renderRegime(st){
   if(!r.snap){
     if(lastRegimeId && lastRegimeId!==r.id){
       var from = REGIMES.filter(function(m){return m.id===lastRegimeId;})[0];
-      addLog("行情切换 "+(from?from.name:lastRegimeId)+" → "+r.label+" · 策略改「"+r.strat+"」· "+r.pos,"a","env");
+      addLog("行情切换 "+(from?from.name:lastRegimeId)+" → "+r.label+" · 策略改「"+r.strat+"」· "+r.pos,"a","env","regime:"+lastRegimeId+"->"+r.id+":"+(++regimeSeq));
     }
     lastRegimeId = r.id;
   }
   return r;
 }
-function checkTransitions(){
-  if(!live) return;
-  var d = q(MAIN.code);
-  if(d){
-    var inZone = d.price>=MAIN.buyLow && d.price<=MAIN.buyHigh;
-    if(inZone && prevInZone!==true) addLog("🔴 主选 "+MAIN.name+MAIN.code+" 现价 "+fmt(d.price)+" 进入买区 "+fmt(MAIN.buyLow)+"–"+fmt(MAIN.buyHigh)+" · 量来吃卖档站稳即支持买入","r","buy");
-    if(!inZone && prevInZone===true) addLog("主选 "+MAIN.name+" 现价 "+fmt(d.price)+" 离开买区 · 不追，等回踩","a","buy");
-    prevInZone = inZone;
+function checkTransitions(st,rg){
+  if(!live || !isFresh()) return;
+  var MEANINGFUL = {buy:1,void:1,refbreak:1,sell:1,takereduce:1,reducewarn:1};
+  function watch(kind,x,r){
+    var key=kind+":"+x.code, prev=prevState[key];
+    if(prev===r.state) return;               /* 同股同状态不重复记，价格小幅波动不刷屏 */
+    prevState[key]=r.state;
+    var logKey=key+":"+r.state+":"+(stateSeq[key]=(stateSeq[key]||0)+1);
+    if(MEANINGFUL[r.state]){
+      addLog(x.name+x.code+" 现价 "+fmt(r.price)+" · "+r.t+" · "+r.ev,
+        (r.state==="buy"||r.state==="sell")?"r":"a", kind==="hold"?"hold":"buy", logKey);
+    } else if(prev==="buy" || prev==="sell"){
+      addLog(x.name+x.code+" 现价 "+fmt(r.price)+" · 结论改："+r.t+" · "+r.ev,
+        "a", kind==="hold"?"hold":"buy", logKey);
+    }
   }
-  HOLDS.forEach(function(h){
-    var hd = q(h.code); if(!hd) return;
-    var brk = hd.price < h.invalid;
-    if(brk && prevHoldBreak[h.code]!==true) addLog("🔴 持仓 "+h.name+h.code+" 现价 "+fmt(hd.price)+" 跌破失效位 "+fmt(h.invalid)+" · 卖出纪律触发","r","hold");
-    if(!brk && prevHoldBreak[h.code]===true) addLog("持仓 "+h.name+" 现价 "+fmt(hd.price)+" 站回失效位 "+fmt(h.invalid)+" 上方 · 继续盯防","a","hold");
-    prevHoldBreak[h.code] = brk;
-  });
+  [MAIN].concat(BACKUPS).forEach(function(x){ watch("buy",x,evaluateBuy(x,st,rg)); });
+  HOLDS.forEach(function(h){ watch("hold",h,evaluateHold(h,st)); });
 }
 
 /* ================= 路径 / 日志 / 时钟 / KPI ================= */
@@ -910,34 +1013,50 @@ setTimeout(function(){
 },120);
 
 var CAT_LABEL = {buy:"买入",hold:"持仓",env:"环境",fix:"策略修正",scan:"扫描"};
-var LOG_DATA = [
-  {date:"今日",t:"盘前",cat:"buy",msg:"主选 神州信息000555 分歧低吸 · 买13.68–13.75 失效13.47 · 进区且量来吃卖档站稳才支持买入"},
-  {date:"今日",t:"盘前",cat:"hold",msg:"持仓盯防 三六零失效8.60 / 维宏失效60.10 / 深信服失效154.80 · 按卖点实时盯，破位立刻记日志"},
-  {date:"今日",t:"盘前",cat:"env",msg:"环境判定随大盘点位、扫描广度、最强板块自动更新 · 什么行情对应什么策略看上方动态对照"},
+/* 日志去重：同 key 或同 date+t+cat+msg 只保留一份，重复打开/刷新不叠加。
+   本页日志不做 localStorage 持久化；若日后恢复持久化，先过 dedupeLogs 再渲染。 */
+function dedupeLogs(list){
+  var seenKey={}, seenTuple={}, out=[];
+  (list||[]).forEach(function(l){
+    if(!l) return;
+    var tuple=[l.date,l.t,l.cat,l.msg].join("|");
+    if(l.key && seenKey[l.key]) return;
+    if(seenTuple[tuple]) return;
+    if(l.key) seenKey[l.key]=1;
+    seenTuple[tuple]=1;
+    out.push(l);
+  });
+  return out;
+}
+var LOG_DATA = dedupeLogs([
+  {key:"audit-dedup",date:"今日",t:"审计",cat:"fix",msg:"全功能审计完成 删滚动条与摆设KPI · 结论三选一写死：🔴买入（股票+买入价区+仓位+失效参考）/🟢减半·清仓（股票+现价+理由）/🟢不买·持有（差哪一关+具体数值）· 环境/联动/量/个股/价格差一关不买"},
+  {key:"pre-buy",date:"今日",t:"盘前",cat:"buy",msg:"🟢不买 神州信息000555 仓位0成 · 环境改判分歧且四关（联动/量比≥1.2站均价/个股相对板块≥-1%/价格进13.68–13.75）全过才改🔴买入3成，失效参考13.47，差哪关卡上写明"},
+  {key:"pre-hold",date:"今日",t:"盘前",cat:"hold",msg:"🟢持有 三六零/维宏/深信服 · 三坏齐（联动坏+放量出货+个股弱）改🟢清仓 · 到兑现且联动未强改🟢减半 · 其余持有并写差卖出哪一关"},
+  {key:"pre-env",date:"今日",t:"盘前",cat:"env",msg:"环境判定随大盘点位、扫描广度、最强板块自动更新 · 什么行情对应什么策略看上方动态对照"},
   {date:"12-24",t:"15:46:21",cat:"scan",msg:"扫描完成 117只/20板块 · 机器人 +8.12% 最强 · 广度100%"},
   {date:"12-24",t:"15:46:21",cat:"env",msg:"网安信创 +3.56% 广度80% · 核心联动成立"},
-  {date:"12-24",t:"15:46:21",cat:"buy",msg:"候选命中 神州信息000555 分歧低吸 评分65.8"},
-  {date:"12-24",t:"15:00:00",cat:"hold",msg:"收盘 三六零9.07 维宏64.00 深信服156.26 · 均守失效位"},
-  {date:"12-24",t:"14:00:00",cat:"hold",msg:"持仓巡检 三只均在失效位上方 · 无卖点触发"},
-  {date:"12-24",t:"13:51:00",cat:"buy",msg:"🔴 深信服300454 买156.00 失效154.80 已推送"},
-  {date:"12-24",t:"13:42:00",cat:"buy",msg:"🔴 维宏300508 买61.40–61.90 失效60.10 已推送"},
-  {date:"12-24",t:"10:31:00",cat:"scan",msg:"巡检 无新触发 · 太极未站稳不转红"},
-  {date:"12-24",t:"09:31:00",cat:"buy",msg:"🔴 三六零601360 买8.72–8.82 失效8.60 已推送"},
+  {date:"12-24",t:"15:46:21",cat:"buy",msg:"主选定版 神州信息000555 分歧低吸 评分65.8 · 四关全过才🔴买入，否则🟢不买"},
+  {date:"12-24",t:"15:00:00",cat:"hold",msg:"🟢持有 三六零9.07 维宏64.00 深信服156.26 · 三坏未齐，不卖"},
+  {date:"12-24",t:"14:00:00",cat:"hold",msg:"🟢持有 三只均在失效参考位上方 · 三坏未齐，不卖"},
+  {date:"12-24",t:"13:51:00",cat:"buy",msg:"🔴买入 深信服300454 · 买入价156.00 · 失效参考154.80"},
+  {date:"12-24",t:"13:42:00",cat:"buy",msg:"🔴买入 维宏300508 · 买入价61.40–61.90 · 失效参考60.10"},
+  {date:"12-24",t:"10:31:00",cat:"scan",msg:"🟢不买 太极股份002368 仓位0成 · 差量关：未站稳19.10–19.35"},
+  {date:"12-24",t:"09:31:00",cat:"buy",msg:"🔴买入 三六零601360 · 买入价8.72–8.82 · 失效参考8.60"},
   {date:"12-24",t:"09:25:00",cat:"env",msg:"竞价量 85.3亿 较前日缩约15% · 环境轻仓"},
-  {date:"12-24",t:"09:15:00",cat:"scan",msg:"竞价观察启动 · 65策略加载完成 · 自测465/465"},
+  {date:"12-24",t:"09:15:00",cat:"scan",msg:"竞价判定启动 · 117只/20板块扫描 · 自测465/465"},
   {date:"12-23",t:"20:40",cat:"env",msg:"晚复盘 退潮冰点边缘 · 缩量约1.31万亿 · 未认新主线 · 次日仓位上限两成，一致高开不追"},
   {date:"12-23",t:"15:10",cat:"fix",msg:"盘后总结 09:31绿色、全天无红色判对 · 躲开创业板-2.52%回落 · 认轮动对"},
-  {date:"12-23",t:"午间",cat:"env",msg:"稀土英洛华独封而容量核心不跟 · 绿色不支持买入 · 容量核心翻绿时情绪龙头独封不列候选"},
-  {date:"12-23",t:"盘中",cat:"fix",msg:"策略修正 分歧低吸可独立触发、不等核心联动齐（昨日辨识度+今日分歧有量承接）· 主线冲击仍看联动"},
-  {date:"12-23",t:"09:31",cat:"env",msg:"绿色不支持买入 竞价量约100亿缩一成 · 核心联动断 · 维宏独走冲61.29而兆威/五洲全绿，无红色"},
-  {date:"12-22",t:"盘后",cat:"fix",msg:"选核复盘 主看奇安信选核错（竞价平开小量无主动性）· 修正：竞价主动性权重上调、无量滑落09:31当场降级"},
+  {date:"12-23",t:"午间",cat:"env",msg:"🟢不买 稀土仓位0成 · 差联动关：英洛华独封而容量核心不跟、容量核心翻绿"},
+  {date:"12-23",t:"盘中",cat:"fix",msg:"策略修正（已被新口径取代）旧说法作废 · 现统一环境/联动→量→个股→价格，差一关🟢不买，全过🔴买入"},
+  {date:"12-23",t:"09:31",cat:"env",msg:"🟢不买 仓位0成 · 差联动关：竞价量约100亿缩一成、核心联动断，维宏独走冲61.29而兆威/五洲全绿"},
+  {date:"12-22",t:"盘后",cat:"fix",msg:"选核复盘 主看奇安信选核错（竞价平开小量无主动性）· 修正：竞价主动性权重上调、无量滑落09:31当场改🟢不买"},
   {date:"12-22",t:"全天",cat:"env",msg:"09:31绿色与全天无红色判对 · 躲开创业板-3.40%回落 · 无量轮动不认主线"}
-];
+]);
 var logDateFilter = "全部", logCatFilter = "all", logQuery = "";
 function renderLog(keepScroll){
   var box = document.getElementById("logbox"); if(!box) return;
   var prevTop = box.scrollTop;
-  var rows = LOG_DATA.filter(function(l){
+  var rows = dedupeLogs(LOG_DATA).filter(function(l){
     if(logDateFilter!=="全部" && l.date!==logDateFilter) return false;
     if(logCatFilter!=="all" && l.cat!==logCatFilter) return false;
     if(logQuery && (l.date+l.t+(CAT_LABEL[l.cat]||"")+l.msg).indexOf(logQuery)<0) return false;
@@ -951,13 +1070,19 @@ function renderLog(keepScroll){
   if(note) note.textContent = "共 "+rows.length+" 条 · 上下滑动翻阅 · 新日志自动记入";
   box.scrollTop = keepScroll ? prevTop : 0;
 }
-function addLog(msg,clsName,cat){
-  var t=new Date(), hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
+function addLog(msg,clsName,cat,key){
   var c = cat || (clsName==="r"?"buy":clsName==="a"?"env":"scan");
-  LOG_DATA.unshift({date:"今日",t:hh,cat:c,msg:msg});
+  for(var i=0;i<LOG_DATA.length;i++){
+    var l=LOG_DATA[i];
+    if(key && l.key===key) return false;                 /* 同 key 不重复记 */
+    if(l.date==="今日" && l.cat===c && l.msg===msg) return false; /* 今日同类同文不重复记 */
+  }
+  var t=new Date(), hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
+  LOG_DATA.unshift({key:key||null,date:"今日",t:hh,cat:c,msg:msg});
   if(LOG_DATA.length>300) LOG_DATA.length=300;
   var box=document.getElementById("logbox");
   renderLog(box && box.scrollTop>60); /* 正在翻阅旧日志时不打断位置 */
+  return true;
 }
 function bindChips(id,attr,setter){
   var wrap=document.getElementById(id); if(!wrap) return;
@@ -985,12 +1110,12 @@ function tickClock(){
   document.getElementById("clock").textContent =
     ("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
   var day=t.getDay(), mins=t.getHours()*60+t.getMinutes(), s;
-  if(day===0||day===6) s="周末休市 · 下一交易日 09:15 竞价启动";
-  else if(mins<9*60+15) s="盘前 · 09:15 竞价观察启动";
+  if(day===0||day===6) s="周末休市 · 下一交易日 09:15 竞价判定";
+  else if(mins<9*60+15) s="盘前 · 09:15 竞价判定启动";
   else if(mins<9*60+30) s="🔴 竞价时段 · 09:27 定强弱 09:31 定结论";
-  else if(mins<11*60+30) s="🔴 上午交易中 · 买卖触发实时盯防";
-  else if(mins<13*60) s="午间休市 · 13:00 继续盯防";
-  else if(mins<15*60) s="🔴 下午交易中 · 买卖触发实时盯防";
+  else if(mins<11*60+30) s="🔴 上午交易中 · 买/卖结论实时更新";
+  else if(mins<13*60) s="午间休市 · 13:00 继续判定";
+  else if(mins<15*60) s="🔴 下午交易中 · 买/卖结论实时更新";
   else s="已收盘 · 15:10 盘后总结认主线/选核心/买点对错";
   document.getElementById("session").textContent = s;
   renderFresh();
@@ -1020,17 +1145,11 @@ document.querySelectorAll("[data-count]").forEach(function(el){
 });
 
 /* 启动：先用快照渲染骨架，再拉实时行情，1 秒一刷 */
-document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); addLog("手动刷新行情（平时自动1秒更新，不用手动）","c","scan"); });
+document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); });
 if(document.documentElement.dataset.hatchTarget==="tv") document.getElementById("refreshbtn").focus();
 render();
 fetchQuotes();
 setInterval(fetchQuotes,REFRESH_MS);
-setInterval(function(){
-  if(live && Date.now()-lastOk<15000){
-    var st=sectorStats();
-    addLog("扫描 117只 · 最强 "+st[0].name+" "+pctTxt(st[0].avg)+" · 持仓3只盯防中","","scan");
-  }
-},45000);
 </script>
 </body>
 </html>
