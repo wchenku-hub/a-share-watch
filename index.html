@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>A股主线盯盘</title>
+    <title>神的旨意 GOD'S WILL · A股主线盯盘</title>
     <style>
       :root {
         --bg: #0a0d12;
@@ -3163,6 +3163,91 @@
         .chan-lv { padding: 6px 7px 7px; }
         .chan-verdict { font-size: 13px; }
       }
+
+      /* ---------- 神的旨意 GOD'S WILL 牌面 ---------- */
+      .gw-banner {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(232, 177, 58, 0.45);
+        border-radius: 14px;
+        background:
+          radial-gradient(560px 180px at 88% -40%, rgba(232, 177, 58, 0.22), transparent 62%),
+          radial-gradient(420px 200px at -6% 130%, rgba(255, 77, 87, 0.14), transparent 60%),
+          linear-gradient(115deg, #0b0e14 0%, #131926 55%, #0b0e14 100%);
+        color: #eef1f7;
+        padding: 16px 20px 15px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.28);
+      }
+      .gw-banner::after {
+        content: "";
+        position: absolute; inset: 0;
+        background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 4px);
+        pointer-events: none;
+      }
+      .gw-main { position: relative; z-index: 1; min-width: 0; }
+      .gw-zh {
+        font-size: clamp(34px, 7vw, 52px);
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        line-height: 1.08;
+        background: linear-gradient(180deg, #ffe9b0 0%, #e8b13a 58%, #b9821c 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: #e8b13a;
+        text-shadow: none;
+        white-space: nowrap;
+      }
+      .gw-en {
+        margin-top: 5px;
+        font-family: var(--mono);
+        font-size: clamp(13px, 2.6vw, 18px);
+        font-weight: 800;
+        letter-spacing: 0.52em;
+        color: #f3f5fa;
+        white-space: nowrap;
+      }
+      .gw-en .gw-apos { color: #ff4d57; }
+      .gw-sub {
+        margin-top: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #9aa5b5;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .gw-sub .gw-live-dot {
+        display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+        background: #ff4d57; margin-right: 7px; vertical-align: 1px;
+        box-shadow: 0 0 0 4px rgba(255, 77, 87, 0.16);
+        animation: pulse 1.6s ease-in-out infinite;
+      }
+      .gw-chart { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; justify-content: flex-end; }
+      .gw-chart svg { width: min(420px, 100%); height: auto; display: block; }
+      .gw-line {
+        stroke-dasharray: 620;
+        stroke-dashoffset: 620;
+        animation: gwDraw 2.6s ease forwards;
+      }
+      @keyframes gwDraw { to { stroke-dashoffset: 0; } }
+      .gw-candle { animation: gwFlicker 2.8s ease-in-out infinite; }
+      .gw-candle:nth-child(2n) { animation-delay: 0.7s; }
+      .gw-candle:nth-child(3n) { animation-delay: 1.3s; }
+      @keyframes gwFlicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+      @media (max-width: 640px) {
+        .gw-banner { padding: 13px 15px 12px; gap: 10px; }
+        .gw-chart { display: none; }
+        .gw-sub { white-space: normal; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gw-line, .gw-candle, .gw-sub .gw-live-dot { animation: none; }
+        .gw-line { stroke-dashoffset: 0; }
+      }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -3181,6 +3266,38 @@
     </div>
 
     <main class="wrap">
+      <div class="gw-banner" aria-label="神的旨意 GOD'S WILL">
+        <div class="gw-main">
+          <div class="gw-zh">神的旨意</div>
+          <div class="gw-en">GOD<span class="gw-apos">'</span>S&nbsp;WILL</div>
+          <div class="gw-sub"><span class="gw-live-dot" aria-hidden="true"></span>A股主线量化盯盘 · 周期定方向 · 核心看联动 · 触发才出手</div>
+        </div>
+        <div class="gw-chart" aria-hidden="true">
+          <svg viewBox="0 0 420 118" role="presentation" focusable="false">
+            <g stroke="rgba(154,165,181,0.16)" stroke-width="1">
+              <line x1="0" y1="24" x2="420" y2="24"/><line x1="0" y1="54" x2="420" y2="54"/>
+              <line x1="0" y1="84" x2="420" y2="84"/>
+              <line x1="70" y1="0" x2="70" y2="118"/><line x1="160" y1="0" x2="160" y2="118"/>
+              <line x1="250" y1="0" x2="250" y2="118"/><line x1="340" y1="0" x2="340" y2="118"/>
+            </g>
+            <g>
+              <g class="gw-candle"><line x1="26" y1="66" x2="26" y2="102" stroke="#12b981" stroke-width="2"/><rect x="19" y="76" width="14" height="18" rx="2" fill="#12b981"/></g>
+              <g class="gw-candle"><line x1="62" y1="58" x2="62" y2="96" stroke="#ff4d57" stroke-width="2"/><rect x="55" y="66" width="14" height="20" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="98" y1="62" x2="98" y2="94" stroke="#12b981" stroke-width="2"/><rect x="91" y="70" width="14" height="14" rx="2" fill="#12b981"/></g>
+              <g class="gw-candle"><line x1="134" y1="44" x2="134" y2="84" stroke="#ff4d57" stroke-width="2"/><rect x="127" y="54" width="14" height="22" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="170" y1="50" x2="170" y2="80" stroke="#ff4d57" stroke-width="2"/><rect x="163" y="56" width="14" height="16" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="206" y1="38" x2="206" y2="72" stroke="#12b981" stroke-width="2"/><rect x="199" y="48" width="14" height="14" rx="2" fill="#12b981"/></g>
+              <g class="gw-candle"><line x1="242" y1="26" x2="242" y2="64" stroke="#ff4d57" stroke-width="2"/><rect x="235" y="36" width="14" height="20" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="278" y1="30" x2="278" y2="58" stroke="#ff4d57" stroke-width="2"/><rect x="271" y="36" width="14" height="15" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="314" y1="16" x2="314" y2="50" stroke="#ff4d57" stroke-width="2"/><rect x="307" y="24" width="14" height="18" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="350" y1="8" x2="350" y2="40" stroke="#ff4d57" stroke-width="2"/><rect x="343" y="15" width="14" height="17" rx="2" fill="#ff4d57"/></g>
+              <g class="gw-candle"><line x1="386" y1="4" x2="386" y2="32" stroke="#e8b13a" stroke-width="2"/><rect x="379" y="10" width="14" height="15" rx="2" fill="#e8b13a"/></g>
+            </g>
+            <polyline class="gw-line" points="26,88 62,74 98,78 134,62 170,63 206,54 242,44 278,43 314,32 350,23 398,14" fill="none" stroke="#e8b13a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="398" cy="14" r="4" fill="#e8b13a"/>
+          </svg>
+        </div>
+      </div>
       <div class="page active" data-page-panel="decision" id="page-value">
       <section class="dipwrap" id="dipWrap" aria-label="临盘手感·支持买入">
         <div class="bf-head"><span class="bf-title"><span class="bf-no">1</span>临盘手感·支持买入</span><span class="bf-main-hint">主选+备选预排 · 秒级本地触发 · 已触发才红 · 待触发还不能买</span><span class="blk-fresh" data-fresh="dip">等待行情</span></div>
