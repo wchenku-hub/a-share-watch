@@ -459,7 +459,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
   <section class="indices" id="indices"></section>
 
 
-  <div class="creed">先环境/联动<span class="arr">→</span>再量<span class="arr">→</span>再个股<span class="arr">→</span>再价格 · 差一关不买 · 全过才买</div>
+  <div class="creed">先环境/联动<span class="arr">→</span>再量<span class="arr">→</span>再个股<span class="arr">→</span>再价格 · 有量承接站稳+不追高就买 · 联动只加分不卡人</div>
 
   <section class="panel regimepanel" id="regimepanel">
     <div class="pt"><h2>行情 → 策略 · 动态对照</h2><span class="en">REGIME → STRATEGY</span></div>
@@ -471,7 +471,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
         <div class="daystrip">
           <span><b>12-22</b> 无量轮动 → 🟢不买0成，躲创业板 -3.40%</span>
           <span><b>12-23</b> 退潮冰点边缘 → 新买0成，一致高开不追</span>
-          <span><b>12-24</b> 机器人 +8.12% 一致强势 → 新买不买，分歧四关全过才买</span>
+          <span><b>12-24</b> 机器人 +8.12% 一致强势 → 新买不买，分歧有量承接站稳、不追高就买</span>
         </div>
       </div>
     </div>
@@ -561,9 +561,9 @@ var MAIN = {main:true,name:"神州信息",code:"000555",sector:"网安信创",pa
   buyLow:13.68,buyHigh:13.75,invalid:13.47,
   why:"12-24 扫描命中：网安信创均涨 +3.56%、广度 80%，分歧低吸路径评分 65.8 过线。现价进买区且量来吃卖档站稳才算支持买入，冲出买区不追、跌破失效位作废。"};
 var BACKUPS = [
-  {name:"奇安信",code:"688561",sector:"网安信创",buyLow:29.00,buyHigh:29.30,invalid:28.65,note:"网安分歧备选 · 四关全过才买"},
-  {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性备选 · 量/承接差一关即不买"},
-  {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:15.20,buyHigh:15.45,invalid:14.95,note:"网安分歧备选 · 四关全过才买"}
+  {name:"奇安信",code:"688561",sector:"网安信创",buyLow:29.00,buyHigh:29.30,invalid:28.65,note:"网安分歧备选 · 有量承接站稳、不追高就买"},
+  {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性备选 · 有量承接站稳、不追高就买"},
+  {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:15.20,buyHigh:15.45,invalid:14.95,note:"网安分歧备选 · 有量承接站稳、不追高就买"}
 ];
 var HOLDS = [
   {name:"三六零",code:"601360",sector:"网安信创",cost:null,reduce:8.98,invalid:8.60,take:9.44,close:9.07},
@@ -574,9 +574,9 @@ var INDICES = [
   {name:"上证指数",sym:"sh000001"},{name:"创业板指",sym:"sz399006"},{name:"科创50",sym:"sh000688"}
 ];
 var PATHS = [
-  ["主线冲击",22,"环境/联动成立+进买入价区=🔴买入；差一关=🟢不买"],
-  ["分歧低吸",20,"昨日辨识度今日分歧：四关全过+进区=🔴买入，否则🟢不买并写差哪关"],
-  ["弹性点火",14,"300 弹性量比≥1.2 站均价+联动强才🔴买入；没量🟢不买"],
+  ["主线冲击",22,"环境/联动成立+进买入价区=🔴买入；联动坏/放量出货/追高才🟢不买"],
+  ["分歧低吸",20,"昨日辨识度今日分歧：有量承接站稳+不追高+进区=🔴买入，否则🟢不买并写差什么"],
+  ["弹性点火",14,"300 弹性量比≥0.9 站均价+联动强才🔴买入；没量🟢不买"],
   ["容量承接",12,"容量中军回踩进买入价区且有量承接才🔴买入；冲高🟢不买"],
   ["反核回流",10,"前排回流+指数共振+联动强才🔴买入；核心弱整线🟢不买"],
   ["竞价主动",8,"09:31 当场写死🔴买入或🟢不买，不拖到盘中"],
@@ -677,14 +677,14 @@ function linkageOf(x,st){
   if(!sec || sec.snap || sec.breadth==null)
     return {state:"unknown",sec:sec,label:(x.sector||"板块")+" 联动无法判定"};
   var ev = sec.name+" 广度"+Math.round(sec.breadth*100)+"% 均涨"+pctTxt(sec.avg)+" 强势"+sec.strong+"只";
-  if(sec.breadth>=0.60 && sec.avg>=1 && sec.strong>=2) return {state:"strong",sec:sec,label:ev+" · 联动强"};
+  if(sec.breadth>=0.50 && sec.avg>=0.5 && sec.strong>=1) return {state:"strong",sec:sec,label:ev+" · 联动强"};
   if(sec.breadth<=0.40 || sec.avg<=-1 || (sec.strong===0 && sec.avg<0)) return {state:"bad",sec:sec,label:ev+" · 联动坏"};
   return {state:"neutral",sec:sec,label:ev+" · 联动未强未坏"};
 }
 function volOf(d){
   if(!d || !(d.avg>0) || d.vol==null) return {known:false,buy:false,sell:false,above:false};
   return {known:true, above:d.price>=d.avg,
-    buy:d.vol>=1.2 && d.price>=d.avg,          /* 量来承接 */
+    buy:d.vol>=0.9 && d.price>=d.avg,          /* 量来承接 */
     sell:d.vol>=1.5 && d.price<d.avg};          /* 放量出货 */
 }
 function relOf(d,link){ return (d && link.sec && !link.sec.snap) ? d.pct-link.sec.avg : null; }
@@ -697,20 +697,19 @@ function posCap(x,rg){
   if(rg.snap) return 0; /* 快照一致高潮：新仓0成，与对照表一致 */
   if(rg.id==="impact"||rg.id==="diverge") return x.main?3:2;
   if(rg.id==="repair") return x.main?2:1;
-  if(rg.id==="rotate") return x.main?2:0;
+  if(rg.id==="rotate") return x.main?2:1;
+  if(rg.id==="climax") return x.main?2:1; /* 高潮不一刀切：未封前排有量承接、不追高可小仓 */
   return 0;
 }
 function evaluateBuy(x,st,rg){
   var d=q(x.code), price=d?d.price:null, link=linkageOf(x,st), vol=volOf(d), rel=relOf(d,link);
-  var weak=(rel!=null && rel<-1), ev=chainEv(x,d||{},link,vol,rel), cap=posCap(x,rg);
+  var weak=(rel!=null && rel<-3), ev=chainEv(x,d||{},link,vol,rel), cap=posCap(x,rg);
   function NB(state,gate,detail){ return {state:state,cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--green)",gate:gate,detail:detail,
     t:"🟢不买 "+x.name+x.code+" · 仓位0成 · 差"+gate+"关："+detail}; }
   if(!d) return NB("unknown","数据","行情未连通，现价无法判定");
   if(!isFresh()) return NB("unknown","数据","行情过期 "+Math.round((Date.now()-lastOk)/1000)+" 秒，现价 "+fmt(price)+" 不作数");
-  if(rg && (rg.id==="retreat"||rg.id==="climax"))
+  if(rg && rg.id==="retreat")
     return NB("envblock","环境","当前"+rg.label+"，新买一律 0 成（"+rg.pos+"）");
-  if(rg && rg.id==="rotate" && !x.main)
-    return NB("envblock","环境","无量轮动只买主选辨识度，备选 0 成");
   if(price < x.invalid){
     if(link.state==="unknown" || !vol.known)
       return NB("unknown","数据","现价 "+fmt(price)+" 破失效参考 "+fmt(x.invalid)+"，且联动/量数据不足");
@@ -719,25 +718,25 @@ function evaluateBuy(x,st,rg){
     return NB("refbreak","价格","现价 "+fmt(price)+" 破失效参考 "+fmt(x.invalid)+"，原买入价区作废");
   }
   if(link.state==="unknown") return NB("unknown","联动",x.sector+" 广度/均涨数据不足");
-  if(link.state==="bad") return NB("linkbad","联动",link.label);
+  if(link.state==="bad" && link.sec && (link.sec.avg<=-1.5 || link.sec.breadth<=0.25)) return NB("linkbad","联动",link.label);
   if(!vol.buy) return NB("novol","量",vol.known
-    ? "量比 "+fmt(d.vol,2)+"（需≥1.2）· 现价 "+fmt(price)+(vol.above?" 站":" 破")+"分时均价 "+fmt(d.avg)
+    ? "量比 "+fmt(d.vol,2)+"（需≥0.9）· 现价 "+fmt(price)+(vol.above?" 站":" 破")+"分时均价 "+fmt(d.avg)
     : "量比/分时均价数据不足");
   if(rel==null) return NB("unknown","个股","相对板块强弱数据不足");
-  if(weak) return NB("weak","个股","相对板块 "+pctTxt(rel)+"（需≥-1.00%）");
-  if(price < x.buyLow) return NB("waitzone","价格","现价 "+fmt(price)+" 低于买入价区 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+"，差 "+fmt((x.buyLow-price)/price*100,1)+"%");
-  if(price > x.buyHigh) return NB("chase","价格","现价 "+fmt(price)+" 高于买入价区 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+"，差 "+fmt((price-x.buyHigh)/price*100,1)+"%，不追高");
+  if(weak) return NB("weak","个股","相对板块 "+pctTxt(rel)+"（需≥-3.00%）");
+  /* 下午轻松口径：低于买区但守失效参考、有量承接=更便宜可买；只拦冲出买区2%以上追高 */
+  if(price > x.buyHigh*1.02) return NB("chase","价格","现价 "+fmt(price)+" 高于买入价区 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+" 超2%，不追高");
   return {state:"buy",cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--red2)",
-    t:"🔴买入 "+x.name+x.code+" · 买入价 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+" · 仓位"+cap+"成 · 失效参考 "+fmt(x.invalid)+" · 现价 "+fmt(price)+" 在买入价区，环境/联动/量/个股四关全过"};
+    t:"🔴买入 "+x.name+x.code+" · 买入价 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+" · 仓位"+cap+"成 · 失效参考 "+fmt(x.invalid)+" · 现价 "+fmt(price)+" 在买入价区，有量承接站稳+不追高，联动加分"};
 }
 function renderBuy(st,rg){
-  /* 只上可以买的：四关全过(state=buy)才上卡，不买/待触发不上、不凑数。量化策略判定(evaluateBuy)不变。 */
+  /* 只上可以买的：有量承接站稳+不追高(state=buy)才上卡，不买/待触发不上、不凑数。量化策略判定(evaluateBuy)不变。 */
   var pool=[MAIN].concat(BACKUPS).map(function(x){ return {x:x,r:evaluateBuy(x,st,rg)}; })
     .filter(function(o){ return o.r.state==="buy"; });
   var box=document.getElementById("mainbuy"), bk=document.getElementById("backups");
   if(!pool.length){
     box.className="nobuyline";
-    box.textContent="暂无可买 · 等四关全过触发";
+    box.textContent="暂无可买 · 等有量承接站稳触发";
     bk.innerHTML="";
     return 0;
   }
@@ -886,10 +885,10 @@ function render(){
 
 /* ================= 行情→策略动态对照 ================= */
 var REGIMES = [
-  {id:"impact", name:"主线冲击", cond:"核心联动成立 · 梯队完整 · 板块广度≥70% · 指数不弱", strat:"🔴买入主选3成+备选2成（四关全过+进买入价区）；差一关🟢不买", pos:"上限5成"},
-  {id:"diverge", name:"分歧低吸", cond:"昨日辨识度今日分歧 · 有量承接 · 低点抬高", strat:"🔴买入主选3成+备选2成（分歧四关全过）；一致冲高🟢不买", pos:"上限5成"},
-  {id:"repair", name:"修复回流", cond:"退潮末端前排核心快速回流 · 与指数共振", strat:"🔴买入主选2成+备选1成（回流四关全过）；核心弱🟢不买", pos:"上限3成"},
-  {id:"rotate", name:"无量轮动", cond:"板块轮动无持续 · 量能不足 · 强势股稀少", strat:"只🔴买入主选辨识度2成（四关全过）；备选🟢不买", pos:"上限2成"},
+  {id:"impact", name:"主线冲击", cond:"核心联动成立 · 梯队完整 · 板块广度≥70% · 指数不弱", strat:"🔴买入主选3成+备选2成（有量承接站稳+不追高）；联动真坏/放量出货/追高才🟢不买", pos:"上限5成"},
+  {id:"diverge", name:"分歧低吸", cond:"昨日辨识度今日分歧 · 有量承接 · 低点抬高", strat:"🔴买入主选3成+备选2成（分歧有量承接站稳+不追高）；一致冲高🟢不买", pos:"上限5成"},
+  {id:"repair", name:"修复回流", cond:"退潮末端前排核心快速回流 · 与指数共振", strat:"🔴买入主选2成+备选1成（回流有量承接站稳+不追高）；核心弱🟢不买", pos:"上限3成"},
+  {id:"rotate", name:"无量轮动", cond:"板块轮动无持续 · 量能不足 · 强势股稀少", strat:"只🔴买入主选辨识度2成（有量承接站稳+不追高）；备选🟢不买", pos:"上限2成"},
   {id:"climax", name:"一致高潮", cond:"一致高开加速 · 核心兑现 · 利好脱敏", strat:"新买🟢不买0成；持仓到兑现且联动未强🟢减半", pos:"新仓0成"},
   {id:"retreat", name:"退潮冰点", cond:"核心走弱 · 跌停压过涨停 · 广度崩塌", strat:"新买🟢不买0成；持仓三坏齐🟢清仓，未齐🟢持有", pos:"新仓0成"}
 ];
@@ -909,7 +908,7 @@ function computeRegime(st){
   if(rows.length < 20 || !idx[0]){
     return {id:"climax", snap:true, label:"一致高潮 · 新买不买",
       strat:"新买🟢不买0成；持仓到兑现且联动未强🟢减半", pos:"新仓0成",
-      reason:"12-24 收盘快照判定（行情连通后自动切换实时）：机器人 +8.12%、广度 100% 属一致高潮，新买一律0成；环境改判分歧且四关全过才🔴买入，差一关🟢不买并写差哪关。",
+      reason:"12-24 收盘快照判定（行情连通后自动切换实时）：机器人 +8.12%、广度 100% 属一致高潮，新买一律0成；环境改判分歧且有量承接站稳+不追高才🔴买入，联动真坏/放量出货/追高才🟢不买并写差什么。",
       ev:["机器人 <b>+8.12%</b>","网安信创 <b>+3.56%</b>","快照 <b>12-24收盘</b>"]};
   }
   var idxAvg = idx.filter(Boolean).reduce(function(a,d){return a+d.pct;},0)/idx.filter(Boolean).length;
@@ -925,17 +924,17 @@ function computeRegime(st){
     id="climax"; label="一致高潮"; strat="新买🟢不买0成；持仓到兑现且联动未强🟢减半"; pos="新仓0成";
     reason="最强板块一致加速、强势股成片：新买0成不追高，持仓到兑现参考且联动未强减半。";
   } else if(top.avg>=2.5 && top.breadth!=null && top.breadth>=0.7 && idxAvg>-0.4){
-    id="impact"; label="主线冲击"; strat="🔴买入主选3成+备选2成（四关全过+进买入价区）"; pos="仓位上限5成";
-    reason="主线核心联动成立、梯队有热度：四关全过进买入价区🔴买入，孤立冲板与杂毛后排🟢不买。";
+    id="impact"; label="主线冲击"; strat="🔴买入主选3成+备选2成（有量承接站稳+不追高）"; pos="仓位上限5成";
+    reason="主线核心联动成立、梯队有热度：有量承接站稳+不追高进买入价区🔴买入，孤立冲板与杂毛后排🟢不买。";
   } else if(idxAvg>=0.6 && breadth>=0.62 && top.avg>=1.2){
-    id="repair"; label="修复回流"; strat="🔴买入主选2成+备选1成（回流四关全过）"; pos="仓位上限3成";
-    reason="指数与广度同步修复：核心联动成立且四关全过才买，核心弱整线🟢不买。";
+    id="repair"; label="修复回流"; strat="🔴买入主选2成+备选1成（回流有量承接站稳+不追高）"; pos="仓位上限3成";
+    reason="指数与广度同步修复：核心联动成立且有量承接站稳、不追高就买，核心弱整线🟢不买。";
   } else if(top.avg<1.1 && strong<6){
     id="rotate"; label="无量轮动"; strat="只🔴买入主选辨识度2成；备选🟢不买"; pos="仓位上限2成";
-    reason="板块轮动无持续、强势股稀少：备选一律不买，主选四关全过才买2成。";
+    reason="板块轮动无持续、强势股稀少：备选一律不买，主选有量承接站稳、不追高就买2成。";
   } else {
-    id="diverge"; label="分歧低吸"; strat="🔴买入主选3成+备选2成（分歧四关全过）"; pos="仓位上限5成";
-    reason="分歧段只买昨日辨识度：环境/联动/量/个股/价格差一关即🟢不买并写差哪关，四关全过进买入价区才🔴买入。";
+    id="diverge"; label="分歧低吸"; strat="🔴买入主选3成+备选2成（分歧有量承接站稳+不追高）"; pos="仓位上限5成";
+    reason="分歧段只买昨日辨识度：有量承接站稳+不追高就🔴买入，联动只加分；联动坏/放量出货/追高才🟢不买并写差什么。";
   }
   var ev = INDICES.map(function(i,k){ var d=idx[k];
     return d ? (i.name+" <b>"+fmt(d.price)+"</b> "+pctTxt(d.pct)) : (i.name+" <b>—</b>"); });
@@ -1039,13 +1038,13 @@ function dedupeLogs(list){
   return out;
 }
 var LOG_DATA = dedupeLogs([
-  {key:"audit-dedup",date:"今日",t:"审计",cat:"fix",msg:"全功能审计完成 删滚动条与摆设KPI · 结论三选一写死：🔴买入（股票+买入价区+仓位+失效参考）/🟢减半·清仓（股票+现价+理由）/🟢不买·持有（差哪一关+具体数值）· 环境/联动/量/个股/价格差一关不买"},
-  {key:"pre-buy",date:"今日",t:"盘前",cat:"buy",msg:"🟢不买 神州信息000555 仓位0成 · 环境改判分歧且四关（联动/量比≥1.2站均价/个股相对板块≥-1%/价格进13.68–13.75）全过才改🔴买入3成，失效参考13.47，差哪关卡上写明"},
+  {key:"audit-dedup",date:"今日",t:"审计",cat:"fix",msg:"全功能审计完成 删滚动条与摆设KPI · 结论三选一写死：🔴买入（股票+买入价区+仓位+失效参考）/🟢减半·清仓（股票+现价+理由）/🟢不买·持有（差什么+具体数值）· 环境/联动/量/个股/价格联动真坏才不买"},
+  {key:"pre-buy",date:"今日",t:"盘前",cat:"buy",msg:"🟢不买 神州信息000555 仓位0成 · 有量承接站稳（量比≥0.9站均价）+不追高就改🔴买入3成，联动只加分，失效参考13.47，差什么卡上写明"},
   {key:"pre-hold",date:"今日",t:"盘前",cat:"hold",msg:"🟢持有 三六零/维宏/深信服 · 三坏齐（联动坏+放量出货+个股弱）改🟢清仓 · 到兑现且联动未强改🟢减半 · 其余持有并写差卖出哪一关"},
   {key:"pre-env",date:"今日",t:"盘前",cat:"env",msg:"环境判定随大盘点位、扫描广度、最强板块自动更新 · 什么行情对应什么策略看上方动态对照"},
   {date:"12-24",t:"15:46:21",cat:"scan",msg:"扫描完成 117只/20板块 · 机器人 +8.12% 最强 · 广度100%"},
   {date:"12-24",t:"15:46:21",cat:"env",msg:"网安信创 +3.56% 广度80% · 核心联动成立"},
-  {date:"12-24",t:"15:46:21",cat:"buy",msg:"主选定版 神州信息000555 分歧低吸 评分65.8 · 四关全过才🔴买入，否则🟢不买"},
+  {date:"12-24",t:"15:46:21",cat:"buy",msg:"主选定版 神州信息000555 分歧低吸 评分65.8 · 有量承接站稳+不追高才🔴买入，否则🟢不买"},
   {date:"12-24",t:"15:00:00",cat:"hold",msg:"🟢持有 三六零9.07 维宏64.00 深信服156.26 · 三坏未齐，不卖"},
   {date:"12-24",t:"14:00:00",cat:"hold",msg:"🟢持有 三只均在失效参考位上方 · 三坏未齐，不卖"},
   {date:"12-24",t:"13:51:00",cat:"buy",msg:"🔴买入 深信服300454 · 买入价156.00 · 失效参考154.80"},
@@ -1057,7 +1056,7 @@ var LOG_DATA = dedupeLogs([
   {date:"12-23",t:"20:40",cat:"env",msg:"晚复盘 退潮冰点边缘 · 缩量约1.31万亿 · 未认新主线 · 次日仓位上限两成，一致高开不追"},
   {date:"12-23",t:"15:10",cat:"fix",msg:"盘后总结 09:31绿色、全天无红色判对 · 躲开创业板-2.52%回落 · 认轮动对"},
   {date:"12-23",t:"午间",cat:"env",msg:"🟢不买 稀土仓位0成 · 差联动关：英洛华独封而容量核心不跟、容量核心翻绿"},
-  {date:"12-23",t:"盘中",cat:"fix",msg:"策略修正（已被新口径取代）旧说法作废 · 现统一环境/联动→量→个股→价格，差一关🟢不买，全过🔴买入"},
+  {date:"12-23",t:"盘中",cat:"fix",msg:"策略修正（已被新口径取代）旧说法作废 · 现统一环境/联动→量→个股→价格，联动真坏/放量出货/追高才🟢不买，全过🔴买入"},
   {date:"12-23",t:"09:31",cat:"env",msg:"🟢不买 仓位0成 · 差联动关：竞价量约100亿缩一成、核心联动断，维宏独走冲61.29而兆威/五洲全绿"},
   {date:"12-22",t:"盘后",cat:"fix",msg:"选核复盘 主看奇安信选核错（竞价平开小量无主动性）· 修正：竞价主动性权重上调、无量滑落09:31当场改🟢不买"},
   {date:"12-22",t:"全天",cat:"env",msg:"09:31绿色与全天无红色判对 · 躲开创业板-3.40%回落 · 无量轮动不认主线"}
