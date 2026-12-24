@@ -409,7 +409,7 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
   <footer>
     <span>GOD'S WILL · 只读公开行情 · 不登录交易账号 · 不自动下单</span>
     <span class="warn" id="footwarn">断线或行情过期时显示「无法判定」，别按旧价下单</span>
-    <span>数据源 腾讯行情 qt.gtimg.cn · 3 秒刷新</span>
+    <span>数据源 腾讯行情 qt.gtimg.cn · 1 秒刷新</span>
   </footer>
 </div>
 
@@ -481,11 +481,18 @@ function cls(p){ return p>0.005?"up":(p<-0.005?"dn":"flat"); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 
 /* ================= 行情拉取（腾讯脚本方式） ================= */
+var REFRESH_MS = 1000;
+var fetchSeq = 0, fetchBusyUntil = 0;
 function fetchQuotes(){
+  if(Date.now() < fetchBusyUntil) return; /* 上一笔未回不叠加，防卡顿与旧价盖新价 */
+  var seq = ++fetchSeq;
+  fetchBusyUntil = Date.now() + 4000; /* 超时兜底：4 秒未回允许下一笔 */
   var syms = INDICES.map(function(i){return i.sym;}).concat(CODES.map(sym));
   var s = document.createElement("script");
   s.src = "https://qt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now();
   s.onload = function(){
+    if(seq !== fetchSeq){ s.remove(); return; }
+    fetchBusyUntil = 0;
     var got = 0;
     syms.forEach(function(sm){
       var raw = window["v_"+sm];
@@ -499,7 +506,7 @@ function fetchQuotes(){
     if(got>10){ lastOk = Date.now(); if(!live){ live=true; addLog("行情源已连通","c"); } }
     s.remove(); render();
   };
-  s.onerror = function(){ s.remove(); render(); };
+  s.onerror = function(){ if(seq === fetchSeq) fetchBusyUntil = 0; s.remove(); render(); };
   document.head.appendChild(s);
 }
 function q(code){ return Q[sym(code)] || null; }
@@ -635,7 +642,7 @@ function renderFresh(){
   var t = new Date(lastOk);
   var hh = ("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
   if(ago>15){ el.textContent="⚠ 行情过期 "+ago+"s · 无法判定 · 别按此下单"; el.className="fresh bad"; }
-  else { el.textContent="行情 "+hh+" · 延迟 "+ago+"s · 3秒刷新"; el.className="fresh"; }
+  else { el.textContent="行情 "+hh+" · 延迟 "+ago+"s · 1秒刷新"; el.className="fresh"; }
 }
 
 function render(){
@@ -701,12 +708,12 @@ document.querySelectorAll("[data-count]").forEach(function(el){
   })(t0);
 });
 
-/* 启动：先用快照渲染骨架，再拉实时行情，3 秒一刷 */
+/* 启动：先用快照渲染骨架，再拉实时行情，1 秒一刷 */
 document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); addLog("手动刷新行情","c"); });
 if(document.documentElement.dataset.hatchTarget==="tv") document.getElementById("refreshbtn").focus();
 render();
 fetchQuotes();
-setInterval(fetchQuotes,3000);
+setInterval(fetchQuotes,REFRESH_MS);
 setInterval(function(){
   if(live && Date.now()-lastOk<15000){
     var st=sectorStats();
