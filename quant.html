@@ -109,9 +109,8 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .mainbuy .stock{font-size:clamp(30px,4vw,46px);font-weight:900;line-height:1.15;margin-top:9px}
 .verdictbig{font-size:clamp(36px,4.8vw,54px);font-weight:900;line-height:1.1}
 .stocksub{font-size:clamp(20px,2.6vw,30px);font-weight:900;margin-left:14px;vertical-align:6px}
-.mainbuy.nobuy{border-color:rgba(0,214,143,.6);background:linear-gradient(135deg,rgba(0,214,143,.13),rgba(0,214,143,.03) 55%,var(--panel));box-shadow:0 0 36px rgba(0,214,143,.16),inset 0 1px 0 rgba(255,255,255,.06)}
-.mainbuy.nobuy::after{content:"NO BUY";color:rgba(0,214,143,.08)}
-.mainbuy.nobuy .why{color:#b9f2dc}
+.mainbuy.waiting{border-color:rgba(255,176,32,.55);background:linear-gradient(135deg,rgba(255,176,32,.10),rgba(255,46,77,.05) 55%,var(--panel));box-shadow:0 0 36px rgba(255,176,32,.14),inset 0 1px 0 rgba(255,255,255,.06)}
+.mainbuy.waiting .why{color:#ffe1a8}
 .mainbuy .stock .code{font-family:var(--mono);font-size:.52em;color:var(--dim);font-weight:700;margin-left:10px}
 .mainbuy .why{font-size:13px;color:#ffc9d2;margin-top:5px;line-height:1.55;max-width:92%}
 .kvrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px;position:relative;z-index:1}
@@ -558,7 +557,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
 /* ================= 配置（与本地量化程序 config.json 同步） ================= */
 var MAIN = {main:true,name:"神州信息",code:"000555",sector:"网安信创",path:"分歧低吸",score:65.8,
   buyLow:13.68,buyHigh:13.75,invalid:13.47,
-  why:"12-24 扫描命中：网安信创均涨 +3.56%、广度 80%、评分 65.8。结论只认四关：环境/联动→量（量比≥1.2 且站分时均价）→个股（相对板块≥-1%）→价格进 13.68–13.75；全过 🔴买入，差一关 🟢不买 0 成并写差哪关。失效参考 13.47。"};
+  why:"12-24 扫描命中：网安信创均涨 +3.56%、广度 80%，分歧低吸路径评分 65.8 过线。现价进买区且量来吃卖档站稳才算支持买入，冲出买区不追、跌破失效位作废。"};
 var BACKUPS = [
   {name:"奇安信",code:"688561",sector:"网安信创",buyLow:29.00,buyHigh:29.30,invalid:28.65,note:"网安分歧备选 · 四关全过才买"},
   {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性备选 · 量/承接差一关即不买"},
@@ -702,7 +701,7 @@ function posCap(x,rg){
 function evaluateBuy(x,st,rg){
   var d=q(x.code), price=d?d.price:null, link=linkageOf(x,st), vol=volOf(d), rel=relOf(d,link);
   var weak=(rel!=null && rel<-1), ev=chainEv(x,d||{},link,vol,rel), cap=posCap(x,rg);
-  function NB(state,gate,detail){ return {state:state,cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--green)",
+  function NB(state,gate,detail){ return {state:state,cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--green)",gate:gate,detail:detail,
     t:"🟢不买 "+x.name+x.code+" · 仓位0成 · 差"+gate+"关："+detail}; }
   if(!d) return NB("unknown","数据","行情未连通，现价无法判定");
   if(!isFresh()) return NB("unknown","数据","行情过期 "+Math.round((Date.now()-lastOk)/1000)+" 秒，现价 "+fmt(price)+" 不作数");
@@ -731,19 +730,19 @@ function evaluateBuy(x,st,rg){
 }
 function renderBuy(st,rg){
   var r=evaluateBuy(MAIN,st,rg), d=r.d, price=r.price, isBuy=(r.state==="buy"), trig=isBuy?1:0;
-  document.getElementById("mainbuy").className = "mainbuy "+(isBuy?"isbuy":"nobuy");
+  document.getElementById("mainbuy").className = "mainbuy "+(isBuy?"isbuy":"waiting");
   document.getElementById("mainbuy").innerHTML =
-    '<span class="tag '+(isBuy?"red":"green")+'">'+(isBuy?"🔴买入 · 主选":"🟢不买 · 主选")+'</span>'
-    +' <span class="tag grey">'+MAIN.sector+' · '+MAIN.path+' · 评分 '+MAIN.score+' · 仓位上限'+r.cap+'成</span>'
-    +'<div class="stock"><span class="verdictbig '+(isBuy?"up":"dn")+'">'+(isBuy?"🔴买入":"🟢不买")+'</span><span class="stocksub">'+MAIN.name+'<span class="code">'+MAIN.code+'</span></span></div>'
+    '<span class="tag '+(isBuy?"red":"amber")+'">'+(isBuy?"🔴支持买入 · 主选":"● 主选 · 待触发")+'</span>'
+    +' <span class="tag grey">'+MAIN.sector+' · '+MAIN.path+' · 评分 '+MAIN.score+'</span>'
+    +'<div class="stock">'+(isBuy?'<span class="verdictbig up">🔴支持买入</span><span class="stocksub">'+MAIN.name+'<span class="code">'+MAIN.code+'</span></span>':MAIN.name+'<span class="code">'+MAIN.code+'</span>')+'</div>'
     +'<div class="why">'+MAIN.why+'</div>'
     +'<div class="kvrow">'
     +'<div class="kv"><div class="k">现价</div><div class="v '+(d?cls(d.pct):"flat")+'">'+fmt(price)+'</div></div>'
     +'<div class="kv"><div class="k">涨跌幅</div><div class="v '+(d?cls(d.pct):"flat")+'">'+(d?pctTxt(d.pct):"—")+'</div></div>'
-    +'<div class="kv"><div class="k">买入价区</div><div class="v" style="color:var(--red2)">'+fmt(MAIN.buyLow)+'–'+fmt(MAIN.buyHigh)+'</div></div>'
-    +'<div class="kv"><div class="k">失效参考</div><div class="v" style="color:var(--green)">'+fmt(MAIN.invalid)+'</div></div>'
+    +'<div class="kv"><div class="k">买入区</div><div class="v" style="color:var(--red2)">'+fmt(MAIN.buyLow)+'–'+fmt(MAIN.buyHigh)+'</div></div>'
+    +'<div class="kv"><div class="k">失效位</div><div class="v" style="color:var(--green)">'+fmt(MAIN.invalid)+'</div></div>'
     +'</div>'
-    +'<div class="statusline" style="color:'+r.c+'">'+r.t+'</div>'
+    +'<div class="statusline" style="color:'+(isBuy?r.c:"var(--amber)")+'">'+(isBuy?r.t.replace("🔴买入","🔴支持买入"):"● 待触发 · 差"+r.gate+"关："+r.detail)+'</div>'
     +'<div class="evline">'+r.ev+'</div>';
   document.getElementById("backups").innerHTML = BACKUPS.map(function(x){
     var r2=evaluateBuy(x,st,rg), dd=r2.d, p=r2.price, b2=(r2.state==="buy");
