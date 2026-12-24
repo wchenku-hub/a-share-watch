@@ -120,6 +120,8 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .evline{font-size:11.5px;color:var(--dim);font-family:var(--mono);line-height:1.65;margin-top:6px;position:relative;z-index:1;word-break:break-word}
 .statusline{margin-top:12px;font-size:clamp(15px,1.7vw,19px);font-weight:900;letter-spacing:.02em;position:relative;z-index:1}
 .backups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.backups:empty{display:none}
+.nobuyline{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--dim);letter-spacing:.06em;background:rgba(255,255,255,.015)}
 .bk{border:1px dashed rgba(255,176,32,.45);border-radius:12px;padding:11px 12px;background:rgba(255,176,32,.04)}
 .bk .bn{font-size:17px;font-weight:900}
 .bk .bn .code{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:6px;font-weight:700}
@@ -729,32 +731,41 @@ function evaluateBuy(x,st,rg){
     t:"🔴买入 "+x.name+x.code+" · 买入价 "+fmt(x.buyLow)+"–"+fmt(x.buyHigh)+" · 仓位"+cap+"成 · 失效参考 "+fmt(x.invalid)+" · 现价 "+fmt(price)+" 在买入价区，环境/联动/量/个股四关全过"};
 }
 function renderBuy(st,rg){
-  var r=evaluateBuy(MAIN,st,rg), d=r.d, price=r.price, isBuy=(r.state==="buy"), trig=isBuy?1:0;
-  document.getElementById("mainbuy").className = "mainbuy "+(isBuy?"isbuy":"waiting");
-  document.getElementById("mainbuy").innerHTML =
-    '<span class="tag '+(isBuy?"red":"amber")+'">'+(isBuy?"🔴支持买入 · 主选":"● 主选 · 待触发")+'</span>'
-    +' <span class="tag grey">'+MAIN.sector+' · '+MAIN.path+' · 评分 '+MAIN.score+'</span>'
-    +'<div class="stock">'+(isBuy?'<span class="verdictbig up">🔴支持买入</span><span class="stocksub">'+MAIN.name+'<span class="code">'+MAIN.code+'</span></span>':MAIN.name+'<span class="code">'+MAIN.code+'</span>')+'</div>'
-    +'<div class="why">'+MAIN.why+'</div>'
+  /* 只上可以买的：四关全过(state=buy)才上卡，不买/待触发不上、不凑数。量化策略判定(evaluateBuy)不变。 */
+  var pool=[MAIN].concat(BACKUPS).map(function(x){ return {x:x,r:evaluateBuy(x,st,rg)}; })
+    .filter(function(o){ return o.r.state==="buy"; });
+  var box=document.getElementById("mainbuy"), bk=document.getElementById("backups");
+  if(!pool.length){
+    box.className="nobuyline";
+    box.textContent="暂无可买 · 等四关全过触发";
+    bk.innerHTML="";
+    return 0;
+  }
+  var first=pool[0], x=first.x, r=first.r, d=r.d, price=r.price;
+  box.className="mainbuy isbuy";
+  box.innerHTML =
+    '<span class="tag red">🔴支持买入 · '+(x.main?"主选":"备选")+'</span>'
+    +' <span class="tag grey">'+x.sector+(x.path?' · '+x.path+' · 评分 '+x.score:'')+'</span>'
+    +'<div class="stock"><span class="verdictbig up">🔴支持买入</span><span class="stocksub">'+x.name+'<span class="code">'+x.code+'</span></span></div>'
+    +'<div class="why">'+(x.why||x.note||"")+'</div>'
     +'<div class="kvrow">'
     +'<div class="kv"><div class="k">现价</div><div class="v '+(d?cls(d.pct):"flat")+'">'+fmt(price)+'</div></div>'
     +'<div class="kv"><div class="k">涨跌幅</div><div class="v '+(d?cls(d.pct):"flat")+'">'+(d?pctTxt(d.pct):"—")+'</div></div>'
-    +'<div class="kv"><div class="k">买入区</div><div class="v" style="color:var(--red2)">'+fmt(MAIN.buyLow)+'–'+fmt(MAIN.buyHigh)+'</div></div>'
-    +'<div class="kv"><div class="k">失效位</div><div class="v" style="color:var(--green)">'+fmt(MAIN.invalid)+'</div></div>'
+    +'<div class="kv"><div class="k">买入区</div><div class="v" style="color:var(--red2)">'+fmt(x.buyLow)+'–'+fmt(x.buyHigh)+'</div></div>'
+    +'<div class="kv"><div class="k">失效位</div><div class="v" style="color:var(--green)">'+fmt(x.invalid)+'</div></div>'
     +'</div>'
-    +'<div class="statusline" style="color:'+(isBuy?r.c:"var(--amber)")+'">'+(isBuy?r.t.replace("🔴买入","🔴支持买入"):"● 待触发 · 差"+r.gate+"关："+r.detail)+'</div>'
+    +'<div class="statusline" style="color:'+r.c+'">'+r.t.replace("🔴买入","🔴支持买入")+'</div>'
     +'<div class="evline">'+r.ev+'</div>';
-  document.getElementById("backups").innerHTML = BACKUPS.map(function(x){
-    var r2=evaluateBuy(x,st,rg), dd=r2.d, p=r2.price, b2=(r2.state==="buy");
-    if(b2) trig++;
-    return '<div class="bk"><span class="tag '+(b2?"red":"green")+'">'+(b2?"🔴买入 · 备选":"🟢不买 · 备选")+'</span> <span class="tag grey">'+x.sector+' · 仓位上限'+r2.cap+'成</span>'
-      +'<div class="bn" style="margin-top:7px"><span class="'+(b2?"up":"dn")+'">'+(b2?"🔴买入":"🟢不买")+'</span> '+x.name+'<span class="code">'+x.code+'</span></div>'
+  bk.innerHTML = pool.slice(1).map(function(o){
+    var x2=o.x, r2=o.r, dd=r2.d, p=r2.price;
+    return '<div class="bk"><span class="tag red">🔴买入 · '+(x2.main?"主选":"备选")+'</span> <span class="tag grey">'+x2.sector+' · 仓位上限'+r2.cap+'成</span>'
+      +'<div class="bn" style="margin-top:7px"><span class="up">🔴买入</span> '+x2.name+'<span class="code">'+x2.code+'</span></div>'
       +'<div class="bp '+(dd?cls(dd.pct):"flat")+'">'+fmt(p)+' <small style="font-size:13px">'+(dd?pctTxt(dd.pct):"")+'</small></div>'
-      +'<div class="bl">买入价 <b>'+fmt(x.buyLow)+'–'+fmt(x.buyHigh)+'</b> · 失效参考 <b>'+fmt(x.invalid)+'</b><span class="bnote"><br>'+x.note+'</span></div>'
+      +'<div class="bl">买入价 <b>'+fmt(x2.buyLow)+'–'+fmt(x2.buyHigh)+'</b> · 失效参考 <b>'+fmt(x2.invalid)+'</b><span class="bnote"><br>'+(x2.note||x2.why||"")+'</span></div>'
       +'<div class="bst" style="color:'+r2.c+'">'+r2.t+'</div>'
       +'<div class="evline">'+r2.ev+'</div></div>';
   }).join("");
-  return trig;
+  return pool.length;
 }
 
 function sectorStats(){
