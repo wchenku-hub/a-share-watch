@@ -205,6 +205,71 @@ footer .warn{color:var(--amber)}
 .refreshbtn{border:1px solid var(--line2);background:rgba(34,211,238,.10);color:var(--cyan);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px}
 .refreshbtn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 
+
+/* ===== 行情→策略动态对照 ===== */
+.autopill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(0,214,143,.55);color:#7df0c4;border-radius:999px;padding:5px 12px;font-family:var(--mono);font-size:12px;font-weight:700;background:rgba(0,214,143,.08);white-space:nowrap}
+.autopill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.autopill.tick i{animation:pulse .45s}
+.autopill.bad{border-color:rgba(255,176,32,.65);color:var(--amber);background:rgba(255,176,32,.08)}
+.autopill.bad i{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse .8s infinite}
+.regime{display:grid;grid-template-columns:330px 1fr;gap:12px;align-items:start}
+.verdictbox{border:1.5px solid rgba(245,197,66,.5);border-radius:14px;padding:13px 14px;background:linear-gradient(150deg,rgba(245,197,66,.13),rgba(255,46,77,.06) 55%,rgba(5,8,15,.35))}
+.verdictbox .vk{font-size:11px;color:var(--dim);letter-spacing:.18em}
+.verdictbox .vv{font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.15;margin:4px 0;color:#ffe9a8}
+.verdictbox .vs{font-size:15px;font-weight:900;color:var(--red2);line-height:1.45}
+.verdictbox .vp{display:inline-block;margin-top:8px;border:1px solid rgba(255,46,77,.55);color:#ffb3c0;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:900}
+.verdictbox .vr{font-size:12.5px;color:var(--dim);line-height:1.65;margin-top:9px}
+.evchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.evchip{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:3px 9px;color:var(--tx);background:rgba(5,8,15,.5)}
+.evchip b{color:var(--cyan)}
+.maphead,.maprow{display:grid;grid-template-columns:88px 1.2fr 1.35fr 72px 62px;gap:10px;align-items:center}
+.maphead{font-size:10.5px;color:var(--faint);letter-spacing:.12em;padding:0 10px 6px}
+.maprow{border:1px solid rgba(27,42,69,.75);border-radius:11px;padding:6px 10px;margin-bottom:5px;opacity:.62;background:rgba(255,255,255,.012)}
+.maprow.active{opacity:1;border-color:rgba(255,46,77,.75);background:linear-gradient(90deg,rgba(255,46,77,.16),rgba(255,176,32,.05));box-shadow:0 0 20px rgba(255,46,77,.18)}
+.maprow .mn{font-size:15px;font-weight:900}
+.maprow .mc,.maprow .ms{font-size:12px;color:var(--dim);line-height:1.55}
+.maprow .ms{color:var(--tx);font-weight:700}
+.maprow .mp{font-family:var(--mono);font-size:13px;font-weight:800;color:#ffd98a;text-align:center}
+.maprow .mst{text-align:center;font-size:11.5px;font-weight:900;color:var(--faint)}
+.maprow.active .mst{color:#fff;background:var(--red);border-radius:999px;padding:3px 0;box-shadow:0 0 14px rgba(255,46,77,.6)}
+.daystrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11.5px;color:var(--dim)}
+.daystrip span{border:1px dashed var(--line2);border-radius:8px;padding:4px 9px}
+.daystrip b{color:var(--tx)}
+/* ===== 日志翻阅 ===== */
+.logtools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.chipbtn{border:1px solid var(--line2);background:rgba(77,141,255,.07);color:var(--dim);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px}
+.chipbtn.on{background:rgba(245,197,66,.18);border-color:rgba(245,197,66,.7);color:#ffe9a8}
+.chipbtn:focus-visible,.logsearch:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.logsearch{flex:1;min-width:104px;background:rgba(5,8,15,.65);border:1px solid var(--line2);border-radius:999px;color:var(--tx);padding:7px 13px;font-size:13px;min-height:32px}
+.logbox{height:330px;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.logbox::after{content:none}
+.logbox>div{padding:2px 0;border-bottom:1px solid rgba(27,42,69,.35);line-height:1.6}
+.logbox .d{color:var(--cyan);font-weight:700}
+.logbox .cat{display:inline-block;font-size:10px;border:1px solid var(--line2);border-radius:5px;padding:0 5px;margin:0 5px;color:var(--dim);vertical-align:1px}
+.logbox .cat.buy{color:#ffb3c0;border-color:rgba(255,46,77,.6)}
+.logbox .cat.hold{color:#ffd98a;border-color:rgba(255,176,32,.55)}
+.logbox .cat.env{color:#9fd8ff;border-color:rgba(34,211,238,.5)}
+.logbox .cat.fix{color:#d8b4fe;border-color:rgba(168,85,247,.55)}
+.logempty{color:var(--amber);text-align:center;padding:22px 6px}
+.path{grid-template-columns:86px 1fr 88px}
+.path .pw .base{color:var(--faint);font-weight:600}
+.path .pw .up2{color:var(--red2)} .path .pw .dn2{color:var(--green)}
+@media(max-width:1020px){.regime{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .maphead{display:none}
+  .maprow{grid-template-columns:1fr auto;gap:4px 10px}
+  .maprow .mc,.maprow .ms{grid-column:1/-1}
+  .maprow .mp{text-align:left}
+  .path{grid-template-columns:74px 1fr 82px}
+  .logbox{height:300px}
+  .autopill{font-size:11px;padding:5px 10px}
+  .wrap>.regimepanel{order:5}.wrap>.creed{order:6}.wrap>.kpis{order:7}.wrap>footer{order:8}
+}
+html[data-hatch-target="tv"] .regimepanel{display:none}
+html[data-hatch-target="tv"] .logtools{display:none}
+html[data-hatch-target="tv"] .autopill{display:none}
+html[data-hatch-target="tv"] .path .pw .base,html[data-hatch-target="tv"] .path .pw .arr2{display:none}
+
 /* ===== TV 大屏：一屏看全，不滚动，5% 安全边距 ===== */
 html[data-hatch-target="tv"] body{padding:27px 48px;height:100vh;overflow:hidden}
 html[data-hatch-target="tv"] .wrap{gap:5px;height:100%}
@@ -328,6 +393,24 @@ html[data-hatch-target="tv"] .panel{padding:5px 9px}
 html[data-hatch-target="tv"] .logbox{height:34px}
 html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
 
+
+html[data-hatch-target="tv"] .kpis{display:none}
+html[data-hatch-target="tv"] #pathnote,html[data-hatch-target="tv"] #lognote{display:none}
+html[data-hatch-target="tv"] .logbox{height:32px;overflow:hidden}
+html[data-hatch-target="tv"] .logbox>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;border-bottom:none;line-height:1.55}
+
+
+html[data-hatch-target="tv"] .grid{grid-template-columns:minmax(0,1.62fr) minmax(0,1.02fr) minmax(0,.78fr)}
+html[data-hatch-target="tv"] .grid>*{min-width:0}
+html[data-hatch-target="tv"] .panel{min-width:0;overflow:hidden}
+html[data-hatch-target="tv"] .path{grid-template-columns:62px minmax(0,1fr) 34px}
+html[data-hatch-target="tv"] .path .track{min-width:0}
+
+
+html[data-hatch-target="tv"] .logbox{height:auto;overflow:hidden}
+html[data-hatch-target="tv"] .logbox>div{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+html[data-hatch-target="tv"] .logbox>div:nth-child(n+2){display:none}
+
 @media(prefers-reduced-motion:reduce){
   .ticker-track{animation:none}.live i,.lamp.a,.lamp.r{animation:none}
 }
@@ -342,6 +425,7 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
       <div class="sub">量化盯盘 · 临盘系统 QUANT TERMINAL</div>
     </div>
     <span class="live"><i></i>LIVE</span>
+    <span class="autopill bad" id="autopill" role="status"><i></i><span id="autotxt">自动更新连接中…</span></span>
     <button class="refreshbtn" id="refreshbtn" type="button">↻ 刷新行情</button>
     <div class="clockbox">
       <div class="clock" id="clock">--:--:--</div>
@@ -355,6 +439,23 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
   <section class="indices" id="indices"></section>
 
   <div class="creed">环境定仓位<span class="arr">→</span>核心联动<span class="arr">→</span>分歧买辨识度 · 一致不追 · 没量不推</div>
+
+
+  <section class="panel regimepanel" id="regimepanel">
+    <div class="pt"><h2>行情 → 策略 · 动态对照</h2><span class="en">REGIME → STRATEGY</span><span class="note" id="regimenote">严格按板块风云 · 环境定仓位</span></div>
+    <div class="regime">
+      <div class="verdictbox" id="verdictbox"></div>
+      <div>
+        <div class="maphead"><span>行情</span><span>判定条件（大盘点位 / 板块 / 量）</span><span>对应策略</span><span style="text-align:center">仓位</span><span style="text-align:center">状态</span></div>
+        <div id="regimemap"></div>
+        <div class="daystrip">
+          <span><b>12-22</b> 轮动无红色 → 停手，躲创业板 -3.40%</span>
+          <span><b>12-23</b> 退潮冰点边缘 → 仓位 ≤2 成，一致高开不追</span>
+          <span><b>12-24</b> 机器人 +8.12% 主线强势 → 等分歧低吸选核</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div class="grid">
     <div class="col">
@@ -387,14 +488,35 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
 
       <!-- 八路径 -->
       <section class="panel">
-        <div class="pt"><h2>八条买入路径</h2><span class="en">SIGNAL WEIGHTS</span><span class="note">权重合计 100</span></div>
+        <div class="pt"><h2>八条买入路径</h2><span class="en">SIGNAL WEIGHTS</span><span class="note" id="pathnote">权重随行情动态修正 · 合计 100</span></div>
         <div id="paths"></div>
       </section>
 
       <!-- 日志 -->
       <section class="panel">
-        <div class="pt"><h2>量化日志</h2><span class="en">ENGINE LOG</span><span class="note" id="lognote">65 策略运行中</span></div>
-        <div class="logbox" id="logbox"></div>
+        <div class="pt"><h2>量化日志 · 可翻阅</h2><span class="en">ENGINE LOG</span><span class="note" id="lognote">自动记入 · 上下滑动翻阅</span></div>
+        <div class="logtools" id="logdates">
+          <button type="button" class="chipbtn on" data-date="全部">全部日期</button>
+          <button type="button" class="chipbtn" data-date="今日">今日</button>
+          <button type="button" class="chipbtn" data-date="12-24">12-24</button>
+          <button type="button" class="chipbtn" data-date="12-23">12-23</button>
+          <button type="button" class="chipbtn" data-date="12-22">12-22</button>
+        </div>
+        <div class="logtools" id="logcats">
+          <button type="button" class="chipbtn on" data-cat="all">全部</button>
+          <button type="button" class="chipbtn" data-cat="buy">🔴买入</button>
+          <button type="button" class="chipbtn" data-cat="hold">持仓</button>
+          <button type="button" class="chipbtn" data-cat="env">环境</button>
+          <button type="button" class="chipbtn" data-cat="fix">策略修正</button>
+          <button type="button" class="chipbtn" data-cat="scan">扫描</button>
+        </div>
+        <div class="logtools">
+          <input class="logsearch" id="logsearch" type="search" placeholder="搜日志关键词" aria-label="搜索日志">
+          <button type="button" class="chipbtn" id="logprev">↑ 上翻</button>
+          <button type="button" class="chipbtn" id="lognext">↓ 下翻</button>
+          <button type="button" class="chipbtn" id="logtop">回到最新</button>
+        </div>
+        <div class="logbox" id="logbox" tabindex="0" aria-label="量化日志列表，可上下滑动翻阅"></div>
       </section>
     </div>
   </div>
@@ -409,7 +531,7 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
   <footer>
     <span>GOD'S WILL · 只读公开行情 · 不登录交易账号 · 不自动下单</span>
     <span class="warn" id="footwarn">断线或行情过期时显示「无法判定」，别按旧价下单</span>
-    <span>数据源 腾讯行情 qt.gtimg.cn · 1 秒刷新</span>
+    <span>数据源 腾讯行情 qt.gtimg.cn · 自动1秒更新 · 切后台回来自动恢复</span>
   </footer>
 </div>
 
@@ -482,10 +604,10 @@ function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp
 
 /* ================= 行情拉取（腾讯脚本方式） ================= */
 var REFRESH_MS = 1000;
-var fetchSeq = 0, fetchBusyUntil = 0;
+var fetchSeq = 0, fetchBusyUntil = 0, lastFetchStart = 0;
 function fetchQuotes(){
   if(Date.now() < fetchBusyUntil) return; /* 上一笔未回不叠加，防卡顿与旧价盖新价 */
-  var seq = ++fetchSeq;
+  var seq = ++fetchSeq; lastFetchStart = Date.now();
   fetchBusyUntil = Date.now() + 4000; /* 超时兜底：4 秒未回允许下一笔 */
   var syms = INDICES.map(function(i){return i.sym;}).concat(CODES.map(sym));
   var s = document.createElement("script");
@@ -503,7 +625,7 @@ function fetchQuotes(){
       Q[sm] = {name:f[1], code:f[2], price:price, pct:isNaN(pct)?0:pct, amt:isNaN(amt)?0:amt/10000};
       got++;
     });
-    if(got>10){ lastOk = Date.now(); if(!live){ live=true; addLog("行情源已连通","c"); } }
+    if(got>10){ lastOk = Date.now(); var _pill=document.getElementById("autopill"); if(_pill){ _pill.classList.remove("tick"); void _pill.offsetWidth; _pill.classList.add("tick"); } if(!live){ live=true; addLog("行情源已连通 · 自动1秒更新启动","c","scan"); } }
     s.remove(); render();
   };
   s.onerror = function(){ if(seq === fetchSeq) fetchBusyUntil = 0; s.remove(); render(); };
@@ -637,16 +759,146 @@ function renderTicker(st){
 
 function renderFresh(){
   var el = document.getElementById("fresh");
-  if(!lastOk){ el.textContent="⚠ 行情未连通 · 无法判定"; el.className="fresh bad"; return; }
+  var pill = document.getElementById("autopill"), atxt = document.getElementById("autotxt");
+  if(!lastOk){ el.textContent="⚠ 行情未连通 · 无法判定"; el.className="fresh bad";
+    if(pill){ pill.className="autopill bad"; atxt.textContent="自动更新重连中…不用手动刷新"; } return; }
   var ago = Math.round((Date.now()-lastOk)/1000);
   var t = new Date(lastOk);
   var hh = ("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
-  if(ago>15){ el.textContent="⚠ 行情过期 "+ago+"s · 无法判定 · 别按此下单"; el.className="fresh bad"; }
-  else { el.textContent="行情 "+hh+" · 延迟 "+ago+"s · 1秒刷新"; el.className="fresh"; }
+  if(ago>15){ el.textContent="⚠ 行情过期 "+ago+"s · 无法判定 · 别按此下单"; el.className="fresh bad";
+    if(pill){ pill.className="autopill bad"; atxt.textContent="自动重连中 · 上次更新 "+hh; } }
+  else { el.textContent="行情 "+hh+" · 延迟 "+ago+"s · 自动1秒更新"; el.className="fresh";
+    if(pill){ pill.className="autopill"; atxt.textContent="自动更新中 · 上次 "+hh+" · 1秒/次"; } }
 }
 
 function render(){
-  renderIndices(); renderBuy(); var st=renderHeat(); renderHolds(); renderRank(); renderTicker(st); renderFresh();
+  renderIndices(); renderBuy(); var st=renderHeat(); renderHolds(); renderRank(); renderTicker(st); renderFresh(); renderRegime(st); checkTransitions();
+}
+
+
+/* ================= 行情→策略动态对照（板块风云） ================= */
+var REGIMES = [
+  {id:"impact", name:"主线冲击", cond:"核心联动成立 · 梯队完整 · 板块广度≥70% · 指数不弱", strat:"主线冲击＋弹性点火：未封前排量来吃卖档站稳即推主选＋备选", pos:"5–7成"},
+  {id:"diverge", name:"分歧低吸", cond:"昨日辨识度今日分歧 · 有量承接 · 低点抬高", strat:"分歧低吸＋容量承接：独立触发，不等联动齐，不追高标", pos:"3–5成"},
+  {id:"repair", name:"修复回流", cond:"退潮末端前排核心快速回流 · 与指数共振", strat:"反核回流：先选更主动的核心，核心不行整线降级", pos:"2–4成"},
+  {id:"rotate", name:"无量轮动", cond:"板块轮动无持续 · 量能不足 · 强势股稀少", strat:"不认主线：只低吸辨识度，没量不推、不凑最接近", pos:"≤2成"},
+  {id:"climax", name:"一致高潮", cond:"一致高开加速 · 核心兑现 · 利好脱敏", strat:"一致不追：持仓分批兑现，等分歧再选核", pos:"降仓"},
+  {id:"retreat", name:"退潮冰点", cond:"核心走弱 · 跌停压过涨停 · 广度崩塌", strat:"停手等待：不抄底、不制造焦虑，等前排回流确认", pos:"0–1成"}
+];
+var WEIGHT_MULT = {
+  impact:{ "主线冲击":1.7,"弹性点火":1.5,"竞价主动":1.3,"突破新高":1.2,"分歧低吸":0.7,"容量承接":0.9,"反核回流":0.5,"炸板回封":1.1 },
+  diverge:{ "分歧低吸":1.8,"容量承接":1.4,"反核回流":1.1,"主线冲击":0.6,"弹性点火":0.9,"竞价主动":0.9,"突破新高":0.5,"炸板回封":0.7 },
+  repair:{ "反核回流":1.9,"主线冲击":1.2,"分歧低吸":1.1,"弹性点火":1.0,"容量承接":1.0,"竞价主动":1.0,"突破新高":0.6,"炸板回封":0.8 },
+  rotate:{ "分歧低吸":1.3,"容量承接":1.0,"反核回流":0.9,"主线冲击":0.4,"弹性点火":0.6,"竞价主动":0.8,"突破新高":0.4,"炸板回封":0.5 },
+  climax:{ "分歧低吸":0.9,"容量承接":0.6,"反核回流":0.5,"主线冲击":0.5,"弹性点火":0.5,"竞价主动":0.6,"突破新高":0.4,"炸板回封":0.8 },
+  retreat:{ "反核回流":0.9,"分歧低吸":0.5,"容量承接":0.4,"主线冲击":0.25,"弹性点火":0.25,"竞价主动":0.5,"突破新高":0.2,"炸板回封":0.3 }
+};
+var lastRegimeId = null, prevInZone = null, prevHoldBreak = {};
+function computeRegime(st){
+  var rows = CODES.map(q).filter(Boolean);
+  var idx = INDICES.map(function(i){ return Q[i.sym]||null; });
+  if(rows.length < 20 || !idx[0]){
+    return {id:"diverge", snap:true, label:"主线强势 · 等分歧",
+      strat:"分歧低吸选核 · 一致不追", pos:"等分歧确认 · 确认后仓位 3–5 成",
+      reason:"12-24 收盘快照判定（行情连通后自动切换实时）：机器人 +8.12%、广度 100% 属一致强势，次日只等分歧有量承接，不追一致高开。核心联动断了整线降级。",
+      ev:["机器人 <b>+8.12%</b>","网安信创 <b>+3.56%</b>","快照 <b>12-24收盘</b>"]};
+  }
+  var idxAvg = idx.filter(Boolean).reduce(function(a,d){return a+d.pct;},0)/idx.filter(Boolean).length;
+  var breadth = rows.filter(function(r){return r.pct>0;}).length/rows.length;
+  var strong = rows.filter(function(r){return r.pct>=5;}).length;
+  var weak = rows.filter(function(r){return r.pct<=-5;}).length;
+  var top = st[0];
+  var id, label, strat, pos, reason;
+  if(breadth<=0.32 || idxAvg<=-1.2 || (weak>=12 && strong<=3)){
+    id="retreat"; label="退潮冰点"; strat="停手等待 · 不抄底"; pos="仓位 0–1 成";
+    reason="核心走弱、广度崩塌，环境先定仓位：无节点无信号就停手，等前排核心快速回流并与指数共振再出手。";
+  } else if(top.avg>=5 && breadth>=0.72 && strong>=14){
+    id="climax"; label="一致高潮"; strat="一致不追 · 分批兑现"; pos="降仓 · 不新开追高";
+    reason="最强板块一致加速、强势股成片，属一致兑现段：分歧买辨识度、一致卖，持仓到兑现位分批走。";
+  } else if(top.avg>=2.5 && top.breadth!=null && top.breadth>=0.7 && idxAvg>-0.4){
+    id="impact"; label="主线冲击"; strat="主线冲击＋弹性点火"; pos="仓位 5–7 成（节点顺势）";
+    reason="主线核心联动成立、梯队有热度：未封前排量来吃卖档站稳即推，孤立冲板和杂毛后排不抢。";
+  } else if(idxAvg>=0.6 && breadth>=0.62 && top.avg>=1.2){
+    id="repair"; label="修复回流"; strat="反核回流 · 选更主动核心"; pos="仓位 2–4 成";
+    reason="指数与广度同步修复、前排回流：先看核心联动成不成立，核心不行其他都不行。";
+  } else if(top.avg<1.1 && strong<6){
+    id="rotate"; label="无量轮动"; strat="不认主线 · 只低吸辨识度"; pos="仓位 ≤2 成";
+    reason="板块轮动无持续、强势股稀少：没量不推、不凑最接近，轻仓等节点确认再顺势发力。";
+  } else {
+    id="diverge"; label="分歧低吸"; strat="分歧低吸＋容量承接"; pos="仓位 3–5 成";
+    reason="分歧段选昨日辨识度、今日有量承接且低点抬高者，独立触发不等联动齐；贴高点未分歧不追。";
+  }
+  var ev = INDICES.map(function(i,k){ var d=idx[k];
+    return d ? (i.name+" <b>"+fmt(d.price)+"</b> "+pctTxt(d.pct)) : (i.name+" <b>—</b>"); });
+  ev.push("扫描广度 <b>"+Math.round(breadth*100)+"%</b>");
+  ev.push("强势≥5% <b>"+strong+"只</b>");
+  ev.push("最强 "+top.name+" <b>"+pctTxt(top.avg)+"</b>");
+  if(idx[0]) ev.push("上证成交额 <b>"+fmt(idx[0].amt,0)+"亿</b>");
+  return {id:id, snap:false, label:label, strat:strat, pos:pos, reason:reason, ev:ev};
+}
+function dynWeights(id){
+  var mult = WEIGHT_MULT[id]||{};
+  var raw = PATHS.map(function(p){ return p[1]*(mult[p[0]]==null?1:mult[p[0]]); });
+  var sum = raw.reduce(function(a,b){return a+b;},0);
+  var w = raw.map(function(x){ return Math.round(x/sum*100); });
+  var diff = 100 - w.reduce(function(a,b){return a+b;},0);
+  var mi = w.indexOf(Math.max.apply(null,w)); w[mi]+=diff;
+  return w;
+}
+function renderRegime(st){
+  var r = computeRegime(st);
+  document.getElementById("verdictbox").innerHTML =
+    '<div class="vk">当前行情判定'+(r.snap?" · 快照":" · 实时自动更新")+'</div>'
+    +'<div class="vv">'+r.label+'</div>'
+    +'<div class="vs">对应策略：'+r.strat+'</div>'
+    +'<span class="vp">'+r.pos+'</span>'
+    +'<div class="vr">'+r.reason+'</div>'
+    +'<div class="evchips">'+r.ev.map(function(e){return '<span class="evchip">'+e+'</span>';}).join("")+'</div>';
+  document.getElementById("regimemap").innerHTML = REGIMES.map(function(m){
+    var on = m.id===r.id;
+    return '<div class="maprow'+(on?" active":"")+'"><span class="mn">'+m.name+'</span>'
+      +'<span class="mc">'+m.cond+'</span><span class="ms">'+m.strat+'</span>'
+      +'<span class="mp">'+m.pos+'</span><span class="mst">'+(on?"● 当前":"—")+'</span></div>';
+  }).join("");
+  var note = document.getElementById("regimenote");
+  if(note) note.textContent = r.snap ? "快照判定 · 连通后自动实时" : "实时判定 · 随行情自动修正策略权重";
+  /* 动态权重 */
+  var w = dynWeights(r.id);
+  document.querySelectorAll("#paths .path").forEach(function(el,i){
+    var base = PATHS[i][1], dyn = w[i];
+    var fill = el.querySelector(".fill"); if(fill) fill.style.width = (dyn/34*100)+"%";
+    var pw = el.querySelector(".pw");
+    if(pw) pw.innerHTML = '<span class="base">'+base+'</span><span class="arr2">→</span>'
+      +'<span class="'+(dyn>base?"up2":dyn<base?"dn2":"")+'">'+dyn+(dyn>base?"↑":dyn<base?"↓":"")+'</span>';
+  });
+  var pn = document.getElementById("pathnote");
+  if(pn) pn.textContent = "当前「"+r.label+"」动态权重 · 合计 100";
+  /* 行情切换记日志 */
+  if(!r.snap){
+    if(lastRegimeId && lastRegimeId!==r.id){
+      var from = REGIMES.filter(function(m){return m.id===lastRegimeId;})[0];
+      addLog("行情切换 "+(from?from.name:lastRegimeId)+" → "+r.label+" · 策略改「"+r.strat+"」· "+r.pos,"a","env");
+    }
+    lastRegimeId = r.id;
+  }
+  return r;
+}
+function checkTransitions(){
+  if(!live) return;
+  var d = q(MAIN.code);
+  if(d){
+    var inZone = d.price>=MAIN.buyLow && d.price<=MAIN.buyHigh;
+    if(inZone && prevInZone!==true) addLog("🔴 主选 "+MAIN.name+MAIN.code+" 现价 "+fmt(d.price)+" 进入买区 "+fmt(MAIN.buyLow)+"–"+fmt(MAIN.buyHigh)+" · 量来吃卖档站稳即支持买入","r","buy");
+    if(!inZone && prevInZone===true) addLog("主选 "+MAIN.name+" 现价 "+fmt(d.price)+" 离开买区 · 不追，等回踩","a","buy");
+    prevInZone = inZone;
+  }
+  HOLDS.forEach(function(h){
+    var hd = q(h.code); if(!hd) return;
+    var brk = hd.price < h.invalid;
+    if(brk && prevHoldBreak[h.code]!==true) addLog("🔴 持仓 "+h.name+h.code+" 现价 "+fmt(hd.price)+" 跌破失效位 "+fmt(h.invalid)+" · 卖出纪律触发","r","hold");
+    if(!brk && prevHoldBreak[h.code]===true) addLog("持仓 "+h.name+" 现价 "+fmt(hd.price)+" 站回失效位 "+fmt(h.invalid)+" 上方 · 继续盯防","a","hold");
+    prevHoldBreak[h.code] = brk;
+  });
 }
 
 /* ================= 路径 / 日志 / 时钟 / KPI ================= */
@@ -659,27 +911,76 @@ setTimeout(function(){
   document.querySelectorAll(".fill").forEach(function(el){ el.style.width = el.dataset.w+"%"; });
 },120);
 
-var LOGS = [
-  ["15:46:21","扫描完成 117只/20板块 · 机器人 +8.12% 最强 · 广度100%","c"],
-  ["15:46:21","网安信创 +3.56% 广度80% · 核心联动成立",""],
-  ["15:46:21","<span class='r'>候选命中 神州信息000555 分歧低吸 评分65.8</span>",""],
-  ["15:00:00","收盘 三六零9.07 维宏64.00 深信服156.26 · 均守失效位",""],
-  ["14:00:00","持仓巡检 三只均在失效位上方 · 无卖点触发",""],
-  ["13:51:00","<span class='r'>🔴 深信服300454 买156.00 失效154.80 已推送</span>",""],
-  ["13:42:00","<span class='r'>🔴 维宏300508 买61.40–61.90 失效60.10 已推送</span>",""],
-  ["10:31:00","巡检 无新触发 · 太极未站稳不转红","a"],
-  ["09:31:00","<span class='r'>🔴 三六零601360 买8.72–8.82 失效8.60 已推送</span>",""],
-  ["09:25:00","竞价量 85.3亿 较前日缩约15% · 环境轻仓","a"],
-  ["09:15:00","竞价观察启动 · 65策略加载完成 · 自测465/465","c"]
+var CAT_LABEL = {buy:"买入",hold:"持仓",env:"环境",fix:"策略修正",scan:"扫描"};
+var LOG_DATA = [
+  {date:"今日",t:"盘前",cat:"buy",msg:"主选 神州信息000555 分歧低吸 · 买13.68–13.75 失效13.47 · 进区且量来吃卖档站稳才支持买入"},
+  {date:"今日",t:"盘前",cat:"hold",msg:"持仓盯防 三六零失效8.60 / 维宏失效60.10 / 深信服失效154.80 · 按卖点实时盯，破位立刻记日志"},
+  {date:"今日",t:"盘前",cat:"env",msg:"环境判定随大盘点位、扫描广度、最强板块自动更新 · 什么行情对应什么策略看上方动态对照"},
+  {date:"12-24",t:"15:46:21",cat:"scan",msg:"扫描完成 117只/20板块 · 机器人 +8.12% 最强 · 广度100%"},
+  {date:"12-24",t:"15:46:21",cat:"env",msg:"网安信创 +3.56% 广度80% · 核心联动成立"},
+  {date:"12-24",t:"15:46:21",cat:"buy",msg:"候选命中 神州信息000555 分歧低吸 评分65.8"},
+  {date:"12-24",t:"15:00:00",cat:"hold",msg:"收盘 三六零9.07 维宏64.00 深信服156.26 · 均守失效位"},
+  {date:"12-24",t:"14:00:00",cat:"hold",msg:"持仓巡检 三只均在失效位上方 · 无卖点触发"},
+  {date:"12-24",t:"13:51:00",cat:"buy",msg:"🔴 深信服300454 买156.00 失效154.80 已推送"},
+  {date:"12-24",t:"13:42:00",cat:"buy",msg:"🔴 维宏300508 买61.40–61.90 失效60.10 已推送"},
+  {date:"12-24",t:"10:31:00",cat:"scan",msg:"巡检 无新触发 · 太极未站稳不转红"},
+  {date:"12-24",t:"09:31:00",cat:"buy",msg:"🔴 三六零601360 买8.72–8.82 失效8.60 已推送"},
+  {date:"12-24",t:"09:25:00",cat:"env",msg:"竞价量 85.3亿 较前日缩约15% · 环境轻仓"},
+  {date:"12-24",t:"09:15:00",cat:"scan",msg:"竞价观察启动 · 65策略加载完成 · 自测465/465"},
+  {date:"12-23",t:"20:40",cat:"env",msg:"晚复盘 退潮冰点边缘 · 缩量约1.31万亿 · 未认新主线 · 次日仓位上限两成，一致高开不追"},
+  {date:"12-23",t:"15:10",cat:"fix",msg:"盘后总结 09:31绿色、全天无红色判对 · 躲开创业板-2.52%回落 · 认轮动对"},
+  {date:"12-23",t:"午间",cat:"env",msg:"稀土英洛华独封而容量核心不跟 · 绿色不支持买入 · 容量核心翻绿时情绪龙头独封不列候选"},
+  {date:"12-23",t:"盘中",cat:"fix",msg:"策略修正 分歧低吸可独立触发、不等核心联动齐（昨日辨识度+今日分歧有量承接）· 主线冲击仍看联动"},
+  {date:"12-23",t:"09:31",cat:"env",msg:"绿色不支持买入 竞价量约100亿缩一成 · 核心联动断 · 维宏独走冲61.29而兆威/五洲全绿，无红色"},
+  {date:"12-22",t:"盘后",cat:"fix",msg:"选核复盘 主看奇安信选核错（竞价平开小量无主动性）· 修正：竞价主动性权重上调、无量滑落09:31当场降级"},
+  {date:"12-22",t:"全天",cat:"env",msg:"09:31绿色与全天无红色判对 · 躲开创业板-3.40%回落 · 无量轮动不认主线"}
 ];
-function logHtml(t,msg){ return '<div><span class="t">['+t+']</span> '+msg+'</div>'; }
-document.getElementById("logbox").innerHTML = LOGS.map(function(l){return logHtml(l[0],l[1]);}).join("");
-function addLog(msg,clsName){
-  var t=new Date(), hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
-  var box=document.getElementById("logbox");
-  box.innerHTML = logHtml(hh,'<span class="'+(clsName||"")+'">'+msg+'</span>') + box.innerHTML;
-  while(box.children.length>16) box.removeChild(box.lastChild);
+var logDateFilter = "全部", logCatFilter = "all", logQuery = "";
+function renderLog(keepScroll){
+  var box = document.getElementById("logbox"); if(!box) return;
+  var prevTop = box.scrollTop;
+  var rows = LOG_DATA.filter(function(l){
+    if(logDateFilter!=="全部" && l.date!==logDateFilter) return false;
+    if(logCatFilter!=="all" && l.cat!==logCatFilter) return false;
+    if(logQuery && (l.date+l.t+(CAT_LABEL[l.cat]||"")+l.msg).indexOf(logQuery)<0) return false;
+    return true;
+  });
+  box.innerHTML = rows.length ? rows.map(function(l){
+    return '<div><span class="d">'+esc(l.date)+'</span> <span class="t">['+esc(l.t)+']</span>'
+      +'<span class="cat '+l.cat+'">'+(CAT_LABEL[l.cat]||l.cat)+'</span>'+esc(l.msg)+'</div>';
+  }).join("") : '<div class="logempty">没有符合条件的日志 · 换个日期/分类/关键词翻翻</div>';
+  var note = document.getElementById("lognote");
+  if(note) note.textContent = "共 "+rows.length+" 条 · 上下滑动翻阅 · 新日志自动记入";
+  box.scrollTop = keepScroll ? prevTop : 0;
 }
+function addLog(msg,clsName,cat){
+  var t=new Date(), hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
+  var c = cat || (clsName==="r"?"buy":clsName==="a"?"env":"scan");
+  LOG_DATA.unshift({date:"今日",t:hh,cat:c,msg:msg});
+  if(LOG_DATA.length>300) LOG_DATA.length=300;
+  var box=document.getElementById("logbox");
+  renderLog(box && box.scrollTop>60); /* 正在翻阅旧日志时不打断位置 */
+}
+function bindChips(id,attr,setter){
+  var wrap=document.getElementById(id); if(!wrap) return;
+  wrap.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    wrap.querySelectorAll(".chipbtn").forEach(function(x){x.classList.remove("on");});
+    b.classList.add("on"); setter(b.dataset[attr]); renderLog(false);
+  });
+}
+bindChips("logdates","date",function(v){logDateFilter=v;});
+bindChips("logcats","cat",function(v){logCatFilter=v;});
+var _ls=document.getElementById("logsearch");
+if(_ls) _ls.addEventListener("input",function(){ logQuery=_ls.value.trim(); renderLog(false); });
+function logPage(dir){ var box=document.getElementById("logbox"); if(box) box.scrollBy({top:dir*box.clientHeight*0.85,behavior:"smooth"}); }
+var _lp=document.getElementById("logprev"),_ln=document.getElementById("lognext"),_lt=document.getElementById("logtop");
+if(_lp) _lp.addEventListener("click",function(){logPage(-1);});
+if(_ln) _ln.addEventListener("click",function(){logPage(1);});
+if(_lt) _lt.addEventListener("click",function(){ logDateFilter="全部"; logCatFilter="all"; logQuery=""; if(_ls)_ls.value="";
+  document.querySelectorAll("#logdates .chipbtn,#logcats .chipbtn").forEach(function(x,i){ x.classList.toggle("on", x.dataset.date==="全部"||x.dataset.cat==="all"); });
+  renderLog(false); });
+renderLog(false);
 
 function tickClock(){
   var t=new Date();
@@ -697,6 +998,18 @@ function tickClock(){
   renderFresh();
 }
 tickClock(); setInterval(tickClock,1000);
+/* 手机自动更新：切后台回来/亮屏/恢复网络立刻补拉，不用手动下拉刷新 */
+function resumeAuto(){
+  fetchSeq++; fetchBusyUntil = 0; /* 作废后台挂起的旧请求 */
+  tickClock(); fetchQuotes(); renderFresh();
+}
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) resumeAuto(); });
+window.addEventListener("pageshow",resumeAuto);
+window.addEventListener("focus",resumeAuto);
+window.addEventListener("online",resumeAuto);
+setInterval(function(){ /* 看门狗：前台超过2.5秒没发起新拉取就强制续上 */
+  if(!document.hidden && Date.now()-lastFetchStart>2500){ fetchBusyUntil=0; fetchQuotes(); }
+},1000);
 
 document.querySelectorAll("[data-count]").forEach(function(el){
   var target=+el.dataset.count, t0=performance.now();
@@ -709,7 +1022,7 @@ document.querySelectorAll("[data-count]").forEach(function(el){
 });
 
 /* 启动：先用快照渲染骨架，再拉实时行情，1 秒一刷 */
-document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); addLog("手动刷新行情","c"); });
+document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); addLog("手动刷新行情（平时自动1秒更新，不用手动）","c","scan"); });
 if(document.documentElement.dataset.hatchTarget==="tv") document.getElementById("refreshbtn").focus();
 render();
 fetchQuotes();
@@ -717,7 +1030,7 @@ setInterval(fetchQuotes,REFRESH_MS);
 setInterval(function(){
   if(live && Date.now()-lastOk<15000){
     var st=sectorStats();
-    addLog("扫描 117只 · 最强 "+st[0].name+" "+pctTxt(st[0].avg)+" · 持仓3只盯防中","");
+    addLog("扫描 117只 · 最强 "+st[0].name+" "+pctTxt(st[0].avg)+" · 持仓3只盯防中","","scan");
   }
 },45000);
 </script>
