@@ -76,8 +76,6 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .idx .amt{font-size:11px;color:var(--faint);font-family:var(--mono);margin-top:2px}
 
 /* ===== 纲领 ===== */
-.creed{text-align:center;font-size:clamp(14px,2vw,20px);font-weight:800;letter-spacing:.12em;padding:11px 10px;border:1px solid rgba(255,176,32,.35);border-radius:12px;background:linear-gradient(90deg,rgba(255,176,32,.06),rgba(255,46,77,.07),rgba(255,176,32,.06));color:#ffd98a}
-.creed .arr{color:var(--red2);margin:0 6px}
 
 /* ===== 主网格 ===== */
 .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:10px;align-items:start}
@@ -180,8 +178,6 @@ h1{font-size:clamp(38px,5.2vw,62px);font-weight:900;letter-spacing:.1em;line-hei
 .kpi .l{font-size:12px;color:var(--dim);letter-spacing:.2em;margin-top:7px}
 .kpi.hot .n{color:var(--red2);text-shadow:0 0 22px rgba(255,46,77,.6)}
 
-footer{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;font-size:11.5px;color:var(--faint);padding:4px 2px;font-family:var(--mono)}
-footer .warn{color:var(--amber)}
 
 @media(max-width:1020px){
   .grid{grid-template-columns:1fr}
@@ -202,7 +198,7 @@ footer .warn{color:var(--amber)}
   .brand{gap:9px}.en-title{letter-spacing:.22em}
   .idx .px{font-size:21px}.idx .chg{font-size:12px}.idx .nm{font-size:11px;letter-spacing:.06em}
   .mainbuy .why{max-width:100%}
-  .wrap>header{order:1}.wrap>.indices{order:2}.wrap>.grid{order:3}.wrap>.creed{order:5}.wrap>.kpis{order:6}.wrap>footer{order:7}
+  .wrap>header{order:1}.wrap>.indices{order:2}.wrap>.grid{order:3}.wrap>.kpis{order:6}
 }
 .refreshbtn{border:1px solid var(--line2);background:rgba(34,211,238,.10);color:var(--cyan);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px}
 .refreshbtn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
@@ -265,7 +261,7 @@ footer .warn{color:var(--amber)}
   .path{grid-template-columns:74px 1fr 82px}
   .logbox{height:300px}
   .autopill{font-size:11px;padding:5px 10px}
-  .wrap>.regimepanel{order:4}.wrap>.creed{order:5}.wrap>.kpis{order:6}.wrap>footer{order:7}
+  .wrap>.regimepanel{order:4}.wrap>.kpis{order:6}
 }
 html[data-hatch-target="tv"] .regimepanel{display:none}
 html[data-hatch-target="tv"] .logtools{display:none}
@@ -288,7 +284,6 @@ html[data-hatch-target="tv"] .idx{padding:4px 12px;display:flex;align-items:base
 html[data-hatch-target="tv"] .idx .px{font-size:23px}
 html[data-hatch-target="tv"] .idx .chg{font-size:13px}
 html[data-hatch-target="tv"] .idx .amt{display:none}
-html[data-hatch-target="tv"] .creed{font-size:13px;padding:4px}
 html[data-hatch-target="tv"] .grid{grid-template-columns:1.25fr 1fr .92fr;gap:6px;flex:1;min-height:0}
 html[data-hatch-target="tv"] .col{display:contents}
 html[data-hatch-target="tv"] .grid>.col:first-child>section:first-child{grid-column:1;grid-row:1}
@@ -337,7 +332,6 @@ html[data-hatch-target="tv"] .kpi{padding:4px;display:flex;align-items:baseline;
 html[data-hatch-target="tv"] .kpi .n{font-size:19px}
 html[data-hatch-target="tv"] .kpi .l{font-size:10px;margin-top:0;letter-spacing:.08em}
 html[data-hatch-target="tv"] .sub,html[data-hatch-target="tv"] .pt .en,html[data-hatch-target="tv"] .mainbuy .tag.grey{display:none}
-html[data-hatch-target="tv"] .creed{font-size:11.5px;padding:2px}
 html[data-hatch-target="tv"] .kv{padding:2px 8px}
 html[data-hatch-target="tv"] .bk .bl{line-height:1.3}
 html[data-hatch-target="tv"] .pt{margin-bottom:3px}
@@ -394,7 +388,6 @@ html[data-hatch-target="tv"] .logbox>div:nth-child(n+3){display:none}
 
 html[data-hatch-target="tv"] .kpis{display:none}
 html[data-hatch-target="tv"] .evline{display:none}
-html[data-hatch-target="tv"] .creed{display:none}
 html[data-hatch-target="tv"] .cell{min-height:23px}
 html[data-hatch-target="tv"] .kv .k{white-space:nowrap}
 html[data-hatch-target="tv"] .hold .dist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -459,10 +452,8 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
   <section class="indices" id="indices"></section>
 
 
-  <div class="creed">先环境/联动<span class="arr">→</span>再量<span class="arr">→</span>再个股<span class="arr">→</span>再价格 · 有量承接站稳+不追高就买 · 联动只加分不卡人</div>
-
   <section class="panel regimepanel" id="regimepanel">
-    <div class="pt"><h2>行情 → 策略 · 动态对照</h2><span class="en">REGIME → STRATEGY</span></div>
+    <div class="pt"><h2>行情 → 策略 · 动态对照</h2><span class="en">REGIME → STRATEGY</span><span class="note">量化策略 14 套 · 6 种行情 + 8 条买入路径</span></div>
     <div class="regime">
       <div class="verdictbox" id="verdictbox"></div>
       <div>
@@ -493,7 +484,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
 
       <!-- 强势榜 -->
       <section class="panel">
-        <div class="pt"><h2>扫描池强势榜</h2><span class="en">TOP MOVERS</span><span class="note" id="ranknote">只看强度与量 · 买入只认上方主选/备选结论</span></div>
+        <div class="pt"><h2>全市场强势榜</h2><span class="en">ALL A-SHARES · TOP MOVERS</span><span class="note" id="ranknote">全市场扫描连接中…</span></div>
         <table class="rank"><thead><tr><th>个股</th><th>现价</th><th>涨跌幅</th><th>量比</th><th>分时均价</th></tr></thead>
         <tbody id="rankbody"></tbody></table>
       </section>
@@ -508,7 +499,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
 
       <!-- 八路径 -->
       <section class="panel">
-        <div class="pt"><h2>八条买入路径</h2><span class="en">SIGNAL WEIGHTS</span><span class="note" id="pathnote">权重随行情动态修正 · 合计 100</span></div>
+        <div class="pt"><h2>八条买入路径</h2><span class="en">8 STRATEGIES · SIGNAL WEIGHTS</span><span class="note" id="pathnote">8 条策略 · 权重随行情动态修正 · 合计 100</span></div>
         <div id="paths"></div>
       </section>
 
@@ -542,17 +533,12 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
   </div>
 
   <section class="kpis">
-    <div class="kpi"><div class="n" data-count="117">0</div><div class="l">扫描个股</div></div>
-    <div class="kpi"><div class="n" data-count="20">0</div><div class="l">监控板块</div></div>
+    <div class="kpi"><div class="n" id="kpiScan">—</div><div class="l">全市场扫描个股 · 30秒一轮</div></div>
+    <div class="kpi"><div class="n">14</div><div class="l">量化策略 · 6行情+8路径</div></div>
     <div class="kpi hot"><div class="n" id="kpiTrig">0</div><div class="l">当前触发 · 买/卖（只）</div></div>
     <div class="kpi"><div class="n" id="kpiFresh">—</div><div class="l">数据新鲜度 · 秒前</div></div>
   </section>
 
-  <footer>
-    <span>GOD'S WILL · 只读公开行情 · 不登录交易账号 · 不自动下单</span>
-    <span class="warn" id="footwarn">断线或行情过期时显示「无法判定」，别按旧价下单</span>
-    <span>数据源 腾讯行情 qt.gtimg.cn · 自动1秒更新 · 切后台回来自动恢复</span>
-  </footer>
 </div>
 
 <script>
@@ -653,6 +639,76 @@ function fetchQuotes(){
   document.head.appendChild(s);
 }
 function q(code){ return Q[sym(code)] || null; }
+
+/* ================= 全市场扫描（东财 clist JSONP 分页） =================
+   沪深北全部A股约五千只，单页上限100，按代码排序逐页拉齐，30秒一轮；
+   核心候选/持仓仍走腾讯1秒刷新。扫不满95%不冒充全市场，保留上一轮并标连接中。 */
+var MARKET = [], marketAt = 0, marketTotal = 0, marketBusy = false, marketHostIdx = 0;
+var MARKET_HOSTS = ["82.push2.eastmoney.com","push2.eastmoney.com","91.push2.eastmoney.com"];
+var MARKET_FS = "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23,m:0+t:81+s:2048";
+function marketFresh(){ return MARKET.length>1000 && (Date.now()-marketAt) <= 120000; }
+function fetchMarketPage(pn){
+  return new Promise(function(resolve){
+    var cb = "__mktCb"+pn+"_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+    var sc = document.createElement("script"), done=false;
+    var killer = setTimeout(function(){ fin(null); }, 9000);
+    function fin(v){ if(done) return; done=true; clearTimeout(killer);
+      if(sc.parentNode) sc.parentNode.removeChild(sc);
+      try{ delete window[cb]; }catch(e){ window[cb]=undefined; }
+      resolve(v); }
+    window[cb] = function(resp){
+      var d = resp && resp.data;
+      if(!d || !d.diff) return fin(null);
+      fin({total:parseInt(d.total,10)||0, rows:d.diff});
+    };
+    sc.onerror = function(){ fin(null); };
+    sc.src = "https://"+MARKET_HOSTS[marketHostIdx%MARKET_HOSTS.length]
+      +"/api/qt/clist/get?cb="+cb+"&pn="+pn+"&pz=100&po=0&np=1"
+      +"&ut=bd1d9ddb04089700cf9c27f6f7426281&fltt=2&invt=2&fid=f12&fs="+MARKET_FS
+      +"&fields=f12,f14,f2,f3,f5,f6,f10,f22,f100&_="+Date.now();
+    document.head.appendChild(sc);
+  });
+}
+function parseMarketRow(d){
+  var price=parseFloat(d.f2), pct=parseFloat(d.f3), volHands=parseFloat(d.f5), amt=parseFloat(d.f6);
+  var code=String(d.f12||"");
+  if(!/^\d{6}$/.test(code) || !(price>0) || isNaN(pct)) return null;
+  return {code:code, name:String(d.f14||""), price:price, pct:pct,
+    amt:isNaN(amt)?0:amt/1e8, vol:parseFloat(d.f10),
+    avg:(volHands>0 && amt>0)?amt/(volHands*100):null,
+    speed:parseFloat(d.f22), industry:(typeof d.f100==="string"&&d.f100!=="-")?d.f100:""};
+}
+function fetchMarket(){
+  if(marketBusy || document.hidden) return;
+  marketBusy = true;
+  fetchMarketPage(1).then(function(first){
+    if(!first || !first.total){ marketHostIdx++; marketBusy=false; renderRank(); return null; }
+    var pages = Math.ceil(first.total/100), all = first.rows.slice(), chain = Promise.resolve();
+    var queue = []; for(var pn=2; pn<=pages; pn++) queue.push(pn);
+    function batch(){
+      var slice = queue.splice(0,6);
+      if(!slice.length) return Promise.resolve();
+      return Promise.all(slice.map(fetchMarketPage)).then(function(rs){
+        rs.forEach(function(r){ if(r && r.rows) all = all.concat(r.rows); });
+        return batch();
+      });
+    }
+    return batch().then(function(){ return {total:first.total, rows:all}; });
+  }).then(function(res){
+    marketBusy = false;
+    if(!res) return;
+    var seen={}, rows=[];
+    res.rows.forEach(function(d){ var r=parseMarketRow(d);
+      if(r && !seen[r.code]){ seen[r.code]=1; rows.push(r); } });
+    if(rows.length < res.total*0.95){ marketHostIdx++; renderRank(); return; } /* 没扫齐不换数 */
+    MARKET = rows; marketTotal = res.total; marketAt = Date.now();
+    var ks=document.getElementById("kpiScan");
+    if(ks) ks.textContent = rows.length.toLocaleString("en-US");
+    addLog("全市场扫描已连通 · "+rows.length+"只 · 30秒一轮 · 强势榜与广度按全市场算","c","scan","market-connected");
+    render();
+  }).catch(function(){ marketBusy=false; marketHostIdx++; });
+}
+
 
 /* ================= 渲染 ================= */
 function renderIndices(){
@@ -850,7 +906,17 @@ function renderHolds(st){
 }
 
 function renderRank(){
-  var rows = CODES.map(q).filter(Boolean).sort(function(a,b){return b.pct-a.pct;}).slice(0,10);
+  var full = marketFresh();
+  var rows = (full ? MARKET.slice() : CODES.map(q).filter(Boolean))
+    .sort(function(a,b){return b.pct-a.pct;}).slice(0,10);
+  var note = document.getElementById("ranknote");
+  if(note){
+    if(full){ var t=new Date(marketAt);
+      note.textContent = "全市场 "+MARKET.length.toLocaleString("en-US")+" 只 · "
+        +("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)
+        +" 扫描 · 30秒一轮 · 买入只认上方结论";
+    } else note.textContent = "全市场扫描连接中 · 暂显示核心池，不冒充全市场";
+  }
   document.getElementById("rankbody").innerHTML = rows.length ? rows.map(function(r,i){
     var avgPos = (r.avg>0) ? '<span class="'+(r.price>=r.avg?"up":"dn")+'">'+(r.price>=r.avg?"站":"破")+" "+fmt(r.avg)+'</span>' : "—";
     return '<tr><td>'+(i+1)+'. '+esc(r.name)+'<span class="cd">'+esc(r.code)+'</span></td>'
@@ -913,15 +979,17 @@ function computeRegime(st){
       ev:["机器人 <b>+8.12%</b>","网安信创 <b>+3.56%</b>","快照 <b>12-24收盘</b>"]};
   }
   var idxAvg = idx.filter(Boolean).reduce(function(a,d){return a+d.pct;},0)/idx.filter(Boolean).length;
-  var breadth = rows.filter(function(r){return r.pct>0;}).length/rows.length;
-  var strong = rows.filter(function(r){return r.pct>=5;}).length;
-  var weak = rows.filter(function(r){return r.pct<=-5;}).length;
+  var full = marketFresh(), uni = full ? MARKET : rows;
+  var breadth = uni.filter(function(r){return r.pct>0;}).length/uni.length;
+  var strong = uni.filter(function(r){return r.pct>=5;}).length;
+  var weak = uni.filter(function(r){return r.pct<=-5;}).length;
+  var strongRatio = strong/uni.length, weakRatio = weak/uni.length;
   var top = st[0];
   var id, label, strat, pos, reason;
-  if(breadth<=0.32 || idxAvg<=-1.2 || (weak>=12 && strong<=3)){
+  if(breadth<=0.32 || idxAvg<=-1.2 || (full ? (weakRatio>=0.08 && strongRatio<=0.01) : (weak>=12 && strong<=3))){
     id="retreat"; label="退潮冰点"; strat="新买🟢不买0成；持仓三坏齐🟢清仓，未齐🟢持有"; pos="新仓0成";
     reason="核心走弱、广度崩塌：新买一律0成，持仓只认联动坏+放量出货+个股弱三坏齐才清仓。";
-  } else if(top.avg>=5 && breadth>=0.72 && strong>=14){
+  } else if(top.avg>=5 && breadth>=0.72 && (full ? strongRatio>=0.03 : strong>=14)){
     id="climax"; label="一致高潮"; strat="未封前排小仓🔴买入主选2成+备选1成（有量承接站稳+不追高）；已封/一致冲高🟢不买；持仓到兑现且联动未强🟢减半"; pos="上限3成";
     reason="最强板块一致加速、强势股成片：已封与一致冲高不追，未封前排有量承接站稳+不追高小仓主选2成/备选1成，持仓到兑现参考且联动未强减半。";
   } else if(top.avg>=2.5 && top.breadth!=null && top.breadth>=0.7 && idxAvg>-0.4){
@@ -930,7 +998,7 @@ function computeRegime(st){
   } else if(idxAvg>=0.6 && breadth>=0.62 && top.avg>=1.2){
     id="repair"; label="修复回流"; strat="🔴买入主选2成+备选1成（回流有量承接站稳+不追高）"; pos="仓位上限3成";
     reason="指数与广度同步修复：核心联动成立且有量承接站稳、不追高就买，核心弱整线🟢不买。";
-  } else if(top.avg<1.1 && strong<6){
+  } else if(top.avg<1.1 && (full ? strongRatio<0.008 : strong<6)){
     id="rotate"; label="无量轮动"; strat="🔴买入主选辨识度2成+备选1成（有量承接站稳+不追高）"; pos="仓位上限3成";
     reason="板块轮动无持续、强势股稀少：主选辨识度有量承接站稳、不追高买2成，备选同口径买1成；没量/联动真坏/追高才不买。";
   } else {
@@ -939,8 +1007,8 @@ function computeRegime(st){
   }
   var ev = INDICES.map(function(i,k){ var d=idx[k];
     return d ? (i.name+" <b>"+fmt(d.price)+"</b> "+pctTxt(d.pct)) : (i.name+" <b>—</b>"); });
-  ev.push("扫描广度 <b>"+Math.round(breadth*100)+"%</b>");
-  ev.push("强势≥5% <b>"+strong+"只</b>");
+  ev.push((full?"全市场广度":"核心池广度")+" <b>"+Math.round(breadth*100)+"%</b>");
+  ev.push("强势≥5% <b>"+strong+"只</b>"+(full?" / "+uni.length.toLocaleString("en-US"):""));
   ev.push("最强 "+top.name+" <b>"+pctTxt(top.avg)+"</b>");
   if(idx[0]) ev.push("上证成交额 <b>"+fmt(idx[0].amt,0)+"亿</b>");
   return {id:id, snap:false, label:label, strat:strat, pos:pos, reason:reason, ev:ev};
@@ -1042,8 +1110,8 @@ var LOG_DATA = dedupeLogs([
   {key:"audit-dedup",date:"今日",t:"审计",cat:"fix",msg:"全功能审计完成 删滚动条与摆设KPI · 结论三选一写死：🔴买入（股票+买入价区+仓位+失效参考）/🟢减半·清仓（股票+现价+理由）/🟢不买·持有（差什么+具体数值）· 环境/联动/量/个股/价格联动真坏才不买"},
   {key:"pre-buy",date:"今日",t:"盘前",cat:"buy",msg:"🟢不买 神州信息000555 仓位0成 · 有量承接站稳（量比≥0.9站均价）+不追高就改🔴买入3成，联动只加分，失效参考13.47，差什么卡上写明"},
   {key:"pre-hold",date:"今日",t:"盘前",cat:"hold",msg:"🟢持有 三六零/维宏/深信服 · 三坏齐（联动坏+放量出货+个股弱）改🟢清仓 · 到兑现且联动未强改🟢减半 · 其余持有并写差卖出哪一关"},
-  {key:"pre-env",date:"今日",t:"盘前",cat:"env",msg:"环境判定随大盘点位、扫描广度、最强板块自动更新 · 什么行情对应什么策略看上方动态对照"},
-  {date:"12-24",t:"15:46:21",cat:"scan",msg:"扫描完成 117只/20板块 · 机器人 +8.12% 最强 · 广度100%"},
+  {key:"pre-env",date:"今日",t:"盘前",cat:"env",msg:"环境判定随大盘点位、全市场扫描广度、最强板块自动更新 · 什么行情对应什么策略看上方动态对照"},
+  {date:"12-24",t:"15:46:21",cat:"scan",msg:"扫描完成 核心池/20板块（旧口径） · 机器人 +8.12% 最强 · 广度100%"},
   {date:"12-24",t:"15:46:21",cat:"env",msg:"网安信创 +3.56% 广度80% · 核心联动成立"},
   {date:"12-24",t:"15:46:21",cat:"buy",msg:"主选定版 神州信息000555 分歧低吸 评分65.8 · 有量承接站稳+不追高才🔴买入，否则🟢不买"},
   {date:"12-24",t:"15:00:00",cat:"hold",msg:"🟢持有 三六零9.07 维宏64.00 深信服156.26 · 三坏未齐，不卖"},
@@ -1053,7 +1121,7 @@ var LOG_DATA = dedupeLogs([
   {date:"12-24",t:"10:31:00",cat:"scan",msg:"🟢不买 太极股份002368 仓位0成 · 差量关：未站稳19.10–19.35"},
   {date:"12-24",t:"09:31:00",cat:"buy",msg:"🔴买入 三六零601360 · 买入价8.72–8.82 · 失效参考8.60"},
   {date:"12-24",t:"09:25:00",cat:"env",msg:"竞价量 85.3亿 较前日缩约15% · 环境轻仓"},
-  {date:"12-24",t:"09:15:00",cat:"scan",msg:"竞价判定启动 · 117只/20板块扫描 · 自测465/465"},
+  {date:"12-24",t:"09:15:00",cat:"scan",msg:"竞价判定启动 · 核心池/20板块扫描（旧口径） · 自测465/465"},
   {date:"12-23",t:"20:40",cat:"env",msg:"晚复盘 退潮冰点边缘 · 缩量约1.31万亿 · 未认新主线 · 次日仓位上限两成，一致高开不追"},
   {date:"12-23",t:"15:10",cat:"fix",msg:"盘后总结 09:31绿色、全天无红色判对 · 躲开创业板-2.52%回落 · 认轮动对"},
   {date:"12-23",t:"午间",cat:"env",msg:"🟢不买 稀土仓位0成 · 差联动关：英洛华独封而容量核心不跟、容量核心翻绿"},
@@ -1135,6 +1203,7 @@ tickClock(); setInterval(tickClock,1000);
 function resumeAuto(){
   fetchSeq++; fetchBusyUntil = 0; /* 作废后台挂起的旧请求 */
   tickClock(); fetchQuotes(); renderFresh();
+  if(Date.now()-marketAt>30000) fetchMarket();
 }
 document.addEventListener("visibilitychange",function(){ if(!document.hidden) resumeAuto(); });
 window.addEventListener("pageshow",resumeAuto);
@@ -1155,11 +1224,13 @@ document.querySelectorAll("[data-count]").forEach(function(el){
 });
 
 /* 启动：先用快照渲染骨架，再拉实时行情，1 秒一刷 */
-document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); });
+document.getElementById("refreshbtn").addEventListener("click",function(){ fetchQuotes(); fetchMarket(); });
 if(document.documentElement.dataset.hatchTarget==="tv") document.getElementById("refreshbtn").focus();
 render();
 fetchQuotes();
+fetchMarket();
 setInterval(fetchQuotes,REFRESH_MS);
+setInterval(fetchMarket,30000);
 </script>
 </body>
 </html>
