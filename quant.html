@@ -551,11 +551,7 @@ var BACKUPS = [
   {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性备选 · 有量承接站稳、不追高就买"},
   {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:15.20,buyHigh:15.45,invalid:14.95,note:"网安分歧备选 · 有量承接站稳、不追高就买"}
 ];
-var HOLDS = [
-  {name:"三六零",code:"601360",sector:"网安信创",cost:null,reduce:8.98,invalid:8.60,take:9.44,close:9.07},
-  {name:"维宏股份",code:"300508",sector:"机器人",cost:null,reduce:61.40,invalid:60.10,take:67.54,close:64.00},
-  {name:"深信服",code:"300454",sector:"网安信创",cost:156.00,reduce:156.00,invalid:154.80,take:159.50,close:156.26}
-];
+var HOLDS = []; /* 2026-12-25已卖出清空 */
 var INDICES = [
   {name:"上证指数",sym:"sh000001"},{name:"创业板指",sym:"sz399006"},{name:"科创50",sym:"sh000688"}
 ];
@@ -1356,9 +1352,9 @@ function tickClock(){
   if(day===0||day===6) s="周末休市 · 下一交易日 09:15 竞价判定";
   else if(mins<9*60+15) s="盘前 · 09:15 竞价判定启动";
   else if(mins<9*60+30) s="🔴 竞价时段 · 09:27 定强弱 09:31 定结论";
-  else if(mins<11*60+30) s="🔴 上午交易中 · 买/卖结论实时更新";
+  else if(mins<11*60+30) s="🔴 上午交易中 · 买/卖结论实时更新 · 09:31起每30分钟自动推微信结论";
   else if(mins<13*60) s="午间休市 · 13:00 继续判定";
-  else if(mins<15*60) s="🔴 下午交易中 · 买/卖结论实时更新";
+  else if(mins<15*60) s="🔴 下午交易中 · 买/卖结论实时更新 · 09:31起每30分钟自动推微信结论";
   else s="已收盘 · 15:10 盘后总结认主线/选核心/买点对错";
   document.getElementById("session").textContent = s;
   renderFresh();
