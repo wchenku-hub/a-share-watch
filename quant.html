@@ -484,7 +484,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
 
       <!-- 强势榜 -->
       <section class="panel">
-        <div class="pt"><h2>全市场强势榜</h2><span class="en">ALL A-SHARES · TOP MOVERS</span><span class="note" id="ranknote">全市场扫描连接中…</span></div>
+        <div class="pt"><h2>主线强势榜</h2><span class="en">MAINLINE · TOP MOVERS</span><span class="note" id="ranknote">主线池判定中…</span></div>
         <table class="rank"><thead><tr><th>个股</th><th>现价</th><th>涨跌幅</th><th>量比</th><th>分时均价</th></tr></thead>
         <tbody id="rankbody"></tbody></table>
       </section>
@@ -533,7 +533,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
   </div>
 
   <section class="kpis">
-    <div class="kpi"><div class="n" id="kpiScan">—</div><div class="l">全市场扫描个股 · 与微信同一套门槛</div></div>
+    <div class="kpi"><div class="n" id="kpiScan">—</div><div class="l">主线池先判 · 全市场联动校准</div></div>
     <div class="kpi"><div class="n">14</div><div class="l">量化策略 · 6行情+8路径</div></div>
     <div class="kpi hot"><div class="n" id="kpiTrig">0</div><div class="l">当前触发 · 买/卖（只）</div></div>
     <div class="kpi"><div class="n" id="kpiFresh">—</div><div class="l">数据新鲜度 · 秒前</div></div>
@@ -626,7 +626,8 @@ function fetchQuotes(){
       var price = parseFloat(f[3]), pct = parseFloat(f[32]), amt = parseFloat(f[37]);
       var open = parseFloat(f[5]), vol = parseFloat(f[49]), avg = parseFloat(f[51]);
       if(isNaN(price)) return;
-      Q[sm] = {name:f[1], code:f[2], price:price, pct:isNaN(pct)?0:pct, amt:isNaN(amt)?0:amt/10000, open:isNaN(open)?null:open, vol:isNaN(vol)?null:vol, avg:isNaN(avg)?null:avg};
+      Q[sm] = {name:f[1], code:f[2], price:price, pct:isNaN(pct)?0:pct, amt:isNaN(amt)?0:amt/10000, open:isNaN(open)?null:open, vol:isNaN(vol)?null:vol, avg:isNaN(avg)?null:avg,
+        high:parseFloat(f[33])||null, low:parseFloat(f[34])||null, prev:parseFloat(f[4])||null};
       got++;
     });
     if(got>10){ lastOk = Date.now(); var _pill=document.getElementById("autopill"); if(_pill){ _pill.classList.remove("tick"); void _pill.offsetWidth; _pill.classList.add("tick"); } if(!live){ live=true; addLog("行情源已连通 · 自动1秒更新启动","c","scan","quote-connected"); } }
@@ -676,9 +677,16 @@ function parseMarketRow(d){
     prev:parseFloat(d.f18),speed:parseFloat(d.f22),
     industry:(typeof d.f100==="string"&&d.f100!=="-"&&d.f100)?d.f100:"其他"};
 }
-function dynamicSectorStats(){
+function poolRows(){
+  /* 主线池:20个方向核心票,腾讯1秒行情直接判主线,不等全市场扫描 */
+  return CODES.map(function(c){ var d=q(c); if(!d)return null;
+    return {code:c,name:d.name,price:d.price,pct:d.pct,amt:d.amt,vol:d.vol,avg:d.avg,
+      high:d.high,low:d.low,open:d.open,prev:d.prev,speed:0,
+      industry:(typeof CODE_SECTOR!=="undefined"&&CODE_SECTOR[c])||"其他"}; }).filter(Boolean);
+}
+function dynamicSectorStats(rowsIn){
   var groups={};
-  MARKET.forEach(function(r){ (groups[r.industry]=groups[r.industry]||[]).push(r); });
+  (rowsIn||MARKET).forEach(function(r){ (groups[r.industry]=groups[r.industry]||[]).push(r); });
   return Object.keys(groups).map(function(name){
     var rows=groups[name];
     return {name:name,rows:rows,
@@ -694,7 +702,9 @@ function dynamicSectorStats(){
 function buildDynamicCore(){
   /* 双路径：主线冲击只认一条主线；分歧低吸辨识度独立触发，不等主线联动齐，
      跨主线可占备选。仍同时最多2只、总仓封顶。 */
-  var st=dynamicSectorStats(), cores=[], roleOf={};
+  var srcRows=marketFresh()?MARKET:poolRows();
+  if(srcRows.length<30)return dynamicSectorStats(srcRows);
+  var st=dynamicSectorStats(srcRows), cores=[], roleOf={};
   var mainSec=st[0]||null;
   MAINLINE={name:mainSec?mainSec.name:"",
     qualified:!!(mainSec&&mainSec.peer>=5&&mainSec.breadth>=0.5&&mainSec.avg>0&&mainSec.strong>=2)};
@@ -718,7 +728,7 @@ function buildDynamicCore(){
   var secOf={}; st.forEach(function(sec){secOf[sec.name]=sec;});
   var holdCodes={}; HOLDS.forEach(function(h){holdCodes[h.code]=1;});
   var cands=[];
-  MARKET.forEach(function(r){
+  srcRows.forEach(function(r){
     if(holdCodes[r.code]||r.name.toUpperCase().indexOf("ST")>=0)return;
     var sec=secOf[r.industry]; if(!sec)return;
     var _reb=r.low?(r.price/r.low-1)*100:0, _lowPct=r.prev?(r.low/r.prev-1)*100:0;
@@ -1053,7 +1063,7 @@ function renderHeat(st){
   var anySnap = st.some(function(s){return s.snap;});
   var heatTitle=document.querySelector("#heat").closest(".panel").querySelector("h2");
   if(heatTitle) heatTitle.textContent = marketFresh() ? "行业热力图 · 全市场动态" : "板块热力图";
-  document.getElementById("heatnote").textContent = anySnap ? "行情未连通 · 显示 12-24 收盘快照" : "全市场行业动态排名前20 · 强势=涨≥3%且额≥3亿 · 30秒一轮";
+  document.getElementById("heatnote").textContent = anySnap ? "行情未连通 · 显示 12-24 收盘快照" : (marketFresh()?"全市场行业联动校准 · 强势=涨≥3%且额≥3亿":"主线池板块排名 · 全市场联动校准连接中");
   document.getElementById("heat").innerHTML = st.slice(0,20).map(function(s,i){
     var meta = s.snap ? ("成交 "+fmt(s.amt,0)+"亿 · 快照")
       : ("广度 "+Math.round(s.breadth*100)+"% · 强势 "+s.strong+" · "+fmt(s.amt,0)+"亿");
@@ -1121,7 +1131,7 @@ function renderRank(){
       note.textContent="全市场 "+MARKET.length.toLocaleString("en-US")+" 只 · "
         +("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2)
         +" 扫描 · 动态核心 "+DYN_CORES.length+" 个 · 买入只认上方结论";
-    }else note.textContent="全市场扫描连接中 · 暂显示核心池兜底，不冒充全市场";
+    }else note.textContent="主线池 "+poolRows().length+" 只先判主线 · 全市场联动校准连接中";
   }
   document.getElementById("rankbody").innerHTML = rows.length ? rows.map(function(r,i){
     var avgPos = (r.avg>0) ? '<span class="'+(r.price>=r.avg?"up":"dn")+'">'+(r.price>=r.avg?"站":"破")+" "+fmt(r.avg)+'</span>' : "—";
@@ -1147,7 +1157,11 @@ function renderFresh(){
     if(pill){ pill.className="autopill"; atxt.textContent="自动更新中 · 上次 "+hh+" · 1秒/次"; } }
 }
 
+var lastBuild=0;
 function render(){
+  if(Date.now()-lastBuild>10000){ lastBuild=Date.now(); buildDynamicCore();
+    var ks=document.getElementById("kpiScan");
+    if(ks)ks.textContent=(marketFresh()?MARKET.length:poolRows().length).toLocaleString("en-US"); }
   var st=sectorStats(), rg=computeRegime(st);
   renderIndices();
   var trig=renderBuy(st,rg)+renderHolds(st);
@@ -1436,7 +1450,7 @@ render();
 fetchQuotes();
 fetchMarket();
 setInterval(fetchQuotes,REFRESH_MS);
-setInterval(fetchMarket,30000);
+setInterval(fetchMarket,60000); /* 全市场只作联动校准,后台60秒一轮不堵主线判定 */
 </script>
 </body>
 </html>
