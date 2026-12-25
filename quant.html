@@ -1046,8 +1046,10 @@ function sectorStats(){
     var amt = rows.reduce(function(a,r){return a+r.amt;},0);
     var up = rows.filter(function(r){return r.pct>0;}).length;
     var strong = rows.filter(function(r){return r.pct>=3 && r.amt>=3;}).length; /* 强势口径与本地程序一致 */
-    return {name:name,avg:avg,amt:amt,breadth:up/rows.length,strong:strong,snap:false};
-  }).sort(function(a,b){return b.avg-a.avg;});
+    return {name:name,avg:avg,amt:amt,breadth:up/rows.length,strong:strong,peer:rows.length,snap:false};
+  }).sort(function(a,b){ /* 与程序同一排名权重:均涨+强势家数+广度,逆势强势排前面 */
+    var sc=function(x){return x.avg+Math.min(x.strong||0,10)*0.4+(x.breadth||0);};
+    return sc(b)-sc(a); });
 }
 function heatColor(p){
   if(p>=5) return "background:linear-gradient(135deg,#c4002b,#ff2e4d);color:#fff;box-shadow:0 0 18px rgba(255,46,77,.45)";
