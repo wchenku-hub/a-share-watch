@@ -533,7 +533,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
   </div>
 
   <section class="kpis">
-    <div class="kpi"><div class="n" id="kpiScan">—</div><div class="l">全市场扫描个股 · 动态找核心</div></div>
+    <div class="kpi"><div class="n" id="kpiScan">—</div><div class="l">全市场扫描个股 · 与微信同一套门槛</div></div>
     <div class="kpi"><div class="n">14</div><div class="l">量化策略 · 6行情+8路径</div></div>
     <div class="kpi hot"><div class="n" id="kpiTrig">0</div><div class="l">当前触发 · 买/卖（只）</div></div>
     <div class="kpi"><div class="n" id="kpiFresh">—</div><div class="l">数据新鲜度 · 秒前</div></div>
@@ -543,13 +543,13 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
 
 <script>
 /* ================= 配置（与本地量化程序 config.json 同步） ================= */
-var MAIN = {main:true,name:"神州信息",code:"000555",sector:"网安信创",path:"分歧低吸",score:65.8,
-  buyLow:13.68,buyHigh:13.75,invalid:13.47,
-  why:"12-24 扫描命中：网安信创均涨 +3.56%、广度 80%，分歧低吸路径评分 65.8 过线。现价进买区且量来吃卖档站稳才算支持买入，冲出买区不追、跌破失效位作废。"};
+var MAIN = {main:true,name:"天融信",code:"002212",sector:"网安信创",path:"分歧低吸",score:60,
+  buyLow:8.20,buyHigh:8.52,invalid:7.95,
+  why:"12-25 冰点日网安逆势最强，天融信涨停收8.47为前排。周一高开冲出买区不追，分歧回买区且有量承接站稳才算支持买入，竞价后复核。"};
 var BACKUPS = [
-  {name:"奇安信",code:"688561",sector:"网安信创",buyLow:29.00,buyHigh:29.30,invalid:28.65,note:"网安分歧备选 · 有量承接站稳、不追高就买"},
-  {name:"昊志机电",code:"300503",sector:"机器人",buyLow:59.90,buyHigh:60.60,invalid:58.80,note:"机器人弹性备选 · 有量承接站稳、不追高就买"},
-  {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:15.20,buyHigh:15.45,invalid:14.95,note:"网安分歧备选 · 有量承接站稳、不追高就买"}
+  {name:"恒宝股份",code:"002104",sector:"网安信创",buyLow:13.00,buyHigh:13.50,invalid:12.60,note:"网安前排备选 · 分歧回买区有量承接站稳、不追高就买"},
+  {name:"奇安信",code:"688561",sector:"网安信创",buyLow:30.30,buyHigh:31.45,invalid:29.60,note:"网安容量备选 · 分歧回买区有量承接站稳、不追高就买"},
+  {name:"启明星辰",code:"002439",sector:"网安信创",buyLow:16.90,buyHigh:17.50,invalid:16.40,note:"网安前排备选 · 分歧回买区有量承接站稳、不追高就买"}
 ];
 var HOLDS = []; /* 2026-12-25已卖出清空 */
 var INDICES = [
@@ -567,7 +567,7 @@ var PATHS = [
 ];
 var SECTORS = {
 "机器人":["300508","003021","603667","002031","603119","300503","002050","002472","002979","688017","300580"],
-"网安信创":["601360","300454","688561","002439","002368","000555","300674","000158","600410"],
+"网安信创":["601360","300454","688561","002439","002368","000555","300674","000158","600410","002212","002104","300369"],
 "汽车零部件":["002050","603667","002472","601689","002920"],
 "半导体光刻":["002371","688981","688172","603986","002049","688008","688012","002156","600584","301421","003043","603650","002338"],
 "光通信CPO":["300308","300502","300394","002281","688498","300570","002396"],
@@ -688,7 +688,7 @@ function dynamicSectorStats(){
       strong:rows.filter(function(r){return r.pct>=3&&r.amt>=3;}).length,
       peer:rows.length,snap:false};
   }).sort(function(a,b){
-    return (b.avg+Math.min(b.strong,10)*0.3+b.breadth)-(a.avg+Math.min(a.strong,10)*0.3+a.breadth);
+    return (b.avg+Math.min(b.strong,10)*0.4+b.breadth+Math.min(b.peer,60)*0.005)-(a.avg+Math.min(a.strong,10)*0.4+a.breadth+Math.min(a.peer,60)*0.005);
   });
 }
 function buildDynamicCore(){
@@ -723,14 +723,15 @@ function buildDynamicCore(){
     var sec=secOf[r.industry]; if(!sec)return;
     var _reb=r.low?(r.price/r.low-1)*100:0, _lowPct=r.prev?(r.low/r.prev-1)*100:0;
     var _dd=r.high?(r.price/r.high-1)*100:0;
-    var independent=r.amt>=5&&r.vol>=0.9&&r.avg>0&&r.price>=r.avg
+    var volOk=function(th){ return (r.vol==null||isNaN(r.vol)) ? r.amt>=3 : r.vol>=th; };
+    var independent=r.amt>=5&&volOk(0.9)&&r.avg>0&&r.price>=r.avg
       &&r.pct>=-3&&r.pct<=4&&_reb>=2&&(_lowPct<=-3||_dd<=-2);
     var isMain=MAINLINE.name&&r.industry===MAINLINE.name;
     if(!isMain&&!independent)return; /* 非分歧辨识度跨主线不推 */
     if(isMain&&sec.peer<5)return;
     var elastic=/^(300|301|688)/.test(r.code);
     var cap=/^[48]/.test(r.code)?25:(elastic?16:9.3);
-    if(r.pct>cap||r.amt<2||!(r.vol>=0.9)||!(r.avg>0)||r.price<r.avg)return;
+    if(r.pct>cap||r.amt<2||!volOk(0.9)||!(r.avg>0)||r.price<r.avg)return;
     if(independent&&sec.avg<=-2.5)return;
     if(!independent&&((sec.breadth<=0.35&&sec.avg<=-1)||sec.avg<=-2))return;
     if(r.pct-sec.avg<(independent?-6:-4))return;
@@ -739,12 +740,12 @@ function buildDynamicCore(){
     var rebound=r.low?(r.price/r.low-1)*100:0;
     var lowPct=r.prev?(r.low/r.prev-1)*100:0;
     var paths=[];
-    if(isMain&&sec.breadth>=0.6&&sec.strong>=2&&r.pct>=3&&r.pct<=cap&&r.vol>=1.2&&r.amt>=3&&pos>=0.6)paths.push(["主线冲击",30]);
+    if(isMain&&sec.breadth>=0.6&&sec.strong>=2&&r.pct>=3&&r.pct<=cap&&volOk(1.2)&&r.amt>=3&&pos>=0.6)paths.push(["主线冲击",30]);
     if(r.pct>=-3&&r.pct<=4&&(ddHigh<=-2||lowPct<=-3)&&rebound>=2)paths.push(["分歧低吸",26]);
-    if(isMain&&elastic&&r.pct>=5&&r.pct<=16&&r.vol>=1.5&&r.amt>=3&&pos>=0.65&&sec.strong>=1)paths.push(["弹性点火",28]);
-    if(isMain&&r.amt>=15&&r.pct>=1.5&&r.pct<=6&&r.vol>=1.0&&sec.breadth>=0.5)paths.push(["容量承接",24]);
-    if(isMain&&lowPct<=-4&&r.pct>=0&&rebound>=5&&r.vol>=1.5)paths.push(["反核回流",27]);
-    if(isMain&&r.price>=r.high*0.999&&r.pct>=3&&r.vol>=1.5&&r.amt>=3)paths.push(["突破新高",22]);
+    if(isMain&&elastic&&r.pct>=5&&r.pct<=16&&volOk(1.5)&&r.amt>=3&&pos>=0.65&&sec.strong>=1)paths.push(["弹性点火",28]);
+    if(isMain&&r.amt>=15&&r.pct>=1.5&&r.pct<=6&&volOk(1.0)&&sec.breadth>=0.5)paths.push(["容量承接",24]);
+    if(isMain&&lowPct<=-4&&r.pct>=0&&rebound>=5&&volOk(1.5))paths.push(["反核回流",27]);
+    if(isMain&&r.price>=r.high*0.999&&r.pct>=3&&volOk(1.5)&&r.amt>=3)paths.push(["突破新高",22]);
     if(!paths.length)return;
     var _now=new Date(), _mins=_now.getHours()*60+_now.getMinutes();
     var _fade=_mins>=570&&_mins<=600&&ddHigh<=-2.5&&r.open&&r.price<r.open
@@ -760,8 +761,9 @@ function buildDynamicCore(){
       independent:independent,isMain:isMain});
   });
   cands.sort(function(a,b){return b.score-a.score;});
-  var mainC=cands.filter(function(c){return c.isMain;});
-  var indC=cands.filter(function(c){return c.independent&&!c.isMain&&c.score>=45;});
+  var mainC=cands.filter(function(c){return c.isMain&&c.score>=48;});
+  var indC=cands.filter(function(c){return c.independent&&!c.isMain
+    &&(c.r.industry==="其他"?(c.r.amt>=8&&c.score>=48):c.score>=40);});
   var _active=buyLedger().entries.filter(function(e){return e.active;}).length;
   var _slots=Math.max(0,2-_active), picked=[];
   if(_slots===1&&indC.length)picked=[indC[0]];
@@ -791,11 +793,54 @@ function buildDynamicCore(){
   });
   return st;
 }
+var CODE_SECTOR={};
+Object.keys(SECTORS).forEach(function(sn){ SECTORS[sn].forEach(function(c){ if(!CODE_SECTOR[c])CODE_SECTOR[c]=sn; }); });
+function fetchSinaMarket(){
+  var pages=[]; for(var pn=1;pn<=56;pn++)pages.push(pn);
+  var all=[];
+  function batch(){ var slice=pages.splice(0,8);
+    if(!slice.length)return Promise.resolve();
+    return Promise.all(slice.map(function(pn){
+      return fetch("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page="+pn+"&num=100&sort=symbol&asc=1&node=hs_a&symbol=&_s_r_a=page")
+        .then(function(r){return r.json();}).catch(function(){return null;});
+    })).then(function(rs){ rs.forEach(function(rows){ if(rows&&rows.length)all=all.concat(rows); }); return batch(); }); }
+  return batch().then(function(){
+    var seen={},out=[];
+    all.forEach(function(d){
+      var code=String(d.code||""),price=parseFloat(d.trade),pct=parseFloat(d.changepercent);
+      var vol=parseFloat(d.volume),amt=parseFloat(d.amount);
+      if(!/^\d{6}$/.test(code)||!(price>0)||isNaN(pct)||seen[code])return;
+      seen[code]=1;
+      out.push({code:code,name:String(d.name||""),price:price,pct:pct,
+        amt:isNaN(amt)?0:amt/1e8,vol:null,
+        avg:(vol>0&&amt>0)?amt/vol:null,
+        high:parseFloat(d.high),low:parseFloat(d.low),open:parseFloat(d.open),
+        prev:parseFloat(d.settlement),speed:0,
+        industry:CODE_SECTOR[code]||"其他"});
+    });
+    return out;
+  });
+}
+function applyMarket(rows,total,src){
+  if(rows.length<total*0.85)return false;
+  MARKET=rows;marketAt=Date.now();buildDynamicCore();
+  var ks=document.getElementById("kpiScan");
+  if(ks)ks.textContent=rows.length.toLocaleString("en-US");
+  addLog("全市场扫描已连通("+src+") · "+rows.length+"只 · 只认主线「"+MAINLINE.name+"」核心 "
+    +DYN_CORES.slice(0,3).map(function(c){return c.role+c.name+c.code;}).join("、")
+    +" · 先推1-2只，排队"+DYN_QUEUE.length+"只陆续推","c","scan","market-connected");
+  fetchQuotes();render();
+  return true;
+}
 function fetchMarket(){
   if(marketBusy||document.hidden)return;
   marketBusy=true;
   fetchMarketPage(1).then(function(first){
-    if(!first||!first.total){marketHostIdx++;marketBusy=false;renderRank();return null;}
+    if(!first||!first.total){marketHostIdx++;
+      return fetchSinaMarket().then(function(rows){
+        marketBusy=false;
+        if(!applyMarket(rows,5584,"新浪"))renderRank();
+        return null; });}
     var pages=Math.ceil(first.total/100),all=first.rows.slice(),queue=[];
     for(var pn=2;pn<=pages;pn++)queue.push(pn);
     function batch(){ var slice=queue.splice(0,6);
@@ -809,14 +854,10 @@ function fetchMarket(){
     var seen={},rows=[];
     res.rows.forEach(function(d){var r=parseMarketRow(d);
       if(r&&!seen[r.code]){seen[r.code]=1;rows.push(r);}});
-    if(rows.length<res.total*0.95){marketHostIdx++;renderRank();return;}
-    MARKET=rows;marketAt=Date.now();buildDynamicCore();
-    var ks=document.getElementById("kpiScan");
-    if(ks)ks.textContent=rows.length.toLocaleString("en-US");
-    addLog("全市场扫描已连通 · "+rows.length+"只 · 只认主线「"+MAINLINE.name+"」核心 "
-      +DYN_CORES.slice(0,3).map(function(c){return c.role+c.name+c.code;}).join("、")
-      +" · 先推1-2只，排队"+DYN_QUEUE.length+"只陆续推","c","scan","market-connected");
-    fetchQuotes();render();
+    if(rows.length<res.total*0.95){marketHostIdx++;
+      fetchSinaMarket().then(function(srows){ if(!applyMarket(srows,5584,"新浪"))renderRank(); });
+      return;}
+    applyMarket(rows,res.total,"东财");
   }).catch(function(){marketBusy=false;marketHostIdx++;});
 }
 
