@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>GOD'S WILL · 图文教学</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel2:#eceef2; --ink:#14181f; --muted:#5b6472;
+  --line:#d9dde5; --red:#d92d20; --red-bg:#fdecea; --green:#0e8a4d; --green-bg:#e6f5ec;
+  --amber:#b54708; --amber-bg:#fef3e2; --blue:#175cd3; --blue-bg:#eaf1fe;
+  --dark:#10141c; --shadow:0 10px 30px rgba(16,20,28,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a0d13; --panel:#12161f; --panel2:#1a1f2b; --ink:#eef1f6; --muted:#9aa3b2;
+    --line:#262d3d; --red:#ff5a4e; --red-bg:#2b1714; --green:#2fbf71; --green-bg:#12271b;
+    --amber:#f5a524; --amber-bg:#2a2010; --blue:#5b9dff; --blue-bg:#14233d;
+    --dark:#05070b; --shadow:0 14px 36px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.75;font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{min-height:40px;font:inherit;cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 72px}
+h1,h2,h3{line-height:1.3;margin:0}
+.serif{font-family:"Noto Serif SC",serif}
+
+/* ---------- hero ---------- */
+.hero{background:var(--dark);color:#eef1f6;border-radius:0 0 28px 28px;padding:44px 0 36px;margin-bottom:8px}
+.hero .wrap{padding-bottom:0}
+.hero .kicker{color:#f5a524;font-weight:700;letter-spacing:.14em;font-size:13px}
+.hero h1{font-size:clamp(30px,6vw,52px);font-weight:900;margin:10px 0 14px}
+.hero h1 .hl{color:#ff5a4e}
+.hero p.lead{color:#c3cad6;font-size:clamp(16px,2.6vw,19px);max-width:760px;margin:0 0 26px}
+.hero p.lead b{color:#fff}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.flow .step{flex:1 1 150px;background:#171d29;border:1px solid #2a3247;border-radius:16px;padding:14px 16px}
+.flow .step .n{color:#f5a524;font-weight:900;font-size:13px}
+.flow .step .t{font-weight:900;font-size:19px;margin:2px 0 4px}
+.flow .step .d{color:#9aa3b2;font-size:13.5px;line-height:1.55}
+.flow .arrow{align-self:center;color:#5b6472;font-weight:900;font-size:20px}
+@media(max-width:640px){.flow .arrow{display:none}.flow .step{flex:1 1 42%}}
+.order-line{margin-top:22px;background:#171d29;border:1px dashed #3a435c;border-radius:14px;padding:13px 18px;font-size:15px;color:#c3cad6}
+.order-line b{color:#fff}
+.order-line .seq{color:#f5a524;font-weight:900}
+
+/* ---------- nav ---------- */
+nav.toc{background:var(--bg);padding:12px 0 10px}
+@media(min-width:821px){nav.toc{position:sticky;top:0;z-index:20}}
+nav.toc .row{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border:1px solid var(--line);
+  border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+nav.toc a:hover{border-color:var(--amber);color:var(--amber)}
+
+/* ---------- sections ---------- */
+section{margin-top:44px;scroll-margin-top:76px}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.sec-head .num{flex:none;width:52px;height:52px;border-radius:16px;background:var(--dark);color:#f5a524;
+  display:grid;place-items:center;font-weight:900;font-size:20px}
+@media(prefers-color-scheme:light){.sec-head .num{background:#14181f}}
+.sec-head h2{font-size:clamp(24px,4.4vw,34px);font-weight:900}
+.sec-head .one{color:var(--muted);margin-top:4px;font-size:15.5px}
+.sec-head .one b{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+.card h3{font-size:19px;font-weight:900;margin-bottom:8px}
+.card p{margin:8px 0}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;vertical-align:2px}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.green{background:var(--green-bg);color:var(--green)}
+.tag.amber{background:var(--amber-bg);color:var(--amber)}
+.tag.blue{background:var(--blue-bg);color:var(--blue)}
+ul.tight{margin:8px 0;padding-left:20px}
+ul.tight li{margin:5px 0}
+.callout{border-radius:16px;padding:16px 20px;margin-top:16px;font-size:15.5px}
+.callout.red{background:var(--red-bg)} .callout.green{background:var(--green-bg)}
+.callout.amber{background:var(--amber-bg)} .callout.blue{background:var(--blue-bg)}
+.callout b:first-child{display:block;margin-bottom:2px}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+svg text{font-family:"Noto Sans SC",sans-serif}
+
+/* cycle bars */
+.cycle{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end}
+.cycle .stage{text-align:center}
+.cycle .bar{border-radius:12px 12px 4px 4px;margin:0 auto 10px;width:78%}
+.cycle .name{font-weight:900;font-size:17px}
+.cycle .pos{font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:640px){.cycle{grid-template-columns:repeat(5,1fr);gap:6px}.cycle .name{font-size:14px}.cycle .pos{font-size:11.5px}}
+
+/* evidence cards */
+.ev .big{font-size:30px;font-weight:900;line-height:1.2}
+.ev .q{color:var(--muted);font-size:14px;margin-top:6px}
+
+/* table -> stacked */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:900;white-space:nowrap}
+@media(max-width:680px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:14px;padding:10px 6px;margin-bottom:12px;background:var(--panel)}
+  td{border:none;padding:5px 12px}
+  td::before{content:attr(data-h);display:block;font-size:12px;font-weight:700;color:var(--muted)}
+}
+
+/* simulator */
+.sim-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0;border-bottom:1px dashed var(--line)}
+.sim-row:last-of-type{border-bottom:none}
+.sim-row .who{flex:1 1 200px}
+.sim-row .who b{font-size:17px}
+.sim-row .who span{display:block;color:var(--muted);font-size:13.5px;line-height:1.5}
+.seg{display:flex;gap:8px}
+.seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+  border-radius:999px;padding:8px 20px;font-weight:700}
+.seg button.on-strong{background:var(--red);border-color:var(--red);color:#fff}
+.seg button.on-weak{background:var(--green);border-color:var(--green);color:#fff}
+.verdict{margin-top:18px;border-radius:16px;padding:18px 20px;background:var(--panel2)}
+.verdict .v-title{font-size:21px;font-weight:900}
+.verdict p{margin:6px 0 0}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.tl{grid-template-columns:1fr}}
+.tl .slot{position:relative;padding-top:26px}
+.tl .slot::before{content:"";position:absolute;top:8px;left:0;right:0;height:3px;background:var(--line);border-radius:2px}
+.tl .slot::after{content:"";position:absolute;top:2px;left:0;width:15px;height:15px;border-radius:50%;background:var(--amber)}
+.tl .time{font-weight:900;font-size:20px;color:var(--amber)}
+
+/* case */
+.case-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.case-grid{grid-template-columns:1fr 1fr}}
+.stock{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}
+.stock .nm{font-weight:900;font-size:17px}
+.stock .role{color:var(--muted);font-size:13px}
+.stock .chg{font-size:28px;font-weight:900;line-height:1.25}
+.up{color:var(--red)} .down{color:var(--green)}
+.stock .note{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+/* quiz */
+.quiz-q{margin-top:16px}
+.quiz-q .opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.quiz-q .opts button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:14px;padding:10px 18px;font-weight:700;text-align:left}
+.quiz-q .opts button.right{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.quiz-q .opts button.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.quiz-q .why{display:none;margin-top:12px;border-radius:14px;padding:14px 18px;background:var(--blue-bg);font-size:15px}
+.quiz-q .why.show{display:block}
+.score{font-weight:900;font-size:18px;margin-top:18px}
+
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{padding:11px 0 11px 38px;position:relative;border-bottom:1px dashed var(--line)}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{content:"✓";position:absolute;left:2px;top:9px;width:26px;height:26px;border-radius:50%;
+  background:var(--green-bg);color:var(--green);font-weight:900;display:grid;place-items:center;font-size:14px}
+.checklist li b{display:block}
+.checklist li span{color:var(--muted);font-size:14px}
+
+/* army metaphor */
+.metaphor{border:1px solid var(--amber);background:var(--amber-bg);border-radius:16px;padding:16px 20px;margin-bottom:16px;font-size:15.5px}
+.metaphor .m-tag{display:inline-block;font-weight:900;color:var(--amber);letter-spacing:.08em;font-size:13px;margin-bottom:4px}
+.metaphor p{margin:4px 0}
+.metaphor .land{color:var(--muted)}
+.metaphor .land b{color:var(--ink)}
+.army-map{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.army-map .cell{background:#171d29;border:1px solid #2a3247;border-radius:14px;padding:12px 14px}
+.army-map .cell b{display:block;color:#f5a524;font-size:15px}
+.army-map .cell span{color:#c3cad6;font-size:13.5px;line-height:1.55}
+@media(max-width:820px){.army-map{grid-template-columns:1fr 1fr}}
+.brand{font-size:clamp(44px,9vw,84px);font-weight:900;letter-spacing:.02em;line-height:1.05;color:#fff}
+.brand .apos{color:#f5a524}
+.hero h2.sub{font-size:clamp(22px,4.4vw,34px);font-weight:900;margin:12px 0 14px;color:#eef1f6}
+.hero h2.sub .hl{color:#ff5a4e}
+/* real cases */
+.real-case{margin-top:16px}
+.real-case .rc-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.real-case .rc-date{color:var(--amber);font-weight:900;font-size:14px;letter-spacing:.06em}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:820px){.rc-grid{grid-template-columns:1fr}}
+.rc-box{background:var(--panel2);border-radius:14px;padding:14px 16px}
+.rc-box h4{margin:0 0 6px;font-size:15px;font-weight:900}
+.rc-box p,.rc-box li{font-size:14.5px}
+.rc-box ul{margin:4px 0;padding-left:18px}
+.rc-lesson{margin-top:14px;border-radius:14px;padding:14px 18px;background:var(--blue-bg);font-size:15px}
+footer{margin-top:56px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">图文教学 · 把思路揉碎 · 一支军队的打法</div>
+    <h1 class="brand">GOD<span class="apos">'</span>S WILL</h1>
+    <h2 class="sub">先认方向，<span class="hl">再谈买点</span></h2>
+    <p class="lead">这套思路的核心不是预测涨跌，而是<b>按顺序做判断</b>：环境决定你能下多重的手，主线决定钱往哪去，联动决定这条线是真是假，个股强弱决定具体买谁。顺序错了，点位算得再准也是错的。</p>
+    <p class="lead" style="font-size:16px">全篇只用一个比方：<b>把一条主线看成一支正在打仗的军队</b>。环境是天气与地形，龙头是先锋，容量中军是主力部队，弹性标是轻骑兵；联动是同进同退、互相掩护，分歧是中了伏击，回流是援军赶到，退潮是全军溃退，龙头独封是孤军深入。每个概念都先讲比方，再落回盘面证据——比方帮你记，证据帮你判。</p>
+    <div class="flow">
+      <div class="step"><div class="n">第一步</div><div class="t">环境定仓位</div><div class="d">冰点、修复、主升、一致、退潮——先定总仓上限，再谈个股。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">第二步</div><div class="t">认主线还是轮动</div><div class="d">梯队、联动、回流、持续，四类证据齐了才叫主线。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">第三步</div><div class="t">核心联动梯队</div><div class="d">龙头、容量、弹性互相验证，独强不给整线续命。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">第四步</div><div class="t">选个股与买点</div><div class="d">联动成立后，再挑性价比最好、位置不追高的那只。</div></div>
+    </div>
+    <div class="order-line">买卖判断的顺序钉死：<span class="seq">① 联动 → ② 成交量与承接 → ③ 个股相对强弱 → ④ 支撑 / 失效位</span>。点位只是参考，不是触发器。先看线，再看量，最后才看价。</div>
+    <div class="army-map" aria-label="军队比方对照表">
+      <div class="cell"><b>天气地形</b><span>市场环境与情绪周期，决定能不能出兵、出多少兵</span></div>
+      <div class="cell"><b>先锋</b><span>龙头，冲在最前、打开高度，定全军士气上限</span></div>
+      <div class="cell"><b>尖刀连</b><span>前排，跟先锋抢辨识度，是买入主选区</span></div>
+      <div class="cell"><b>主力部队</b><span>容量中军，人数最多、承接大资金，验真伪</span></div>
+      <div class="cell"><b>轻骑兵</b><span>弹性标，跑得快、扩散战果，制造赚钱效应</span></div>
+      <div class="cell"><b>队形</b><span>梯队结构，各兵种各就其位才叫一支军队</span></div>
+      <div class="cell"><b>同进同退</b><span>联动，先锋冲锋时主力跟、轻骑扩散</span></div>
+      <div class="cell"><b>伏击 / 援军 / 溃退</b><span>分歧 / 回流 / 退潮，孤军深入就是龙头独封</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="章节">
+  <div class="row">
+    <a href="#env">1 环境与仓位</a><a href="#mainline">2 判断主线</a><a href="#ladder">3 梯队结构</a>
+    <a href="#strength">4 区分强弱</a><a href="#linkage">5 看联动</a><a href="#auction">6 竞价三段</a>
+    <a href="#buy">7 双路径买法</a><a href="#sell">8 卖与失效</a><a href="#quiz">9 自测</a><a href="#case">10 真实案例</a>
+  </div>
+</nav>
+
+<!-- 1 环境 -->
+<section id="env">
+  <div class="sec-head"><div class="num">1</div><div>
+    <h2>环境定仓位：先看天，再下地</h2>
+    <p class="one">一句话：<b>同样的买点，冰点和主升期的胜率完全不同。</b>环境不决定你买哪只，决定你最多能买多少、错了要多快走。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 先看天，再下地</span><p>军队出征先看天气地形：暴雨泥泞时再强的部队也打不出速度，硬冲只会陷在泥里。冰点像严冬扎营，退潮像败退途中，一致高潮像全军高喊着冲向已经挤满人的山头。</p><p class="land">落到盘面：<b>环境只定仓位上限，不定买哪只</b>。涨跌家数、涨跌停比、成交额、昨日核心溢价，就是你的天气预报。</p></div>
+
+  <div class="card">
+    <h3>情绪周期与仓位上限</h3>
+    <div class="cycle" role="img" aria-label="情绪周期五阶段与对应仓位：冰点轻仓、修复试错、主升发力、一致高潮不追、退潮防守">
+      <div class="stage"><div class="bar" style="height:34px;background:var(--blue)"></div><div class="name">冰点</div><div class="pos">跌停压涨停<br>只留分歧低吸小仓</div></div>
+      <div class="stage"><div class="bar" style="height:64px;background:var(--green)"></div><div class="name">修复</div><div class="pos">核心止跌回流<br>小仓试错验证</div></div>
+      <div class="stage"><div class="bar" style="height:118px;background:var(--red)"></div><div class="name">主升</div><div class="pos">主线联动成立<br>节点确认发力</div></div>
+      <div class="stage"><div class="bar" style="height:88px;background:var(--amber)"></div><div class="name">一致高潮</div><div class="pos">全员高开加速<br>不追，等分歧</div></div>
+      <div class="stage"><div class="bar" style="height:26px;background:var(--muted)"></div><div class="name">退潮</div><div class="pos">核心翻绿负反馈<br>硬拦，防守为主</div></div>
+    </div>
+    <p class="muted" style="font-size:14px">柱高表示该阶段允许的进攻强度示意。纪律是：<b>节点顺势、平时轻仓、节点确认才发力</b>；没有信号时，仓位就是用来拦情绪化交易的。</p>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>怎么读环境 <span class="tag blue">看广度，不只看指数</span></h3>
+      <ul class="tight">
+        <li><b>涨跌家数与涨跌停比</b>：指数被权重托住、却三千多只下跌，是假修复。</li>
+        <li><b>成交额方向</b>：缩量上涨多是轮动；放量且核心同步，才有主线土壤。</li>
+        <li><b>最高板与晋级率</b>：高度打不开、昨日涨停今日大面，说明接力资金在撤。</li>
+        <li><b>昨日核心的溢价</b>：强票次日有无溢价，是情绪最诚实的投票。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>环境差时，规则自动收紧</h3>
+      <ul class="tight">
+        <li><b>冰点</b>：只拦主线冲击，分歧低吸保留 1 只小仓——冰点是试错窗口，不是抄底宣言。</li>
+        <li><b>退潮 / 一致高潮</b>：硬拦。退潮里找买点是接飞刀，一致高潮里追高是给别人接盘。</li>
+        <li><b>无量轮动</b>：不认主线。每天换一个题材领涨，说明没有资金愿意沉淀。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout amber"><b>常见误判</b>把“指数翻红”当环境转好。先数涨跌家数、看跌停有没有收敛、看昨日核心有没有溢价——三样不齐，仓位上限不许抬。</div>
+</section>
+
+<!-- 2 主线 -->
+<section id="mainline">
+  <div class="sec-head"><div class="num">2</div><div>
+    <h2>怎么判断主线：四类证据，缺一降级</h2>
+    <p class="one">一句话：<b>主线不是涨幅榜第一名，而是一条有梯队、有联动、分歧后能回流、能持续的线。</b>它不靠卡指标，靠证据链。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 一支军队，还是一群散兵游勇</span><p>真军队有先锋、有主力、有轻骑，号令一响同进同退，被伏击了还有援军。散兵游勇今天抢个山头、明天一哄而散——那叫轮动；只有一个勇士在前面拼命、后面没人跟——那叫孤军深入。</p><p class="land">落到盘面：<b>梯队、联动、回流、持续四类证据</b>，就是判断“这是不是一支军队”的四次点名。</p></div>
+
+  <div class="grid2">
+    <div class="card ev"><div class="big">① 梯队完整</div>
+      <p>龙头、前排、容量中军、弹性、后排补涨<b>各就其位</b>，不是一只独苗。梯队越完整，资金分工越明确，线越不容易一夜散架。</p>
+      <p class="q">自问：这条线数得出 5 只以上各有角色的票吗？</p></div>
+    <div class="card ev"><div class="big">② 核心联动</div>
+      <p>龙头拉升时，容量跟、弹性扩散；龙头分歧时，核心不一起崩。<b>互相验证</b>才是主线，单兵突进只是个股行情。</p>
+      <p class="q">自问：龙头动的时候，别人跟不跟？</p></div>
+    <div class="card ev"><div class="big">③ 分歧后回流</div>
+      <p>主线真正的考场是分歧日：杀下去之后，资金<b>愿不愿意回来</b>。回流有量、核心先修复，线才算活着；一分歧就散，是轮动。</p>
+      <p class="q">自问：昨天分歧，今天谁先站回来？</p></div>
+    <div class="card ev"><div class="big">④ 持续性</div>
+      <p>能走多天、能穿越一次分歧、逻辑有增量信息支撑。只靠一条新闻刺激、次日无溢价的，是一日游。</p>
+      <p class="q">自问：这条线活过第二个交易日了吗？</p></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>主线 / 轮动 / 独苗，一眼分清</h3>
+    <table>
+      <thead><tr><th>类型</th><th>盘面长相</th><th>资金行为</th><th>动作</th></tr></thead>
+      <tbody>
+        <tr><td data-h="类型"><b>主线</b> <span class="tag red">可进攻</span></td>
+          <td data-h="盘面长相">梯队齐、核心联动、分歧回流、持续多日</td>
+          <td data-h="资金行为">大资金在容量里沉淀，弹性负责扩散</td>
+          <td data-h="动作">只认一条，联动成立后选前排或分歧低吸</td></tr>
+        <tr><td data-h="类型"><b>轮动</b> <span class="tag amber">只看辨识度</span></td>
+          <td data-h="盘面长相">今天领涨明天换人，无梯队、无持续</td>
+          <td data-h="资金行为">存量资金打一枪换一个地方</td>
+          <td data-h="动作">不追涨幅，只在分歧时看 1 只辨识度票</td></tr>
+        <tr><td data-h="类型"><b>独苗</b> <span class="tag green">不认线</span></td>
+          <td data-h="盘面长相">一只涨停，同题材其他票翻绿或大跌</td>
+          <td data-h="资金行为">个股逻辑或游资单点作战</td>
+          <td data-h="动作">不给整线续命，不拿它当买同题材的理由</td></tr>
+      </tbody>
+    </table>
+    <div class="callout red"><b>三样东西永远不算主线证据</b>涨幅榜第一、新闻最热、独苗涨停。它们只能提示你“去看一眼”，不能替你下结论。核心不行，整线降级——哪怕龙头还封着板。</div>
+  </div>
+</section>
+
+<!-- 3 梯队 -->
+<section id="ladder">
+  <div class="sec-head"><div class="num">3</div><div>
+    <h2>梯队结构：一条线里的五种角色</h2>
+    <p class="one">一句话：<b>先认清每只票在梯队里干什么活，再谈它强不强。</b>拿容量票的标准要求弹性票、拿龙头的标准要求补涨票，都会看错。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 队形散了，仗就输了一半</span><p>先锋探路打高度，尖刀连紧跟抢地盘，主力部队压阵决定战役真假，轻骑兵两翼扩散追击，后排辎重只管跟上不掉队。拿辎重的标准要求先锋、拿先锋的标准要求辎重，都会误判。</p><p class="land">落到盘面：<b>先认角色再评强弱</b>，买点落在尖刀连与轻骑兵里，主力用来验证，后排只观察。</p></div>
+
+  <div class="card">
+    <figure>
+      <svg viewBox="0 0 720 330" role="img" aria-label="梯队金字塔：龙头在塔尖，其下依次是前排、容量中军、弹性标、后排补涨">
+        <polygon points="360,18 452,86 268,86" fill="var(--red)" opacity=".92"/>
+        <polygon points="258,94 462,94 512,150 208,150" fill="var(--amber)" opacity=".9"/>
+        <polygon points="198,158 522,158 566,214 154,214" fill="var(--blue)" opacity=".85"/>
+        <polygon points="144,222 576,222 614,272 106,272" fill="var(--green)" opacity=".8"/>
+        <polygon points="96,280 624,280 656,322 64,322" fill="var(--muted)" opacity=".55"/>
+        <text x="360" y="72" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">龙头 · 先锋打高度</text>
+        <text x="360" y="131" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">前排 · 尖刀连抢辨识度</text>
+        <text x="360" y="195" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">容量中军 · 主力验大资金</text>
+        <text x="360" y="255" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">弹性标 · 轻骑扩散</text>
+        <text x="360" y="309" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">后排补涨 · 辎重只看不追</text>
+      </svg>
+      <figcaption>梯队金字塔：越往上辨识度越高、数量越少；越往下数量越多、越容易掉队。</figcaption>
+    </figure>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <table>
+      <thead><tr><th>角色</th><th>它的任务</th><th>健康长相</th><th>坏掉的信号</th></tr></thead>
+      <tbody>
+        <tr><td data-h="角色"><b>龙头</b></td><td data-h="任务">打开高度、定整线情绪上限</td>
+          <td data-h="健康长相">分歧不死、回封果断、次日有溢价</td><td data-h="坏信号">竞价无溢价、炸板不回封、高开低走放量</td></tr>
+        <tr><td data-h="角色"><b>前排</b></td><td data-h="任务">跟龙头抢辨识度，是买入主选区</td>
+          <td data-h="健康长相">主动拉升、量来吃卖档站稳</td><td data-h="坏信号">只跟涨不主动、冲高无量回落</td></tr>
+        <tr><td data-h="角色"><b>容量中军</b></td><td data-h="任务">承接大资金，验证线是真是假</td>
+          <td data-h="健康长相">放量上行、回踩均价有承接</td><td data-h="坏信号">龙头封板它翻绿——联动已坏</td></tr>
+        <tr><td data-h="角色"><b>弹性标</b></td><td data-h="任务">制造赚钱效应、向外扩散</td>
+          <td data-h="健康长相">有量、有承接、站稳均价</td><td data-h="坏信号">无量脉冲、拉高就砸、量价背离</td></tr>
+        <tr><td data-h="角色"><b>后排补涨</b></td><td data-h="任务">低位蹭热度，观察扩散程度</td>
+          <td data-h="健康长相">跟随上涨不拖后腿</td><td data-h="坏信号">率先翻绿——扩散失败的先兆</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">选股落点：<b>联动成立后，在前排与弹性里挑性价比最好、位置不追高的</b>；容量用来验证，不必亲自去买一只太磨的容量票凑备选；后排只作观察，不作买点。</p>
+  </div>
+</section>
+
+<!-- 4 强弱 -->
+<section id="strength">
+  <div class="sec-head"><div class="num">4</div><div>
+    <h2>怎么区分强弱：不看涨幅，看主动性</h2>
+    <p class="one">一句话：<b>涨得多不等于强。</b>强是“别人还没动它先动、别人跌它抗跌、分歧后它先修复”；弱是“靠跟涨凑数、一有风吹草动先掉队”。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 强兵不是喊得最响的</span><p>真正的强兵：敌军还没反应他先冲上去（主动性），被伏击时阵脚不乱（抗跌），援军一到他第一个反攻（修复快）。跟在别人后面喊打喊杀、一遇伏击先跑的，涨幅再大也是弱兵。</p><p class="land">落到盘面：<b>不看涨幅看主动性</b>——谁先拉、谁跌得少、谁有量承接站稳均价。</p></div>
+
+  <div class="grid3">
+    <div class="card"><h3>① 谁先拉 <span class="tag red">主动性</span></h3>
+      <p>板块启动时，<b>第一个放量拉升、主动吃卖档</b>的，是资金真金白银投票的。等龙头封板了才跟涨的，是蹭情绪。</p>
+      <p class="muted">看：拉升时点、吃单力度、拉完站不站得住。</p></div>
+    <div class="card"><h3>② 谁跌得少 <span class="tag amber">抗跌与修复</span></h3>
+      <p>分歧杀跌时<b>跌得最少、修复最快</b>的，是筹码最稳的。强票的分歧是洗盘，弱票的分歧是出货。</p>
+      <p class="muted">看：分歧日跌幅排名、次日修复速度、是否站回均价。</p></div>
+    <div class="card"><h3>③ 谁有量承接 <span class="tag blue">量价</span></h3>
+      <p><b>大单持续吃单、放量扫卖档并站稳</b>，才是真强。厚买档堆着不动可能是诱多；卖档加档只标“布档待量”，没量不算数。</p>
+      <p class="muted">看：量比、额速、站稳均价与否。没量，不推荐。</p></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>排强弱的五把尺子（按权重）</h3>
+    <table>
+      <thead><tr><th>尺子</th><th>强</th><th>弱</th></tr></thead>
+      <tbody>
+        <tr><td data-h="尺子"><b>主动性</b></td><td data-h="强">先于板块拉升，主动吃卖档</td><td data-h="弱">只在板块高潮时跟涨</td></tr>
+        <tr><td data-h="尺子"><b>联动位置</b></td><td data-h="强">龙头 / 前排 / 核心中军</td><td data-h="弱">后排补涨、边缘蹭概念</td></tr>
+        <tr><td data-h="尺子"><b>量与承接</b></td><td data-h="强">放量站稳均价，回踩有资金接</td><td data-h="弱">无量脉冲，拉高无人接</td></tr>
+        <tr><td data-h="尺子"><b>相对强弱</b></td><td data-h="强">板块跌它横盘，板块涨它领涨</td><td data-h="弱">板块涨它不涨，板块跌它领跌</td></tr>
+        <tr><td data-h="尺子"><b>位置性价比</b></td><td data-h="强">均线多头加速点火、未远离买区</td><td data-h="弱">突破平台套牢重、已冲出买区追高</td></tr>
+      </tbody>
+    </table>
+    <div class="callout blue"><b>两重核心，才配当主选</b>第一重：大单持续吃单 / 放量扫卖档站稳；第二重：位置不追高。联动、背离、评分只作加分项。旧买区冲出去就作废，重新选前排——不追高标，不拿“等回踩”冒充推荐。</div>
+    <p>还要防一手<b>舆情风向</b>：买入前看一眼市场热度、多空情绪与负面担忧，有没有新实锤还是纯传闻。风向只作情绪参考，不替代联动与量价判断——热闹不等于能买，冷清也不等于不能买。</p>
+  </div>
+</section>
+
+<!-- 5 联动 -->
+<section id="linkage">
+  <div class="sec-head"><div class="num">5</div><div>
+    <h2>怎么看联动：整套思路的心脏</h2>
+    <p class="one">一句话：<b>联动就是核心之间互相验证。</b>龙头拉、容量跟、弹性扩散，三者同向，线是真的；任何一环翻脸，先降级再说。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 同进同退，才叫一支军队</span><p>先锋冲锋、主力跟进、轻骑扩散，这仗能打；先锋一个人冲进敌阵，主力却在后撤、轻骑四散逃命——先锋再勇猛，这仗也已经输了，你还往里派兵就是添油。</p><p class="land">落到盘面：<b>龙头拉、容量跟、弹性扩散才叫联动成立</b>；容量翻绿时龙头独封，整线降级。</p></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag red">联动成立</span> 三线同向</h3>
+      <figure>
+        <svg viewBox="0 0 360 200" role="img" aria-label="示意分时图：龙头、容量、弹性三条线同步上行">
+          <line x1="30" y1="170" x2="340" y2="170" stroke="var(--line)" stroke-width="2"/>
+          <line x1="30" y1="20" x2="30" y2="170" stroke="var(--line)" stroke-width="2"/>
+          <polyline points="35,150 110,128 170,96 240,64 335,30" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
+          <polyline points="35,158 115,140 180,116 250,88 335,58" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>
+          <polyline points="35,164 120,150 190,132 260,108 335,84" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round"/>
+          <text x="300" y="24" font-size="14" font-weight="700" fill="var(--red)">龙头</text>
+          <text x="300" y="52" font-size="14" font-weight="700" fill="var(--blue)">容量</text>
+          <text x="300" y="78" font-size="14" font-weight="700" fill="var(--green)">弹性</text>
+        </svg>
+        <figcaption>示意图（非真实行情）：启动有先后，方向同向上，梯队分明。</figcaption>
+      </figure>
+      <ul class="tight">
+        <li>龙头先动，容量<b>放量跟上</b>，弹性随后扩散。</li>
+        <li>分歧回踩时核心<b>同步止跌</b>，再一起修复。</li>
+        <li>这时才有资格谈买点，选未封前排或分歧辨识度。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag green">联动坏了</span> 独强与背离</h3>
+      <figure>
+        <svg viewBox="0 0 360 200" role="img" aria-label="示意分时图：龙头独涨，容量与弹性向下背离">
+          <line x1="30" y1="170" x2="340" y2="170" stroke="var(--line)" stroke-width="2"/>
+          <line x1="30" y1="20" x2="30" y2="170" stroke="var(--line)" stroke-width="2"/>
+          <polyline points="35,150 110,120 180,84 250,52 335,34" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
+          <polyline points="35,140 115,146 185,156 255,164 335,172" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>
+          <polyline points="35,146 120,152 190,164 260,176 335,186" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round"/>
+          <text x="292" y="28" font-size="14" font-weight="700" fill="var(--red)">龙头独封</text>
+          <text x="262" y="162" font-size="14" font-weight="700" fill="var(--blue)">容量翻绿</text>
+          <text x="262" y="196" font-size="14" font-weight="700" fill="var(--green)">弹性领跌</text>
+        </svg>
+        <figcaption>示意图（非真实行情）：龙头越强、队友越弱，是退潮分化的典型长相。</figcaption>
+      </figure>
+      <ul class="tight">
+        <li>容量核心<b>兑现翻绿</b>时，龙头独封不列候选。</li>
+        <li>板块涨、你的票跌——先想联动，别先找借口。</li>
+        <li>联动坏了提前预警，不机械等破位才走。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>动手试：联动模拟器</h3>
+    <p class="muted" style="margin-top:0">点选三类核心当前的状态，看结论怎么变。默认就是“龙头独强、队友掉队”的坏联动。</p>
+    <div class="sim-row"><div class="who"><b>龙头</b><span>打高度、定情绪上限的那只</span></div>
+      <div class="seg" data-role="leader"><button type="button" data-v="strong">强</button><button type="button" data-v="weak">弱</button></div></div>
+    <div class="sim-row"><div class="who"><b>容量中军</b><span>大资金沉淀、验证真伪的那只</span></div>
+      <div class="seg" data-role="capacity"><button type="button" data-v="strong">强</button><button type="button" data-v="weak">弱</button></div></div>
+    <div class="sim-row"><div class="who"><b>弹性 / 前排</b><span>负责扩散与赚钱效应的那批</span></div>
+      <div class="seg" data-role="elastic"><button type="button" data-v="strong">强</button><button type="button" data-v="weak">弱</button></div></div>
+    <div class="verdict" id="simVerdict" aria-live="polite"></div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>联动看什么时点</h3>
+      <ul class="tight">
+        <li><b>启动时</b>：谁先拉、谁跟、跟的量够不够。</li>
+        <li><b>分歧时</b>：谁先止跌、谁还在杀、修复谁领头。</li>
+        <li><b>次日竞价</b>：核心溢价齐不齐，有没有竞价尾段砸盘。</li>
+      </ul></div>
+    <div class="card"><h3>联动的假象</h3>
+      <ul class="tight">
+        <li><b>厚买档</b>堆着不动：防诱多，要看有没有真吃单。</li>
+        <li><b>尾盘拉升</b>凑联动：次日竞价一验便知真假。</li>
+        <li><b>指数带涨</b>的普涨：所有线一起涨，不叫这条线联动强。</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 6 竞价 -->
+<section id="auction">
+  <div class="sec-head"><div class="num">6</div><div>
+    <h2>竞价临盘三段：不盘前写死</h2>
+    <p class="one">一句话：<b>竞价是资金用真金白银投的第一票，主动性权重最高。</b>盘前只能准备预案，结论必须等竞价和开盘承接来定。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 战前点兵，不提前写好战报</span><p>开战前先点兵：谁到场了、谁临阵脱逃、谁主动请战。09:25 是点名册定格，09:31 是第一轮交火——点名时喊得响、交火就跑的，是假强。</p><p class="land">落到盘面：<b>竞价看溢价与量，开盘看承接</b>；平开小量滑落的主看票，当场降级换核。</p></div>
+  <div class="tl">
+    <div class="card slot"><div class="time">09:15 – 09:25</div><h3>观察</h3>
+      <p>看核心竞价的<b>价格与量</b>：谁高开、谁被砸、竞价量比前日和近 5 日是放大还是萎缩。尾段（09:24 前后）突然砸盘，往往是真态度。</p>
+      <p class="muted">缺失的数据不补造；没对比，就只说今天的事实。</p></div>
+    <div class="card slot"><div class="time">09:27</div><h3>定强弱、换核</h3>
+      <p>竞价定格后排强弱：<b>平开小量滑落的主看票，当场降级换核</b>，不恋战。龙头无溢价，整线先降一级。</p>
+      <p class="muted">这一刻决定今天的主选还是不是昨晚那只。</p></div>
+    <div class="card slot"><div class="time">09:31</div><h3>承接确认</h3>
+      <p>开盘一分钟看<b>量来吃卖档、站稳均价</b>没有。竞价好看、开盘无人接，是假强；竞价平平、开盘放量站稳，可能是真分歧低吸。</p>
+      <p class="muted">结论在 09:31 落地：能买就明确，不能买就说清差什么。</p></div>
+  </div>
+  <div class="callout amber"><b>为什么不等“更确定”？</b>等所有人都确定，买区早冲出去了。这套思路要的是“证据够了就行动、证据坏了就降级”，不是等完美。反过来，证据没齐就硬上，叫赌，不叫临盘。</div>
+</section>
+
+<!-- 7 买法 -->
+<section id="buy">
+  <div class="sec-head"><div class="num">7</div><div>
+    <h2>双路径买法：进攻与低吸，分开触发</h2>
+    <p class="one">一句话：<b>主线冲击买的是“联动成立的当下”，分歧低吸买的是“昨日辨识度今日被错杀”。</b>两条路触发条件不同，不能混着用。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 主攻与救援，是两种打法</span><p>主线冲击像全军主攻：队形齐整、号令已下，跟着尖刀连往前冲。分歧低吸像救援被伏击的精锐：昨日最能打的那支部队今日中伏，只要阵脚没乱、援军（承接量）到了，就小队接应，不必等全军到齐。</p><p class="land">落到盘面：<b>冲击买未封前排，低吸买昨日辨识度</b>，触发条件分开，不混用。</p></div>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag red">路径 A</span> 主线冲击</h3>
+      <ul class="tight">
+        <li>只认<b>一条</b>联动成立的主线，不多线作战。</li>
+        <li>买<b>未封板的前排</b>：已封死的买不到，排板性价比差。</li>
+        <li>触发：量来吃卖档站稳、现价在买区内、行情新鲜。</li>
+        <li>同时最多 1–2 只，总仓不超周期上限。</li>
+      </ul>
+      <p class="muted">适合：修复转主升、主线分歧后回流确认的节点。</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag blue">路径 B</span> 分歧低吸</h3>
+      <ul class="tight">
+        <li>昨日强、今日分歧的<b>辨识度票</b>，独立触发，<b>不等联动齐</b>。</li>
+        <li>触发：分歧有量承接、<b>站回均价</b>、位置不追高。</li>
+        <li>冰点期只保留 1 只小仓；轮动行情也只推 1 只辨识度。</li>
+        <li>站不回均价、量越跌越大——不是低吸，是接刀，放弃。</li>
+      </ul>
+      <p class="muted">适合：冰点试错、主线分歧日、轮动无主线时。</p>
+    </div>
+  </div>
+  <div class="callout green"><b>“支持买入”的规格</b>必须是当下马上能买：现价在买区、量来吃卖档站稳，并同时给出买入价、失效位与卖点。推主选 + 备选两只，没有就不凑数。“等回踩到某价再买”不算推荐，那叫愿望清单。反之，不支持买入也要写清差什么——差联动、差量、还是差位置。</div>
+</section>
+
+<!-- 8 卖 -->
+<section id="sell">
+  <div class="sec-head"><div class="num">8</div><div>
+    <h2>卖与失效：联动坏了，先走一步</h2>
+    <p class="one">一句话：<b>卖出同样先看联动，再看量，最后看点位。</b>等破位才反应，往往已经在最低点喊走。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 撤退也要有章法</span><p>主力开始后撤时，先锋还在山头上插旗，你不能因为旗还在就留在阵地。被打退一截先看能不能反攻夺回阵地（反抽站回），夺不回就撤；攻下山头并站稳了，就留守扩大战果，别刚插旗就跑。</p><p class="land">落到盘面：<b>联动坏了提前减，破位看反抽，突破站稳留仓验证</b>，点位只是参考不是触发器。</p></div>
+  <div class="grid3">
+    <div class="card"><h3>联动先坏</h3>
+      <p>持仓放量跌、或板块涨它跌、核心队友集体翻绿——<b>提前预警、偏减仓</b>，不等它跌破你的成本线才承认看错。</p></div>
+    <div class="card"><h3>破位看反抽</h3>
+      <p>跌破关键位后看<b>反抽站不站得回</b>：站不回，破位成立，走；站回并有量，可能是假破位，再观察。不在最低点情绪化清仓。</p></div>
+    <div class="card"><h3>突破站稳留仓</h3>
+      <p>突破关键位并<b>站稳验证</b>，留仓让利润跑；跌回关键位下方才兑现。卖飞的教训多半来自“涨一点就跑”，而不是止损太慢。</p></div>
+  </div>
+  <div class="callout red"><b>失效位是参考，不是触发器</b>机械地“破位就卖、到价就买”会把联动与量全部丢掉。正确的顺序永远是：联动还成立吗 → 量与承接还支持吗 → 相对强弱如何 → 点位到了没有。四问答完，再动手。</div>
+</section>
+
+<!-- 9 自测 -->
+<section id="quiz">
+  <div class="sec-head"><div class="num">9</div><div>
+    <h2>自测：三道题检验你有没有揉碎</h2>
+    <p class="one">点选答案，立刻看解析。错了没关系，错的正是盘中最容易交学费的地方。</p>
+  </div></div>
+  <div class="card">
+    <div class="quiz-q" data-answer="1">
+      <p><b>题 1.</b> 某题材龙头涨停封死，但容量中军翻绿、前排两只跌超 5%。这条线是？</p>
+      <div class="opts">
+        <button type="button">主线成立，买大跌的前排等补涨</button>
+        <button type="button">退潮分化，独强不认线</button>
+        <button type="button">分歧低吸的好机会，满仓上</button>
+      </div>
+      <div class="why"><b>解析：</b>容量翻绿 = 大资金在撤，联动已坏。龙头独封不给整线续命，更不能拿它当买队友的理由。分歧低吸也要有量承接、站回均价才触发，不是跌得多就能吸。</div>
+    </div>
+    <div class="quiz-q" data-answer="2">
+      <p><b>题 2.</b> 冰点日，昨日最强的辨识度票今日分歧杀跌，随后放量站回均价，位置不高。按双路径？</p>
+      <div class="opts">
+        <button type="button">冰点一律空仓，什么都不做</button>
+        <button type="button">等整条线联动齐了再说</button>
+        <button type="button">分歧低吸可独立触发，1 只小仓试错</button>
+      </div>
+      <div class="why"><b>解析：</b>冰点只拦主线冲击，分歧低吸保留 1 只小仓，且独立触发、不等联动齐——前提是昨日强、今日有量承接、站回均价、不追高，四样齐。</div>
+    </div>
+    <div class="quiz-q" data-answer="0">
+      <p><b>题 3.</b> 持仓票跌破关键位，但板块联动未坏、量能温和，反抽迅速站回关键位上方。动作？</p>
+      <div class="opts">
+        <button type="button">先观察，站回验证后再定去留</button>
+        <button type="button">破位即清仓，不看反抽</button>
+        <button type="button">立刻加仓摊低成本</button>
+      </div>
+      <div class="why"><b>解析：</b>破位看反抽站不站得回，点位只是参考不是触发器。联动未坏 + 站回关键位，可能是假破位；但加仓需要新的买入证据，不能因为“便宜了”就摊成本。</div>
+    </div>
+    <p class="score" id="quizScore" aria-live="polite"></p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>每日作战清单（贴在屏幕边）</h3>
+    <ul class="checklist">
+      <li><b>盘前：定环境与仓位上限</b><span>昨日广度、涨跌停比、核心溢价预期；只准备预案，不写死结论。</span></li>
+      <li><b>09:25：竞价定强弱</b><span>核心溢价齐不齐、尾段有没有砸盘、平开小量滑落的当场降级换核。</span></li>
+      <li><b>09:31：承接确认后下结论</b><span>能买：主选 + 备选、买区、失效位、卖点一次给全；不能买：说清差什么。</span></li>
+      <li><b>盘中：只盯联动与量</b><span>核心翻脸先降级；没量不推；冲出买区作废重选，不追高。</span></li>
+      <li><b>盘后：复盘证据链</b><span>今天的判断哪一环对了、哪一环错了，错在环境、主线、联动还是执行，分开记账。</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 真实案例 -->
+<section id="case">
+  <div class="sec-head"><div class="num">10</div><div>
+    <h2>真实案例：三场仗，复盘给你看</h2>
+    <p class="one">下面三起都是<b>真实发生过的盘面</b>，数字取自当日记录：孤军深入、攻下山头却提前撤退、严冬里全军溃退。每起都写清当时证据、当时判断、实际结果与教训；未报的买入价与盈亏不编。</p>
+  </div></div>
+  <div class="metaphor"><span class="m-tag">军队比方 · 战后复盘</span><p>比方讲得再顺，不如看三场真仗：先锋孤军深入时你该不该派援兵，部队攻下山头站稳时你该不该撤，严冬溃退时你该不该抄底接应。</p><p class="land">落到盘面：<b>案例只复盘证据链，不美化结果</b>——对的记下为什么对，错的记下错在哪一环。</p></div>
+  <h3 style="font-size:21px;font-weight:900;margin:6px 0 12px">案例一 · 孤军深入：2026-12-28 网安线</h3>
+
+  <div class="case-grid">
+    <div class="stock"><div class="nm">天融信</div><div class="role">龙头 · 3 连板</div>
+      <div class="chg up">涨停</div><p class="note">炸板 3 次回封，承接全场最强——但只是它自己强。</p></div>
+    <div class="stock"><div class="nm">恒宝股份</div><div class="role">前排核心</div>
+      <div class="chg down">-7.3%</div><p class="note">09:25 竞价溢价 0.00%，尾段砸盘，触发整线降级开关。</p></div>
+    <div class="stock"><div class="nm">宇信科技</div><div class="role">银行 IT 弹性</div>
+      <div class="chg down">-5.77%</div><p class="note">收 20.59，跌破 21.40 后反抽站不回，联动跟不上。</p></div>
+    <div class="stock"><div class="nm">启明星辰</div><div class="role">容量 / 综合网安</div>
+      <div class="chg down">-2.70%</div><p class="note">容量不跟，验证大资金没有回流这条线。</p></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>按顺序判一遍</h3>
+    <ul class="checklist">
+      <li><b>环境：冰点延续、退潮未修复</b><span>成交缩量、超 3300 只下跌、涨停 45 / 跌停 47。仓位上限压到防守档。</span></li>
+      <li><b>主线证据：只剩“龙头强”一条</b><span>梯队散了、联动坏了、分歧没有回流、持续性被打断——四类证据缺三类，降级为退潮分化。</span></li>
+      <li><b>联动：09:25 就已报警</b><span>恒宝竞价 0 溢价是整线降级开关；09:31 队友集体走弱，联动未成立，结论只能是不支持买入、无主选备选。</span></li>
+      <li><b>强弱：天融信最强，但买不到也不该追</b><span>独封不列候选；拿它的涨停当理由去买大跌的队友，是把独苗当主线。</span></li>
+      <li><b>持仓动作：看反抽，不硬扛</b><span>宇信破 21.40 反抽站不回偏减仓；次日先看恒宝止跌、天融信溢价、宇信量来站回 21.40，齐了才谈修复。</span></li>
+      <li><b>消息面：利好也要过竞价这一关</b><span>当晚银行网安预算上调的报道是板块利好、未点名个股无订单。它能支持反弹预期，支不支持反包，要看次日竞价资金认不认——利好不替代联动。</span></li>
+    </ul>
+    <div class="rc-lesson"><b>结果与教训：</b>当日绿色不支持买入、无主选备选，躲开了队友大跌；选核与送达没过关是执行问题，不改变联动判断本身。先锋孤军深入时不派援兵——龙头越强、队友越弱，越要降级整线。</div>
+  </div>
+  <div class="card real-case">
+    <div class="rc-head"><h3 style="margin:0">案例二 · 攻下山头却提前撤退：2026-12-24 宇信科技卖飞</h3><span class="rc-date">2026-12-24</span></div>
+    <p class="muted" style="margin-top:6px">比方：部队已经攻下关键山头并站稳，指挥官却按“见好就收”的旧命令撤了下来，眼睁睁看着山头被别人占满。</p>
+    <div class="rc-grid">
+      <div class="rc-box"><h4>当时证据</h4><ul>
+        <li>宇信科技 300674 此前已报买入价 19.19 元；12-24 竞价约 19.45 元、盘中 19.74 元，均守住 19.19 元。</li>
+        <li>盘前预案是“冲 19.88 元上方量能跟不上偏兑现、守 19.19 元”——这是突破前的防守框架。</li>
+        <li>上午自述已卖出宇信（卖出价与盈亏未报，不编）。</li></ul></div>
+      <div class="rc-box"><h4>当时判断与结果</h4><ul>
+        <li>判断错在框架没切换：股价<b>突破 20.2 元并站稳</b>后，性质已从“守阵地”变成“攻下山头”，却仍按兑现思路处理。</li>
+        <li>结果：宇信当日收 <b>22.70 元、涨 15.52%</b>，盘后复盘定性为当日最大错误——卖飞。</li></ul></div>
+    </div>
+    <div class="rc-lesson"><b>教训：突破站稳，留仓验证。</b>攻下山头站稳了就留守，跌回关键位下方才兑现。规则当场改掉：卖点先看联动与站稳与否，不因“涨了一截”就跑。这也是第 8 章“突破站稳留仓”的来历。</div>
+  </div>
+
+  <div class="card real-case">
+    <div class="rc-head"><h3 style="margin:0">案例三 · 严冬溃退：2026-12-25 冰点与机器人退潮</h3><span class="rc-date">2026-12-25</span></div>
+    <p class="muted" style="margin-top:6px">比方：前一天全军高歌猛进、山头插满旗，第二天严冬骤至、队形全散。这时最危险的不是没仗打，而是派小队去“接应”一支正在溃退的军队。</p>
+    <div class="rc-grid">
+      <div class="rc-box"><h4>当时证据</h4><ul>
+        <li>12-24 机器人 35 家涨停、占全市场涨停 56.5%，是唯一强主线；但首板多达 54 家，次日必然分化——一致高潮的队形。</li>
+        <li>12-25 09:31 机器人核心联动已断，结论为不支持买入；全天无红色触发，机器人全线弱。</li>
+        <li>收盘：上证 3557.74 跌 0.73%、创业板跌 2.18% 收最低，两市成交 1.2265 万亿，713 只上涨 / 4450 只下跌，涨停 24 / 跌停 66，昨涨停溢价 -1.43%。</li>
+        <li>机器人涨停由 35 家骤降至 2 家，五洲新春收 62.13 元跌 5.04% 收最低——溃退确认。</li></ul></div>
+      <div class="rc-box"><h4>当时判断与结果</h4><ul>
+        <li>判断：冰点第一天，环境定仓位——周一仓位上限压到两成；退潮不低吸机器人，只等跌停收敛、昨涨停溢价转正、核心晋级等回流证据。</li>
+        <li>同日网安逆势走强（恒宝 3 板、天融信 2 板、启明星辰封板），但容量未齐，只算逆势线、未成大主线——不因它逆势就满仓压上。</li>
+        <li>结果：躲开了机器人退潮的主跌段；代价是全天无买入——冰点日无买入，本身就是正确动作。</li></ul></div>
+    </div>
+    <div class="rc-lesson"><b>教训：一致高潮次日先防分化，冰点只试错不抄底。</b>35 家涨停的队形看着壮观，首板占多数说明多是跟风兵；联动一断、溢价转负，就按溃退处理。环境（天气）先于个股（某个士兵勇不勇）。</div>
+  </div>
+
+</section>
+
+<footer>
+  GOD'S WILL 本页为思路教学：把“环境定仓位 → 认主线还是轮动 → 核心联动梯队 → 选个股”的判断顺序拆开讲清，案例数字取自 2026-12-24 至 12-28 当日盘面记录，未报的买入价与盈亏不编。教学不构成投资建议；任何买入都应以当下联动、量与承接的实时证据为准，证据不足时，不买也是一种结论。
+</footer>
+</div>
+
+<script>
+(function(){
+  // ---- 联动模拟器 ----
+  var state = {leader:'strong', capacity:'weak', elastic:'weak'};
+  var verdicts = {
+    'strong,strong,strong': ['🔴 联动成立，认主线', '先锋打高度、主力跟进、轻骑扩散，同进同退。龙头打高度、容量放量跟、弹性扩散——三环互相验证。这时才谈买点：在未封前排里选性价比最好、位置不追高的，或等分歧低吸辨识度。'],
+    'strong,strong,weak':   ['🟡 基本成立，看扩散', '龙头与容量同向，大资金认这条线；弹性还没扩散，赚钱效应未打开。可以盯前排，但仓位先按试错档，等扩散确认再加。'],
+    'strong,weak,strong':   ['🟡 游资线，容量不认', '弹性热闹但容量翻绿，说明大资金没沉淀，多是情绪炒作。只看辨识度小仓，不当主线重仓，次日竞价一弱就走。'],
+    'strong,weak,weak':     ['🟢 独强不认线', '这是孤军深入：龙头独封、队友掉队，是退潮分化的典型长相。核心不行整线降级，不拿龙头涨停当买队友的理由，持仓队友偏减仓。'],
+    'weak,strong,strong':   ['🟡 可能换核，先验证', '龙头走弱但容量与弹性走强，可能是资金在换核心。先看新核心有没有主动性与量承接，确认换核成功前不追，旧龙头不抄底。'],
+    'weak,strong,weak':     ['🟢 无主线，容量独撑', '只有容量在涨，多半是权重护盘或机构调仓，不是题材主线。没有梯队与扩散，不进攻，等新的联动信号。'],
+    'weak,weak,strong':     ['🟢 弹性脉冲，不认', '只有弹性标在拉，龙头容量都不跟，是无量轮动或尾盘偷袭。没量没承接不推荐，看它表演即可。'],
+    'weak,weak,weak':       ['🟢 整线退潮，防守', '三环全弱，联动彻底坏掉。退潮硬拦：不找买点，持仓看反抽站不站得回关键位，站不回先降仓，等冰点后的回流证据。']
+  };
+  var box = document.getElementById('simVerdict');
+  function render(){
+    document.querySelectorAll('.seg').forEach(function(seg){
+      var role = seg.getAttribute('data-role');
+      seg.querySelectorAll('button').forEach(function(b){
+        b.className = (b.getAttribute('data-v') === state[role])
+          ? (state[role] === 'strong' ? 'on-strong' : 'on-weak') : '';
+      });
+    });
+    var key = state.leader + ',' + state.capacity + ',' + state.elastic;
+    var v = verdicts[key];
+    box.innerHTML = '<div class="v-title">' + v[0] + '</div><p>' + v[1] + '</p>';
+  }
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state[b.parentNode.getAttribute('data-role')] = b.getAttribute('data-v');
+      render();
+    });
+  });
+  render();
+
+  // ---- 自测 ----
+  var answered = {}, correct = 0, total = document.querySelectorAll('.quiz-q').length;
+  var scoreEl = document.getElementById('quizScore');
+  document.querySelectorAll('.quiz-q').forEach(function(q, qi){
+    var answer = parseInt(q.getAttribute('data-answer'), 10);
+    var btns = q.querySelectorAll('.opts button');
+    btns.forEach(function(b, bi){
+      b.addEventListener('click', function(){
+        if (answered[qi]) return;
+        answered[qi] = true;
+        btns[answer].classList.add('right');
+        if (bi === answer) { correct++; }
+        else { b.classList.add('wrong'); }
+        q.querySelector('.why').classList.add('show');
+        var done = Object.keys(answered).length;
+        scoreEl.textContent = done === total
+          ? ('得分 ' + correct + ' / ' + total + (correct === total ? ' —— 顺序感已经揉进去了，盘中照清单执行。' : ' —— 回看对应章节，明天竞价时用模拟器再对一遍。'))
+          : ('已答 ' + done + ' / ' + total + '，答对 ' + correct + ' 题。');
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
