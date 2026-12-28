@@ -3248,6 +3248,42 @@
         .gw-line, .gw-candle, .gw-sub .gw-live-dot { animation: none; }
         .gw-line { stroke-dashoffset: 0; }
       }
+
+      /* ===== 主线进化三处标注：阶段 / 资金迁移 / 节点（不改原判定） ===== */
+      .evo-chip { font-size: 11.5px; font-weight: 900; border-radius: 6px; padding: 2px 8px; white-space: nowrap; flex: none; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel-2); }
+      .evo-chip.s-萌芽 { border-color: rgba(232,177,58,.6); color: var(--amber-ink); }
+      .evo-chip.s-点火 { background: rgba(245,166,35,.18); border-color: var(--amber); color: var(--amber-ink); }
+      .evo-chip.s-确认 { background: #d92d39; border-color: #d92d39; color: #fff; }
+      .evo-chip.s-分歧 { background: rgba(245,166,35,.14); border-color: var(--amber); color: var(--amber-ink); }
+      .evo-chip.s-加速 { background: var(--up); border-color: var(--up); color: #fff; }
+      .evo-chip.s-退潮 { background: var(--down); border-color: var(--down); color: #fff; }
+      .evo-chip.s-待核 { border-style: dashed; color: var(--ink-3); }
+      .evo-line { font-size: 12px; line-height: 1.6; color: var(--ink-2); padding: 3px 2px 1px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .evo-line b { color: var(--ink); font-weight: 800; }
+      .evo-line .evo-chg { font-weight: 800; color: var(--amber-ink); }
+      .mig-box { border: 1px solid rgba(232,177,58,.45); background: rgba(232,177,58,.07); border-radius: 10px; padding: 9px 11px; margin-bottom: 10px; }
+      .mig-box.na { border-style: dashed; border-color: var(--line); background: var(--panel-2); }
+      .mig-head { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: baseline; font-size: 13.5px; font-weight: 800; line-height: 1.5; }
+      .mig-arrow { color: var(--accent); font-weight: 900; }
+      .mig-tier { font-size: 11px; font-weight: 900; border-radius: 5px; padding: 1px 7px; white-space: nowrap; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel-2); }
+      .mig-tier.t-确认主线 { background: #d92d39; border-color: #d92d39; color: #fff; }
+      .mig-tier.t-挑战者 { background: rgba(245,166,35,.18); border-color: var(--amber); color: var(--amber-ink); }
+      .mig-tier.t-降级线 { background: var(--down); border-color: var(--down); color: #fff; }
+      .mig-none { font-size: 13.5px; font-weight: 900; color: var(--amber-ink); }
+      .mig-line { font-size: 12px; line-height: 1.65; color: var(--ink-2); margin-top: 3px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .mig-line b { color: var(--ink); font-weight: 800; }
+      .node-box { border: 1px solid var(--line); background: var(--panel-2); border-radius: 10px; padding: 9px 11px; margin-top: 10px; }
+      .node-box.ok { border-color: rgba(255,77,87,.55); background: var(--up-dim); }
+      .node-box.bad { border-color: rgba(18,185,129,.55); background: var(--down-dim); }
+      .node-box.na { border-style: dashed; }
+      .node-head { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: baseline; font-size: 13.5px; font-weight: 800; line-height: 1.5; }
+      .node-verdict { font-size: 12px; font-weight: 900; border-radius: 6px; padding: 2px 9px; white-space: nowrap; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel); }
+      .node-verdict.v-验证成立 { background: #d92d39; border-color: #d92d39; color: #fff; }
+      .node-verdict.v-降级失效 { background: var(--down); border-color: var(--down); color: #fff; }
+      .node-verdict.v-观察 { background: rgba(245,166,35,.18); border-color: var(--amber); color: var(--amber-ink); }
+      .node-verdict.v-无法判断 { border-style: dashed; color: var(--ink-3); }
+      .node-line { font-size: 12px; line-height: 1.65; color: var(--ink-2); margin-top: 3px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .node-line b { color: var(--ink); font-weight: 800; }
     </style>
   </head>
   <body data-page="decision" data-priority="calm">
@@ -3315,6 +3351,7 @@
         </div>
         <div class="fast-test" id="fastTest" hidden></div>
         <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
+        <div class="node-box na" id="nodeBox" aria-label="节点触发与失效"><div class="node-head">节点<span class="node-verdict v-无法判断">无法判断</span></div><div class="node-line">等待行情与主线证据，连通前不下节点结论。</div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
         <div class="auc-vol" id="aucVolCmp" aria-label="09:25竞价量每日对比"><div class="av-head"><span class="av-title">09:25 竞价量对比</span><span class="av-date">读取中…</span><span class="blk-fresh" data-fresh="aucvol" data-label="竞价量 ">竞价量 等待定格</span></div><div class="av-line">两市与核心竞价额 vs 前日 / 近5日均值，量能突变标变盘信号。</div></div>
@@ -3380,6 +3417,7 @@
 
       <section class="bf-panel" id="flowWrap" aria-label="板块资金流向">
         <div class="bf-head"><span class="bf-title">板块资金流向</span><span class="bf-main-hint">主力净流入 · 流入前五 / 流出前五</span><span class="bf-badge na" id="flowBadge">连接中</span><span class="blk-fresh" data-fresh="flow">连接中</span></div>
+        <div class="mig-box na" id="migBox" aria-label="资金迁移"><div class="mig-head">资金迁移</div><div class="mig-line">等待主线强弱与成交占比，连通前不判迁移方向。占比≠净流入。</div></div>
         <div class="flow-breadth" id="flowBreadth"></div>
         <div class="flow-chart" id="flowBody"><div class="flow-empty">板块资金流连接中…等待行业/概念板块主力净流入数据，不编数。</div></div>
         <div class="flow-speed" id="flowSpeed"></div>
@@ -6032,6 +6070,15 @@
         }
         function renderFreshness() {
           try { renderFastBar(false); } catch (e) {}
+          try { // 行情过期当拍把节点/迁移切无法判断，不等下一批行情
+            var evoStaleNow = paused || !lastOkAt ||
+              (isTrading() && Date.now() - lastOkAt.getTime() > 30000);
+            if (evoStaleNow && !evoStaleShown && typeof bfCompute === "function") {
+              var evoBf = bfCompute();
+              evoRenderMig(evoBf, Date.now());
+              evoRenderNode(evoBf, Date.now());
+            }
+          } catch (e) {}
           resetDailyIfNeeded();
           renderHealth();
           queueDisplay("blkFresh", 1000, renderBlockFresh);
@@ -13300,6 +13347,331 @@ renderP0News();
           return { ok: !miss.length, miss: miss, red: red, back: back, reso: reso };
         }
         /*MLROLE-PURE-END*/
+        /* ---------- 主线进化标注（资金迁移与节点博弈）：只加标注，不改原判定 ----------
+           ①每条方向标进化阶段（萌芽/点火/确认/分歧/加速/退潮）+较上一状态变化，
+             阶段看转折证据（容量跟进/弹性扩散/回流有量/负反馈传到核心），
+             新状态须持续约60秒才确认（防变脸），强反证（退潮）快速降级，
+             数据不足标待核、不拿旧状态冒充；
+           ②资金迁移：旧线→挑战线、成交占比与样本成交额同口径变化（本页采样
+             基线对比，占比≠净流入）、相对强弱、旧线退场证据、挑战者档位
+             （观察池/挑战者/确认主线/降级线），两线接近标暂无确认主线不硬选；
+           ③节点：三路径（迁移点火/竞争确认/分歧修复）标当前走哪条、还差什么
+             证据、失效条件，结论四档（观察/验证成立/降级失效/无法判断），
+             行情过期/缺失标无法判断不补造。验证成立≠买入触发，红色规格不变。 */
+        var evoTrack = {};   // name -> {stage, prev, since, changedAt, pend, pendSince}
+        var evoSnap = {};    // name -> [{t, share, amt, n, avgPct, zt}] 同口径采样基线
+        var evoByName = {};  // name -> {stage, raw, ev, changeTxt, tier}
+        var evoLastMain = "", evoPrevMain = "";
+        var evoStaleShown = false; // 过期标注已上屏，避免新鲜度节拍重复重算
+        function evoNum(v) { return typeof v === "number" && isFinite(v); }
+        function evoStageOf(d) {
+          d = d || {};
+          var leader = d.leader || {}, cap = d.capacity || {}, elas = d.elastic || {};
+          if (!d.name || d.grade === "无法判定" ||
+              (d.ztCount === null && d.avgPct === null && d.share === null))
+            return { stage: "待核", ev: ["梯队/均涨/占比数据不足，阶段待核"] };
+          var q = mainlineDirQualify(d);
+          var capFollow = evoNum(cap.pct) && cap.pct > 0 &&
+            (!evoNum(cap.vsVwap) || cap.vsVwap >= -0.3);
+          var elasDiffuse = (evoNum(elas.pct) && elas.pct >= 3) ||
+            (evoNum(d.ztFirst) && d.ztFirst >= 3);
+          var negCore = !!d.leaderDead ||
+            (evoNum(cap.pct) && cap.pct <= -1.5) ||
+            (evoNum(leader.pct) && leader.pct <= -3);
+          var ev = [];
+          if (capFollow) ev.push("容量跟进（中军" + (cap.name || "") + " " + fmtPct(cap.pct) + "）");
+          if (elasDiffuse) ev.push("弹性扩散（" + (elas.name ? elas.name + " " + fmtPct(elas.pct) : "首板" + d.ztFirst + "只") + "）");
+          if (q.coreBackOk) ev.push("核心回流有量（红盘" + q.redCnt + "/" + q.knownCnt +
+            (evoNum(cap.amtYuan) ? "、中军成交" + fmtAmtYuan(cap.amtYuan) : "") + "）");
+          if (negCore) ev.push("负反馈传到核心（" +
+            (d.leaderDead ? "总龙头挂掉" : evoNum(cap.pct) && cap.pct <= -1.5
+              ? "中军" + (cap.name || "") + " " + fmtPct(cap.pct)
+              : "龙头" + (leader.name || "") + " " + fmtPct(leader.pct)) + "）");
+          var stage;
+          if (d.grade === "退潮" || d.leaderDead ||
+              (negCore && d.avgPct !== null && d.avgPct < -1) ||
+              (d.avgPct !== null && d.avgPct < -2 && evoNum(cap.pct) && cap.pct < 0))
+            stage = "退潮";
+          else if (d.grade === "强" && q.miss.length === 0 &&
+              ((evoNum(d.ztCount) && d.ztCount >= 8) || (evoNum(d.maxBoard) && d.maxBoard >= 4)) &&
+              d.avgPct !== null && d.avgPct >= 2.5 && evoNum(cap.pct) && cap.pct >= 3)
+            stage = "加速";
+          else if (((d.ladder || 0) >= 2 || (evoNum(d.maxBoard) && d.maxBoard >= 3) ||
+              (evoNum(d.ztCount) && d.ztCount >= 5)) &&
+              (!q.coreBackOk || (evoNum(cap.pct) && cap.pct < 0) ||
+               (evoNum(leader.pct) && leader.pct < 0)))
+            stage = "分歧";
+          else if (q.miss.length === 0 && (d.grade === "强" || d.grade === "中"))
+            stage = "确认";
+          else if ((evoNum(d.ztCount) && d.ztCount >= 3) ||
+              (evoNum(d.ztCount) && d.ztCount >= 2 && d.avgPct !== null && d.avgPct >= 1.5) ||
+              (evoNum(d.share) && d.share >= 1.5 && evoNum(leader.pct) && leader.pct >= 5) ||
+              (d.avgPct !== null && d.avgPct >= 2.5 && evoNum(d.ztCount) && d.ztCount >= 1))
+            stage = "点火";
+          else stage = "萌芽";
+          if (stage === "点火" && !capFollow) ev.push("差容量跟进才到确认");
+          if (stage === "点火" && capFollow && !elasDiffuse) ev.push("差弹性扩散才到确认");
+          if (stage === "分歧") ev.push("差核心先修+回流有量站回才算修复");
+          if (stage === "加速") ev.push("一致加速不追，负反馈传到核心即转退潮");
+          if (stage === "萌芽") ev.push(evoNum(d.ztCount) && d.ztCount >= 1
+            ? "首板" + d.ztCount + "只、梯队未成，差点火证据" : "热度未起，未点火");
+          if (!ev.length) ev.push("转折证据积累中");
+          return { stage: stage, ev: ev, qualify: q };
+        }
+        function evoTrackUpdate(name, raw, nowMs) {
+          var t = evoTrack[name];
+          if (raw === "待核")
+            return { stage: "待核", changeTxt: t && t.stage
+              ? "上一状态" + t.stage + "，数据不足待核" : "首次采样·上一状态待核" };
+          if (!t) {
+            evoTrack[name] = { stage: raw, prev: "", since: nowMs, changedAt: 0, pend: "", pendSince: 0 };
+            return { stage: raw, changeTxt: "首次采样·上一状态待核" };
+          }
+          if (raw === t.stage) { t.pend = ""; t.pendSince = 0; }
+          else if (raw === "退潮") { // 强反证快速降级，不等持续确认
+            t.prev = t.stage; t.stage = raw; t.since = nowMs; t.changedAt = nowMs; t.pend = "";
+          } else if (t.pend === raw && nowMs - t.pendSince >= 60000) {
+            t.prev = t.stage; t.stage = raw; t.since = nowMs; t.changedAt = nowMs; t.pend = "";
+          } else if (t.pend !== raw) { t.pend = raw; t.pendSince = nowMs; }
+          var mins = Math.max(0, Math.round((nowMs - t.since) / 60000));
+          var changeTxt = t.pend
+            ? "候选变化 " + t.stage + "→" + t.pend + "，持续证据确认中（防变脸）"
+            : t.prev
+              ? "较上一状态 " + t.prev + "→" + t.stage + "（" + mins + "分钟前转折）"
+              : "维持" + t.stage + "（首次采样起无转折）";
+          return { stage: t.stage, changeTxt: changeTxt };
+        }
+        function evoTierOf(d, dirs, env, idx) {
+          if (!d) return "观察池";
+          if (mainlineDirRole(d, dirs, env).isMain) return "确认主线";
+          if (d.grade === "退潮" || d.leaderDead) return "降级线";
+          var q = mainlineDirQualify(d);
+          if (idx <= 1 && (d.grade === "强" || d.grade === "中") && q.miss.length <= 2)
+            return "挑战者";
+          return "观察池";
+        }
+        function evoMemberAmt(d) {
+          var amt = 0, n = 0;
+          (d.members || []).forEach(function (m) {
+            if (evoNum(m.amtYuan) && m.amtYuan > 0) { amt += m.amtYuan; n++; }
+          });
+          return n ? { amt: amt, n: n } : { amt: null, n: 0 };
+        }
+        function evoSample(dirs, nowMs) {
+          dirs.forEach(function (d) {
+            var arr = evoSnap[d.name] || (evoSnap[d.name] = []);
+            if (arr.length && nowMs - arr[arr.length - 1].t < 30000) return;
+            var ma = evoMemberAmt(d);
+            arr.push({ t: nowMs, share: evoNum(d.share) ? d.share : null,
+              amt: ma.amt, n: ma.n, avgPct: evoNum(d.avgPct) ? d.avgPct : null,
+              zt: evoNum(d.ztCount) ? d.ztCount : null });
+            while (arr.length > 40) arr.shift();
+          });
+        }
+        function evoBaseline(name, nowMs) {
+          var arr = evoSnap[name] || [];
+          var base = null;
+          arr.forEach(function (x) { if (nowMs - x.t >= 300000) base = x; });
+          if (!base && arr.length && nowMs - arr[0].t >= 120000) base = arr[0];
+          return base;
+        }
+        function evoDeltaTxt(d, nowMs) {
+          var base = evoBaseline(d.name, nowMs);
+          if (!base) return null;
+          var ma = evoMemberAmt(d);
+          var mins = Math.max(1, Math.round((nowMs - base.t) / 60000));
+          var parts = [];
+          if (evoNum(d.share) && evoNum(base.share))
+            parts.push("占比" + base.share.toFixed(1) + "%→" + d.share.toFixed(1) + "%");
+          else parts.push("占比变化待核");
+          if (ma.amt !== null && evoNum(base.amt) && base.amt > 0)
+            parts.push("样本成交额" + fmtAmtYuan(base.amt) + "→" + fmtAmtYuan(ma.amt) +
+              "（" + fmtSigned((ma.amt / base.amt - 1) * 100) + "）");
+          else parts.push("样本成交额变化待核");
+          if (base.n && ma.n && base.n !== ma.n)
+            parts.push("样本成分" + base.n + "→" + ma.n + "只，口径有变只作参考");
+          return { txt: "同口径较约" + mins + "分钟前：" + parts.join(" · "),
+            shareUp: evoNum(d.share) && evoNum(base.share) ? d.share > base.share + 0.1 : null,
+            shareDown: evoNum(d.share) && evoNum(base.share) ? d.share < base.share - 0.1 : null,
+            amtUp: ma.amt !== null && evoNum(base.amt) && base.amt > 0 ? ma.amt > base.amt * 1.05 : null,
+            ztDown: evoNum(d.ztCount) && evoNum(base.zt) ? d.ztCount < base.zt : null };
+        }
+        function evoCloseNoMain(dirs, env) {
+          var a = dirs[0], b = dirs[1];
+          if (!a || !b) return false;
+          if (mainlineDirRole(a, dirs, env).isMain) return false;
+          var ga = a.grade === "强" || a.grade === "中";
+          var gb = b.grade === "强" || b.grade === "中";
+          return ga && gb && Math.abs((a.score || 0) - (b.score || 0)) <= 1;
+        }
+        function evoUpdate(bf, nowMs) {
+          var dirs = bf.dirs || [], env = bf.env || {};
+          evoSample(dirs, nowMs);
+          dirs.forEach(function (d, i) {
+            var raw = evoStageOf(d);
+            var tr = evoTrackUpdate(d.name, raw.stage, nowMs);
+            evoByName[d.name] = { stage: tr.stage, raw: raw.stage, ev: raw.ev,
+              changeTxt: tr.changeTxt, tier: evoTierOf(d, dirs, env, i),
+              qualify: raw.qualify || mainlineDirQualify(d) };
+            if (mainlineDirRole(d, dirs, env).isMain && evoLastMain !== d.name) {
+              evoPrevMain = evoLastMain; evoLastMain = d.name;
+            }
+          });
+        }
+        function evoOldWeak(d, nowMs) {
+          var cap = d.capacity || {}, leader = d.leader || {};
+          var delta = evoDeltaTxt(d, nowMs);
+          var parts = [];
+          if (d.leaderDead) parts.push("总龙头挂掉");
+          if (evoNum(cap.pct) && cap.pct < 0) parts.push("中军" + (cap.name || "") + " " + fmtPct(cap.pct));
+          if (evoNum(cap.vsVwap) && cap.vsVwap < -0.5) parts.push("中军跌破均价" + fmtSigned(cap.vsVwap));
+          if (evoNum(leader.pct) && leader.pct < 0) parts.push("龙头" + (leader.name || "") + " " + fmtPct(leader.pct));
+          if (delta && delta.shareDown) parts.push("成交占比回落");
+          if (delta && delta.ztDown) parts.push("涨停梯队收缩");
+          if (d.grade === "退潮") parts.push("方向已退潮");
+          return parts;
+        }
+        function evoRenderMig(bf, nowMs) {
+          var box = document.getElementById("migBox");
+          if (!box) return;
+          var dirs = bf.dirs || [], env = bf.env || {};
+          var top = dirs[0], second = dirs[1];
+          var migStale = paused || !lastOkAt ||
+            (isTrading() && nowMs - lastOkAt.getTime() > 30000);
+          if (migStale || !top || top.grade === "无法判定") {
+            setClassIfChanged(box, "mig-box na");
+            setHtmlIfChanged(box, '<div class="mig-head">资金迁移</div>' +
+              '<div class="mig-line">' + (migStale
+                ? "行情源过期或缺失，迁移无法判断，不沿用旧结论。占比≠净流入。"
+                : "主线强弱无法判定，迁移方向待核，不硬选。占比≠净流入。") + "</div>");
+            return;
+          }
+          var oldDir = top, chalDir = second, oldIsPrev = false;
+          if (evoPrevMain && evoPrevMain !== top.name) {
+            var prevDir = null;
+            dirs.forEach(function (d) { if (d.name === evoPrevMain) prevDir = d; });
+            if (prevDir) { oldDir = prevDir; chalDir = top; oldIsPrev = true; }
+          }
+          var close = evoCloseNoMain(dirs, env);
+          var head = '<div class="mig-head">资金迁移 ' + escHtml(oldDir.name) +
+            '<span class="mig-tier t-' + evoByName[oldDir.name].tier + '">' + evoByName[oldDir.name].tier + '</span>' +
+            '<span class="mig-arrow">→</span>' +
+            (chalDir ? escHtml(chalDir.name) +
+              '<span class="mig-tier t-' + evoByName[chalDir.name].tier + '">' + evoByName[chalDir.name].tier + '</span>'
+              : "暂无挑战方向") +
+            (close || env.rotation ? '<span class="mig-none">暂无确认主线</span>' : "") + "</div>";
+          var lines = [];
+          lines.push(oldIsPrev ? "旧线为上一确认主线，挑战线已居首位，迁移待竞争确认。"
+            : "旧线为当前首位方向（上一确认主线待核），挑战线为第二方向。");
+          if (close) lines.push("两线强弱接近（分差≤1），不硬选第一名，等容量跟进+弹性扩散拉开差距。");
+          if (env.rotation) lines.push("轮动环境无主线，迁移只作观察，不接轮动方向。");
+          [oldDir, chalDir].forEach(function (d) {
+            if (!d) return;
+            var delta = evoDeltaTxt(d, nowMs);
+            var sh = quotes["sh000001"];
+            var rel = evoNum(d.avgPct) && sh && evoNum(sh.pct)
+              ? "相对上证" + fmtSigned(d.avgPct - sh.pct) + "（均涨" + fmtPct(d.avgPct) + "）"
+              : "相对强弱待核";
+            var shareNow = evoNum(d.share) ? "占比" + d.share.toFixed(1) + "%" : "占比待核";
+            var ma = evoMemberAmt(d);
+            var amtNow = ma.amt !== null ? "样本成交额" + fmtAmtYuan(ma.amt) : "样本成交额待核";
+            lines.push("<b>" + escHtml(d.name) + "</b> " + shareNow + " · " + amtNow + " · " + rel +
+              " · " + (delta ? delta.txt : "同口径变化待核（采样积累中，约5分钟出基线）"));
+          });
+          var weak = evoOldWeak(oldDir, nowMs);
+          lines.push("<b>旧线退场证据</b> " + (weak.length ? escHtml(weak.join("、")) : "暂无（核心未走弱、占比未回落）"));
+          var chalDelta = chalDir ? evoDeltaTxt(chalDir, nowMs) : null;
+          var migScore = (weak.length ? 1 : 0) +
+            (chalDelta && chalDelta.shareUp ? 1 : 0) +
+            (chalDelta && chalDelta.amtUp ? 1 : 0) +
+            (chalDir && evoNum(chalDir.avgPct) && evoNum(oldDir.avgPct) &&
+              chalDir.avgPct > oldDir.avgPct + 0.5 ? 1 : 0);
+          lines.push("<b>迁移判定</b> " + (!chalDir ? "无挑战方向，未见迁移"
+            : migScore >= 3 ? "迁移假设成立，待竞争确认（联动+成交扩张+相对优势+位置）"
+            : migScore >= 1 ? "迁移观察，证据未齐不跳过确认"
+            : "未见迁移证据") +
+            "。占比≠净流入，总量缩时占比会被动抬高；旧线弱与新线强同现只支持迁移假设，不能证实同一批资金去向。");
+          setClassIfChanged(box, "mig-box");
+          setHtmlIfChanged(box, head + lines.map(function (x) {
+            return '<div class="mig-line">' + x + "</div>";
+          }).join(""));
+        }
+        function evoRenderNode(bf, nowMs) {
+          var box = document.getElementById("nodeBox");
+          if (!box) return;
+          var dirs = bf.dirs || [], env = bf.env || {};
+          var top = dirs[0], second = dirs[1];
+          var stale = paused || !lastOkAt ||
+            (isTrading() && nowMs - lastOkAt.getTime() > 30000);
+          if (stale || !top || top.grade === "无法判定" || env.phase === "无法判定") {
+            evoStaleShown = stale;
+            setClassIfChanged(box, "node-box na");
+            setHtmlIfChanged(box, '<div class="node-head">节点' +
+              '<span class="node-verdict v-无法判断">无法判断</span></div>' +
+              '<div class="node-line">' + (stale
+                ? "行情源过期或缺失（" + (paused ? "已暂停" : lastOkAt ? "最后更新 " + fmtClock(lastOkAt) : "等待首笔行情") + "），节点无法判断，不补造、不沿用旧结论。"
+                : "主线/环境证据未齐，节点无法判断，等梯队与核心证据。") + "</div>");
+            return;
+          }
+          evoStaleShown = false;
+          var info = evoByName[top.name] || { stage: "待核", tier: "观察池", qualify: mainlineDirQualify(top) };
+          var q = info.qualify;
+          var weak = evoOldWeak(top, nowMs);
+          var chalTier = second ? evoByName[second.name].tier : "";
+          var path, pathName;
+          if (second && chalTier === "挑战者" && weak.length &&
+              !mainlineDirRole(top, dirs, env).isMain) {
+            path = "A"; pathName = "A 迁移点火";
+          } else if (info.stage === "分歧" || (q.ladderOk && !q.coreBackOk)) {
+            path = "C"; pathName = "C 分歧修复";
+          } else { path = "B"; pathName = "B 竞争确认"; }
+          var sh = quotes["sh000001"], cyb = quotes["sz399006"];
+          var reflow = coreReflowOf({ cores: top.core || [], capacity: top.capacity || {},
+            shPct: sh && evoNum(sh.pct) ? sh.pct : null,
+            cybPct: cyb && evoNum(cyb.pct) ? cyb.pct : null,
+            coreAvg: evoNum(top.avgPct) ? top.avgPct : null });
+          var verdict, miss = [];
+          if (top.grade === "退潮" || top.leaderDead || env.phase === "退潮") {
+            verdict = "降级失效";
+            miss.push(top.leaderDead ? "总龙头挂掉" : env.phase === "退潮" ? "环境退潮" : "方向退潮");
+          } else if (path === "B" && mainlineDirRole(top, dirs, env).isMain && q.coreBackOk) {
+            verdict = "验证成立";
+          } else if (path === "C" && reflow.ok && q.miss.length === 0) {
+            verdict = "验证成立";
+          } else {
+            verdict = "观察";
+            if (path === "A") {
+              miss.push("挑战者" + second.name + "差竞争确认：" +
+                (evoByName[second.name].qualify.miss.join("、") || "联动/成交扩张未拉开"));
+              miss.push("旧线退场证据：" + weak.join("、"));
+            } else if (path === "C") {
+              miss.push("差核心先修+回流有量站回" +
+                (reflow.miss.length ? "（" + reflow.miss.join("、") + "）" : ""));
+              if (q.miss.length) miss.push("资格差：" + q.miss.join("、"));
+            } else {
+              if (q.miss.length) miss.push("差" + q.miss.join("、"));
+              if (evoCloseNoMain(dirs, env)) miss.push("两线接近，暂无确认主线");
+              if (env.rotation) miss.push("轮动无主线，只低吸辨识度分歧");
+              if (!miss.length) miss.push("差联动持续与位置确认");
+            }
+          }
+          var invalid = "龙头补跌/总龙头挂掉、中军跌破均价且放量、成交占比快速回落、" +
+            "负反馈从后排传到核心、环境转退潮，任一出现即降级失效；" +
+            (path === "A" ? "挑战者热度消退或旧线核心回流站稳，迁移假设作废。"
+              : path === "C" ? "独立修复不等于整线复活，核心再补跌即失效。"
+              : "冲出观察区不追着改价，重建或取消。");
+          setClassIfChanged(box, "node-box" +
+            (verdict === "验证成立" ? " ok" : verdict === "降级失效" ? " bad" : ""));
+          setHtmlIfChanged(box,
+            '<div class="node-head">节点 · ' + pathName + " · " + escHtml(top.name) +
+            '<span class="evo-chip s-' + info.stage + '">进化·' + info.stage + "</span>" +
+            '<span class="node-verdict v-' + verdict + '">' + verdict + "</span></div>" +
+            '<div class="node-line"><b>还差什么</b> ' +
+            (verdict === "验证成立"
+              ? "节点证据已齐（梯队+热度+核心回流）；验证成立≠买入触发，红色仍看两重核心与位置，不追高。"
+              : escHtml(miss.join("；"))) + "</div>" +
+            '<div class="node-line"><b>失效条件</b> ' + escHtml(invalid) + "</div>");
+        }
         /* ---------- 多策略库 + 多因子（量化式并行打分） ----------
            十二套策略实时并行打分（各 0–100），按盘面环境动态切换权重
            （不是随机乱选）：轮动→轮动辨识度+分歧低吸，退潮→退潮反核
@@ -15765,6 +16137,7 @@ renderP0News();
           }
           bfLastRenderAt = nowMs;
           var bf = bfCompute(), env = bf.env, dirs = bf.dirs;
+          evoUpdate(bf, nowMs); // 进化阶段/档位/同口径采样随现有渲染更新，不改判定
           // 无数据/无法判定不标新鲜：保留最后成功时间，过期自动琥珀色
           if (env.phase !== "无法判定") markBlock("env");
           if (dirs.some(function (d) { return d.grade !== "无法判定"; }))
@@ -15846,6 +16219,7 @@ renderP0News();
               var topRole = top ? mainlineDirRole(top, dirs, env) : null;
               sBadge.textContent = !top || top.grade === "无法判定" ? "无法判定"
                 : topRole.isMain ? "主线：" + top.name
+                : evoCloseNoMain(dirs, env) ? (env.rotation ? "暂无确认主线·轮动" : "暂无确认主线")
                 : env.rotation ? "轮动·无主线"
                 : "未确认主线·不接";
               sBadge.className = "bf-badge" + (topRole && topRole.isMain ? " strong" : top && top.grade === "退潮" ? " ebb" : !top ? " na" : "");
@@ -15867,10 +16241,13 @@ renderP0News();
                 ? " · 中军" + escHtml(d.capacity.name) + " " + fmtPct(d.capacity.pct) : "";
               var dead = d.leaderDead ? " · <b>总龙头挂掉·退潮收手</b>" : "";
               var dirRole = mainlineDirRole(d, dirs, env);
+              var evo = evoByName[d.name] || { stage: "待核", ev: ["阶段待核"], changeTxt: "上一状态待核", tier: "观察池" };
               return '<div class="bf-main"><div class="bf-main-h">' + rankHtml + '<span class="bf-grade ' + gCls + '">' + d.grade + '</span>' +
                 '<span class="bf-dirrole ' + dirRole.cls + '" title="' + escHtml(dirRole.why) + '">' + dirRole.tag + '</span>' +
+                '<span class="evo-chip s-' + evo.stage + '">进化·' + evo.stage + '</span>' +
                 '<span class="bf-name">' + escHtml(d.name) + '</span>' +
                 '<span class="bf-main-ev">' + ladderTxt + " · " + shareTxt + capTxt + clue + dead + "</span></div>" +
+                '<div class="evo-line"><span class="evo-chg">' + escHtml(evo.changeTxt) + '</span> · 档位<b>' + evo.tier + '</b> · ' + escHtml(evo.ev.join("；")) + "</div>" +
                 bfStocksHtml(d) + "</div>";
             }).join("") + (dirs.length > shown.length
               ? '<div class="bf-ev bf-more-note" style="padding:6px 2px 0;">其余 ' + (dirs.length - shown.length) + " 个方向轮动·不接，不进首屏、不抢推荐位。</div>" : "")
@@ -15936,6 +16313,8 @@ renderP0News();
           if (!avCoreDirs.length && shownDirs.length) avCoreDirs = shownDirs.slice(0, 1);
           renderAucVolCmp(avCoreDirs);
           renderLinpan(bf); // 临盘手感记录随现有渲染刷新：盘前选/盘中实时/盘后总结
+          evoRenderMig(bf, Date.now()); // 资金迁移随现有渲染刷新
+          evoRenderNode(bf, Date.now()); // 节点三路径随现有渲染刷新
         }
         function bfSupplyRefill(sym) {
           var arr = bookHist[sym] || [];
