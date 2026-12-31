@@ -3286,6 +3286,7 @@
       .node-line b { color: var(--ink); font-weight: 800; }
     </style>
   <link rel="stylesheet" href="watch-alerts.css?v=20270101">
+<link rel="stylesheet" href="sector-attack.css?v=20270101b">
 </head>
   <body data-page="decision" data-priority="calm">
     <div class="statusbar">
@@ -3358,7 +3359,15 @@
   <div class="gwa-rows" data-a-rows>当前没有观察候选。</div><div class="gwa-note">黄色仅观察；红色与原策略实际确认一致；灰色撤出观察或原策略失效。行情断线不判失效。声音需点击启用，后台/锁屏不保证提醒。</div>
   <div class="gwa-events" data-a-events aria-label="今日提醒流水">暂无事件。</div>
 </section>
-        <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
+        <section class="gwa-panel gw-sector-attack" id="gwSectorAttack" aria-label="全概念主线竞争与弹性观察">
+  <div class="gwa-top"><b>主线竞争 · 资金进攻 / 联动 / 弹性</b><button type="button" data-s-refresh>扫描板块</button></div>
+  <div class="gwa-status" data-s-status role="status" aria-live="polite">等待概念完整分页核验</div>
+  <div class="gwa-rows" data-s-rows>数据不齐不认主线。</div>
+  <div class="gwa-role" data-s-role>等待成分股联动、容量与弹性验证。</div>
+  <div class="gwa-note">东方财富概念口径，主题可能重叠、不累加成交及资金；单次扫描约30秒尝试，实际源时间与覆盖上屏。黄色系观察，不等于正式红色确认。红色仍须原策略风控、盘口及位置全部通过。</div>
+  <div class="gwa-events" data-s-log aria-label="板块竞争提醒"></div>
+</section>
+<div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="node-box na" id="nodeBox" aria-label="节点触发与失效"><div class="node-head">节点<span class="node-verdict v-无法判断">无法判断</span></div><div class="node-line">等待行情与主线证据，连通前不下节点结论。</div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
         <div class="auc-pred" id="aucPred" aria-label="竞价预判" style="display:none"><span class="ap-head"><span class="ap-stage">竞价预判</span></span><div class="ap-note">09:15–09:25 观察候选 · 09:27 定强弱 · 09:31 开盘1分钟吃卖档站稳才确认推荐买谁</div></div>
@@ -3473,6 +3482,7 @@
 
 
     <script src="watch-alerts.js?v=20270101"></script>
+    <script src="sector-attack.js?v=20270101b"></script>
     <script>
       (function () {
         "use strict";
@@ -12919,6 +12929,41 @@ renderP0News();
           if (isFinite(pct) && pct >= 15) return { txt: "涨幅过大·异动/监管风险关注", cls: "" };
           return { txt: "异动偏离无法判定", cls: "" };
         }
+
+        /* GW CONCEPT COVERAGE bridge: adds only verified, fresh membership to original ranking;
+           existing mainline qualification, buy gates and caps remain unchanged. */
+        var gwConceptUniverse = null;
+        function gwValidConcept(){
+          var u=gwConceptUniverse;
+          if(!u||!window.GWSectorAttack||!GWSectorAttack.session(Date.now())||
+            !GWSectorAttack.validTime(u.stamp,Date.now(),60000))return null;
+          return u;
+        }
+        function gwInitConceptAttack(){
+          if(!window.GWSectorAttack)return;
+          GWSectorAttack.mount(document.getElementById("gwSectorAttack"),{
+            enabled:function(){return !paused;},
+            index:function(){var q=quotes["sh000001"];return q&&q.qt?{pct:q.pct,stamp:q.qt.getTime()}:null;},
+            fallback:function(now){
+              if(!window.GWWatchAlerts||!GWSectorAttack.session(now))return [];
+              var f=gwSectorRows(now,[],Object.create(null));
+              return ["降级观察（非完整板块）："+f.note].concat(f.rows.filter(function(r){return r.selected&&r.kind==="sector"}).map(function(r){return r.name+" · "+r.reason;}));
+            },
+            onUniverse:function(u){
+              if(!u){gwConceptUniverse=null;try{bfCache.at=0;}catch(e){}return;}
+              gwConceptUniverse=u;
+              try{bfCache.at=0;renderBoardFramework();}catch(e){}
+            },
+            onObservation:function(e){
+              try{
+                if(fastPrefs.sound)fastBeep();
+                if(fastPrefs.vibrate&&navigator.vibrate)navigator.vibrate([120,80,120]);
+                if(fastPrefs.notify)fastNotify(e.level+" "+e.group,e.why.slice(0,140));
+              }catch(err){}
+            }
+          });
+        }
+
         function bfDirs() {
           var defs = {}, order = [];
           function defOf(name) {
@@ -12941,6 +12986,8 @@ renderP0News();
             var t = nmThemeOfIndustry(g.name);
             if (t) defOf(t);
           });
+          var gwU=gwValidConcept();
+          if(gwU){var gd=defOf(gwU.board.name);if(gd)gd.gwConcept=gwU;}
           var fixedDirByCode = {};
           CANDIDATE_FIXED.concat(MIDWATCH).concat(CORE_WATCH).forEach(function (it) { fixedDirByCode[it.code] = bfNormTheme(it.dir); });
           var dirs = order.map(function (name) {
@@ -12972,12 +13019,18 @@ renderP0News();
               if (u.isSheng && name !== "华为昇腾") return;
               addMember(u.code, u.name, u.pct, u.price, u.amt, u.board);
             });
-            // 涨停梯队：固定标的按代码、其余按行业题材归并；备用口径无行业只算固定代码
+            // 概念成分直接按提供者代码补入，而非用“软件开发”行业名称代替网络安全。
+            var conceptMembers=Object.create(null);
+            if(d.gwConcept) d.gwConcept.members.forEach(function(m){
+              conceptMembers[m.code]=1;
+              if(/^(00|30|60|68)/.test(m.code)&&GWSectorAttack.validTime(m.stamp,Date.now(),60000))addMember(m.code,m.name,m.pct,m.price,m.amt,null);
+            });
+            // 涨停梯队：新增概念成分按真实成员代码归并；其他沿用原规则。
             var ztItems = [], ztKnown = ztUsable();
             if (ztKnown) zt.pool.forEach(function (it) {
               var code = String(it.c || "");
               if (!code) return;
-              var hit = fixedDirByCode[code] === name;
+              var hit = fixedDirByCode[code] === name || !!conceptMembers[code];
               if (!hit && zt.state === "ok" && name !== "华为昇腾" && name !== "科创50") {
                 hit = bfNormTheme(nmThemeOfIndustry(it.hybk || "")) === name;
               }
@@ -12991,6 +13044,7 @@ renderP0News();
             list = Object.keys(members).map(function (k) { return members[k]; });
             list.forEach(function (m) {
               var q = bfQuoteAny(m.sym);
+              if(d.gwConcept&&q&&(!q.qt||!GWSectorAttack.validTime(q.qt.getTime(),Date.now(),30000)))q=null;
               m.vsVwap = (q && isFinite(q.vwap) && q.vwap > 0 && isFinite(q.price)) ? (q.price / q.vwap - 1) * 100 : null;
               // 分歧回流证据：较日内低反弹幅度（弱转强回流判定用）
               m.reboundPct = (q && isFinite(q.low) && q.low > 0 && isFinite(q.price))
@@ -13007,6 +13061,12 @@ renderP0News();
             var share = null;
             if (name !== "华为昇腾" && name !== "科创50") {
               try { share = name === "稀土有色" ? p0SideStats(["有色金属", "小金属", "能源金属", "贵金属"], []).share : nmThemeShare(name); } catch (e) {}
+            }
+            if(d.gwConcept){
+              var shQ=quotes["sh000001"],szQ=quotes["sz399001"],a=shQ&&shQ.amtWan,b=szQ&&szQ.amtWan;
+              if(shQ&&szQ&&shQ.qt&&szQ.qt&&GWSectorAttack.validTime(shQ.qt.getTime(),Date.now(),30000)&&GWSectorAttack.validTime(szQ.qt.getTime(),Date.now(),30000)&&a>0&&b>0)
+                share=d.gwConcept.board.amt/((a+b)*10000)*100;
+              // 概念有交叉归属：该占比仅代表本方向；不能跨板块相加。
             }
             var pctList = list.filter(function (m) { return isFinite(m.pct); });
             var avgPct = pctList.length ? pctList.reduce(function (a, m) { return a + m.pct; }, 0) / pctList.length : null;
@@ -13039,7 +13099,10 @@ renderP0News();
               function (m) { return isFinite(m.amtYuan) ? "成交额" + fmtAmtYuan(m.amtYuan) + "·容量承接" : "容量候选"; });
             var elastic = pickRole("300/20cm弹性", list.filter(function (m) {
               return m.code.indexOf("300") === 0 || m.code.indexOf("301") === 0 || m.code.indexOf("688") === 0;
-            }).sort(function (a, b) { return (isFinite(b.pct) ? b.pct : -99) - (isFinite(a.pct) ? a.pct : -99); }),
+            }).sort(function (a, b) {
+              var p=d.gwConcept&&d.gwConcept.picks&&d.gwConcept.picks.elastic,pc=p&&p.code;
+              return ((b.code===pc?1:0)-(a.code===pc?1:0)) || (isFinite(b.pct) ? b.pct : -99) - (isFinite(a.pct) ? a.pct : -99);
+            }),
               function (m) { return (m.code.indexOf("688") === 0 ? "科创20cm" : "创业板20cm") + (isFinite(m.pct) ? "·弹性居前" : "·待判定"); });
             var capQ = capacity.sym ? bfQuoteAny(capacity.sym) : null;
             var leaderQ = leader.sym ? bfQuoteAny(leader.sym) : null;
@@ -19694,6 +19757,7 @@ renderP0News();
         renderAttrContrast();
         restoreNmWatch();
         renderNewMainline();
+        try { gwInitConceptAttack(); } catch(e) { console.warn("主线竞争模块初始化失败，不影响原策略",e); }
         fetchQuotes();
         // 开页错峰：慢接口逐路间隔 450ms 发，不与行情同秒齐发触发限流
         staggerCalls([fetchZtPool, fetchDtPool, fetchZbPool, fetchMovers,
