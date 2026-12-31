@@ -3285,7 +3285,8 @@
       .node-line { font-size: 12px; line-height: 1.65; color: var(--ink-2); margin-top: 3px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       .node-line b { color: var(--ink); font-weight: 800; }
     </style>
-  </head>
+  <link rel="stylesheet" href="watch-alerts.css?v=20270101">
+</head>
   <body data-page="decision" data-priority="calm">
     <div class="statusbar">
       <div class="sb-row">
@@ -3350,6 +3351,13 @@
           <span class="fast-note" id="fastNote"></span>
         </div>
         <div class="fast-test" id="fastTest" hidden></div>
+        <section class="gwa-panel" id="gwAlertPanel" aria-label="主动提示与筛选漏斗">
+  <div class="gwa-top"><b>主动提示 · 实盘验证</b><button type="button" data-a-test>开启声音并测试</button><button type="button" data-a-export>导出今日提示</button></div>
+  <div class="gwa-status" data-a-status role="status" aria-live="polite">等待当日新鲜行情 · 不新增提醒</div>
+  <div class="gwa-counts" data-a-counts>筛选漏斗等待行情</div>
+  <div class="gwa-rows" data-a-rows>当前没有观察候选。</div><div class="gwa-note">黄色仅观察；红色与原策略实际确认一致；灰色撤出观察或原策略失效。行情断线不判失效。声音需点击启用，后台/锁屏不保证提醒。</div>
+  <div class="gwa-events" data-a-events aria-label="今日提醒流水">暂无事件。</div>
+</section>
         <div id="dipCard"><div class="dip-none warn"><span class="dn-main">正在连接行情 · 无法判定</span><span class="dn-sub">连通前不下买入结论，别按此下单</span></div></div>
         <div class="node-box na" id="nodeBox" aria-label="节点触发与失效"><div class="node-head">节点<span class="node-verdict v-无法判断">无法判断</span></div><div class="node-line">等待行情与主线证据，连通前不下节点结论。</div></div>
         <div class="auc-plan-reco" id="aucPlanReco" aria-label="竞价计划" hidden></div>
@@ -3464,6 +3472,7 @@
     </div>
 
 
+    <script src="watch-alerts.js?v=20270101"></script>
     <script>
       (function () {
         "use strict";
@@ -5123,13 +5132,16 @@
               ? " 买区" + fmtPrice(lv.buyZoneLow) + "–" + fmtPrice(lv.buyZoneHigh) : "") +
             (isFinite(lv.invalidationPrice) ? " 失效" + fmtPrice(lv.invalidationPrice) : "") +
             " " + fmtClock(new Date());
-          if (fastPrefs.sound) fastBeep();
-          if (fastPrefs.vibrate && navigator.vibrate) {
-            try { navigator.vibrate([180, 80, 180, 80, 320]); } catch (e) {}
+          // 新提醒栏使用实际红卡作为正式提示；外部模块加载失败保留原提醒。
+          if (!window.GWWatchAlerts) {
+            if (fastPrefs.sound) fastBeep();
+            if (fastPrefs.vibrate && navigator.vibrate) {
+              try { navigator.vibrate([180, 80, 180, 80, 320]); } catch (e) {}
+            }
+            if (fastPrefs.notify) fastNotify("🔴支持买入·" + rec.name, body);
           }
-          if (fastPrefs.notify) fastNotify("🔴支持买入·" + rec.name, body);
           var note = document.getElementById("fastNote");
-          if (note) setTextIfChanged(note, "已触发提醒：" + body +
+          if (note) setTextIfChanged(note, "原策略锁定：" + body +
             "。页面本地触发，不等智能体确认；按买区买，跌破失效位不买。");
           renderFastBar(true);
         }
@@ -10666,6 +10678,128 @@ renderP0News();
           cardBox.className = "";
           setHtmlIfChanged(cardBox, dipNoneHtml());
         }
+
+        /* GW-ALERT-UI-BEGIN: read only; no changes to processReco thresholds. */
+        var gwAlertsPanel = null, gwAlertsAt = 0;
+        var GW_SECURITY_WATCH = [
+          {sym:"sz002212",code:"002212",name:"天融信",group:"fixed"},
+          {sym:"sz002268",code:"002268",name:"电科网安",group:"fixed"},
+          {sym:"sz002439",code:"002439",name:"启明星辰",group:"fixed"},
+          {sym:"sz002104",code:"002104",name:"恒宝股份",group:"fixed"},
+          {sym:"sz300674",code:"300674",name:"宇信科技",group:"fixed"},
+          {sym:"sz003029",code:"003029",name:"吉大正元",group:"supplement"},
+          {sym:"sz002912",code:"002912",name:"中新赛克",group:"supplement"},
+          {sym:"sz002474",code:"002474",name:"榕基软件",group:"supplement"},
+          {sym:"sh600850",code:"600850",name:"电科数字",group:"supplement"}
+        ];
+        function gwSectorRows(now,rows,redCodes){
+          var add=[],idx=quotes["sh000001"],idxRow=gwSourceRow({code:"000001",name:"上证指数"},idx);
+          if(!GWWatchAlerts.usable(idxRow,now)||typeof idx.pct!=="number"||!isFinite(idx.pct))return {rows:add,note:"板块观察：指数源时间缺失"};
+          function cohort(it){var q=quotes[it.sym],r=gwSourceRow(it,q);return GWWatchAlerts.usable(r,now)&&q&&typeof q.pct==="number"&&isFinite(q.pct)?{it:it,q:q,r:r}:null;}
+          var fixed=GW_SECURITY_WATCH.filter(function(it){return it.group==="fixed";}).map(cohort).filter(Boolean);
+          var supplementary=GW_SECURITY_WATCH.filter(function(it){return it.group==="supplement";}).map(cohort).filter(Boolean);
+          var up=fixed.filter(function(a){return a.q.pct>0;}).length;
+          var med=null,qualified=false,stamp=idxRow.stamp;
+          if(fixed.length===5){
+            var ret=fixed.map(function(a){stamp=Math.min(stamp,a.r.stamp);return a.q.pct;}).sort(function(a,b){return a-b;});
+            med=ret[2];qualified=up>=4&&med>idx.pct;
+            add.push({kind:"sector",code:"SEC-NETWORK",name:"网络安全固定观察样本",metric:med-idx.pct,stamp:stamp,selected:qualified,
+              reason:up+"/5上涨 · 中位"+med.toFixed(2)+"% · 沪指"+idx.pct.toFixed(2)+"%"+(qualified?" · 样本共振，非全板块确认":" · 样本条件不足/撤出观察")});
+          }
+          // 原算法的四路候选单独提示：至少已有三个可核验的新鲜个股，且仍有实时证据。
+          // 不能把行业分类、新闻叙述或涨幅榜样本当成完整概念成分。
+          if(typeof nmState!=="undefined"&&nmState.at&&now-nmState.at.getTime()<=20000){
+            (nmState.candidates||[]).slice(0,3).forEach(function(g){
+              var ms=(g.members||[]).map(function(m){return cohort({sym:nmSymOf(m.code),code:m.code,name:m.name});}).filter(Boolean);
+              if(ms.length<3||g.lit<2||!(g.aucLit&&!g.aucLatched||g.spdLit&&!g.spdLatched||g.newsLit||g.ztLit))return;
+              var a=ms.map(function(m){return m.q.pct;}).sort(function(a,b){return a-b;});
+              var m=a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2,u=a.filter(function(v){return v>0;}).length;
+              var pick=u>=Math.ceil(a.length*2/3)&&m>idx.pct;
+              add.push({kind:"sector",code:"SECTOR:"+g.theme,name:g.theme+"（原新主线观察池）",metric:m-idx.pct,
+                 stamp:Math.min.apply(null,[idxRow.stamp].concat(ms.map(function(z){return z.r.stamp;}))),selected:pick,
+                 reason:"原四路亮"+g.lit+"路 · 新鲜观察样本"+u+"/"+a.length+"上涨 · "+(g.tier||"候选")+"；非完整板块广度"});
+            });
+          }
+          // 网安原固定观察股与12/30事后补充四只分组，不把后见选股混入历史分母。
+          // 个股提示仅观察正涨幅、均价承接、不追高；保留原红卡门槛。
+          var by=Object.create(null);rows.forEach(function(r){by[r.code]=r;});
+          var radarStocks=fixed.concat(supplementary),rank=radarStocks.filter(function(a){
+            if(redCodes[a.it.code]||(by[a.it.code]&&by[a.it.code].observationBlocked))return false;
+            var q=a.q,p=q.price,v=q.vwap;
+            var cap=/^(300|301|688)/.test(a.it.code)?16:8.5;
+            return q.pct>0&&q.pct<cap&&typeof v==="number"&&isFinite(v)&&v>0&&p>=v&&p/v-1<=0.025;
+          }).sort(function(a,b){return b.q.pct-a.q.pct;});
+          var chosen=Object.create(null);
+          if(qualified)rank.slice(0,2).forEach(function(a){chosen[a.it.code]=true;});
+          radarStocks.forEach(function(a){
+            var isPick=!!chosen[a.it.code],r=a.r;
+            if(by[r.code]){if(isPick){by[r.code].selected=true;by[r.code].reason="网安样本共振 · 均价上方不过热，观察，不是推荐";}return;}
+            r.selected=isPick;r.reason=(a.it.group==="fixed"?"网安固定样本":"网安补充观察组")+" · "+(isPick?"样本共振，位置待原策略确认（非买入）":"当前不满足独立观察条件");add.push(r);
+          });
+          return {rows:add,note:"网安固定样本 "+fixed.length+"/5 新鲜、"+up+"只上涨"+(med===null?" · 无法判定":(" · 中位"+med.toFixed(2)+"%"))+"；补充组 "+supplementary.length+"/4（不混入分母）"};
+        }
+        function gwSourceRow(it,q,why){
+          var t=q&&q.qt&&typeof q.qt.getTime==="function"?q.qt.getTime():null;
+          return {code:stockCodeKey(it),name:it&&it.name||"",price:q&&typeof q.price==="number"?q.price:null,stamp:t,reason:why||""};
+        }
+        function gwAlertsUpdate(infos, top, recs, buyable, freshTrading){
+          if(!window.GWWatchAlerts)return;
+          var now=Date.now(), day=beijingToday();
+          if(!gwAlertsPanel){
+            gwAlertsPanel=GWWatchAlerts.mount(document.getElementById("gwAlertPanel"),{
+              scope:"index",onTest:function(){
+                fastPrefs.sound=true;fastSavePrefs();fastSyncButtons();var ok=fastBeep();
+                var n=document.getElementById("fastNote");
+                if(n)setTextIfChanged(n,ok?"声音已开启，已尝试播放测试音；实际是否听到请确认。":"浏览器不支持声音；可看提示流水。");
+              },onAlert:function(e,label){
+                var body=e.name+" "+e.code+" @"+(e.price===null?"—":e.price.toFixed(2))+" "+e.reason;
+                if(fastPrefs.sound)fastBeep();
+                if(fastPrefs.vibrate&&navigator.vibrate)try{navigator.vibrate([180,80,180]);}catch(err){}
+                if(fastPrefs.notify)fastNotify(label+" · "+e.name,body.slice(0,130));
+              }});
+          }
+          if(!gwAlertsPanel)return;
+          var session=!!(freshTrading&&recoCanPublish()&&!document.hidden&&!paused&&day!=="2027-01-01");
+          if(!session){gwAlertsPanel.update({day:day,now:now,live:false,status:"休市/暂停/行情过期 · 不产生新提示",funnel:"等待有效交易时段和个股源时间",rows:[],red:[],invalid:[]});return;}
+          if(now-gwAlertsAt<1000)return;gwAlertsAt=now;
+          var selected=Object.create(null), counts={data:0,identity:0,blocked:0,position:0,book:0,other:0,red:0};
+          var red=(buyable||[]).map(function(x){var r=x.r,q=quotes[r.sym];return gwSourceRow(r,q,"原策略红卡已显示；买区与失效位见原卡。");}).filter(function(r){return GWWatchAlerts.usable(r,now);});
+          var redCodes=Object.create(null);red.forEach(function(r){redCodes[r.code]=1;});
+          (top||[]).filter(function(i){
+            var q=i.s.q,sp=i.sup,bk=i.bk,r=gwSourceRow(i.s.it,q);
+            if(!GWWatchAlerts.usable(r,now)||!i.eligible||sp.downgrade||!sp.positionOk||redCodes[r.code])return false;
+            // 黄色仅为研究观察：位置不过热 + 已有初步承接或明确形态，绝不代替原正式门槛。
+            return !!(sp.bookOk||(bk&&bk.ok&&(bk.setupWatch||bk.event==="setup"||
+                (bk.tradedVol>0&&bk.eatBuckets>=1&&bk.priceChg!==null&&bk.priceChg>=0)))||
+                (sp.div&&sp.div.bottomOk)||i.s.weakToStrong);
+          }).slice(0,2).forEach(function(i){selected[stockCodeKey(i.s.it)]=true;});
+          var rows=(infos||[]).map(function(i){
+            var q=i.s.q,sp=i.sup,r=gwSourceRow(i.s.it,q);
+            if(!GWWatchAlerts.usable(r,now)){counts.data++;return null;}
+            if(redCodes[r.code]){counts.red++;return r;}
+            if(!i.core.ok&&!i.dipIdent){counts.identity++;r.reason=i.core.why||"主线核心/昨日辨识度未齐";}
+            else if(!i.eligible||sp.downgrade){counts.blocked++;r.reason=sp.downgradeWhy||"退潮、个股失效或已锁定";}
+            else if(!sp.positionOk){counts.position++;r.reason="位置不在原策略允许范围";}
+            else if(!sp.qualityOk){counts.data++;r.reason="采样不足："+(sp.qMissing||[]).join("、");}
+            else if(!sp.bookOk){counts.book++;r.reason="位置合格，待盘口承接确认";}
+            else{counts.other++;r.reason="盘口/位置已确认，等待原策略路径或候选名额";}
+            r.observationBlocked=!!(i.s.failed||sp.downgrade||i.rec);
+            r.selected=!!selected[r.code];
+            if(r.selected&&sp.missList&&sp.missList.length)r.reason=String(sp.missList[0]).slice(0,100);
+            if(r.selected)r.reason="观察，不是推荐："+r.reason;
+            return r;
+          }).filter(Boolean);
+          // 失效沿用原推荐记录，但有新鲜报价才推送；不把断线当作失败。
+          var invalid=(recs||[]).filter(function(r){return !!r.invalidAt;}).map(function(r){
+            var row=gwSourceRow(r,quotes[r.sym],r.invalidWhy||"原策略记录失效");row.invalidAt=r.invalidAt;return row;
+          }).filter(function(r){return GWWatchAlerts.usable(r,now);});
+          var sr=gwSectorRows(now,rows,redCodes); rows=sr.rows.concat(rows);
+          var n=(infos||[]).length, summary="本批已评估 "+n+" 只（非全市场）：缺数据 "+counts.data+" · 身份不符 "+counts.identity+" · 风险/锁定 "+counts.blocked+" · 位置 "+counts.position+" · 盘口 "+counts.book+" · 待路径/名额 "+counts.other+" · 红卡 "+counts.red+" ｜ "+sr.note;
+          gwAlertsPanel.update({day:day,now:now,live:rows.length>0||red.length>0||invalid.length>0,status:"本批无个股新鲜行情 · 不新增提示",rows:rows,red:red,invalid:invalid,funnel:summary});
+        }
+        setInterval(function(){if(gwAlertsPanel&&(!recoCanPublish()||document.hidden||paused||!lastOkAt||Date.now()-lastOkAt.getTime()>20000))gwAlertsPanel.pause("休市/暂停/行情过期 · 不新增提示");},2000);
+        /* GW-ALERT-UI-END */
+
         function renderDip(scored, ebb, recoList) {
           var cardBox = document.getElementById("dipCard");
           var listBox = document.getElementById("dipList");
@@ -10739,6 +10873,8 @@ renderP0News();
           var freshTrading = isTrading() && !paused && lastOkAt &&
             (Date.now() - lastOkAt.getTime()) / 1000 <= 20 &&
             quoteHealth.state !== "fail";
+          try { gwAlertsUpdate(infos, eligibleTop, todayRecsRaw, buyable, freshTrading); }
+          catch(e) { console.warn("主动提醒面板异常（不影响原策略）",e); }
           // 待触发备选排除今日已触发及已锁定（含失效）全部代码：主选
           // 即使排在候选池第一位，备选也必须是另一只股票，不凑同股两席
           var lockedCodes = todayRecsRaw.slice();
@@ -12263,7 +12399,7 @@ renderP0News();
         }
         function quoteItemsAll() { // 固定+新主线观察+主线动态，去重封顶后进批量行情
           var out = [], seen = {};
-          ALL.concat(CORE_WATCH).concat(nmWatchItems()).concat(typeof bfDynItems !== "undefined" ? bfDynItems : [])
+          ALL.concat(CORE_WATCH).concat(nmWatchItems()).concat(typeof bfDynItems !== "undefined" ? bfDynItems : []).concat(GW_SECURITY_WATCH)
             .forEach(function (it) { if (it && it.sym && !seen[it.sym]) { seen[it.sym] = 1; out.push(it); } });
           return out;
         }

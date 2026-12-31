@@ -430,6 +430,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
   .live i,.lamp.a,.lamp.r{animation:none}
 }
 </style>
+<link rel="stylesheet" href="watch-alerts.css?v=20270101">
 </head>
 <body>
 <div class="wrap">
@@ -472,6 +473,13 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
     <div class="col">
       <!-- 买入 -->
       <section>
+        <section class="gwa-panel" id="gwAlertPanel" aria-label="主动提示与筛选漏斗">
+  <div class="gwa-top"><b>主动提示 · 实盘验证</b><button type="button" data-a-test>开启声音并测试</button><button type="button" data-a-export>导出今日提示</button></div>
+  <div class="gwa-status" data-a-status role="status" aria-live="polite">等待当日新鲜行情 · 不新增提醒</div>
+  <div class="gwa-counts" data-a-counts>筛选漏斗等待行情</div>
+  <div class="gwa-rows" data-a-rows>当前没有观察候选。</div><div class="gwa-note">黄色仅观察；红色与原策略实际确认一致；灰色撤出观察或原策略失效。行情断线不判失效。声音需点击启用，后台/锁屏不保证提醒。</div>
+  <div class="gwa-events" data-a-events aria-label="今日提醒流水">暂无事件。</div>
+</section>
         <div class="mainbuy" id="mainbuy"></div>
         <div class="backups" id="backups"></div>
       </section>
@@ -541,6 +549,7 @@ html[data-hatch-target="tv"] .grid>.col:first-child>section:nth-child(2){grid-co
 
 </div>
 
+<script src="watch-alerts.js?v=20270101"></script>
 <script>
 /* ================= 配置（与本地量化程序 config.json 同步） ================= */
 var MAIN = {main:true,name:"天融信",code:"002212",sector:"网安信创",path:"分歧低吸",score:60,
@@ -627,7 +636,7 @@ function fetchQuotes(){
       var open = parseFloat(f[5]), vol = parseFloat(f[49]), avg = parseFloat(f[51]);
       if(isNaN(price)) return;
       Q[sm] = {name:f[1], code:f[2], price:price, pct:isNaN(pct)?0:pct, amt:isNaN(amt)?0:amt/10000, open:isNaN(open)?null:open, vol:isNaN(vol)?null:vol, avg:isNaN(avg)?null:avg,
-        high:parseFloat(f[33])||null, low:parseFloat(f[34])||null, prev:parseFloat(f[4])||null};
+        high:parseFloat(f[33])||null, low:parseFloat(f[34])||null, prev:parseFloat(f[4])||null, quoteAt:quantQuoteAt(f[30])};
       got++;
     });
     if(got>10){ lastOk = Date.now(); var _pill=document.getElementById("autopill"); if(_pill){ _pill.classList.remove("tick"); void _pill.offsetWidth; _pill.classList.add("tick"); } if(!live){ live=true; addLog("行情源已连通 · 自动1秒更新启动","c","scan","quote-connected"); } }
@@ -891,6 +900,14 @@ function renderIndices(){
 /* ===== 审计去重：联动→量→个股只判一次，买入/持仓/日志共用 =====
    旧口径三处重复推理（进买区即红、破位即卖、日志再判一次）已删除。
    站/破分时均价只在「量」一步验，个股一步只比相对板块强弱，不重复计。 */
+function quantQuoteAt(raw){
+  if(!/^\d{14}$/.test(raw||""))return null;
+  var t=Date.UTC(+raw.slice(0,4),+raw.slice(4,6)-1,+raw.slice(6,8),+raw.slice(8,10)-8,+raw.slice(10,12),+raw.slice(12,14));
+  return isFinite(t)&&new Date(t+8*3600000).toISOString().replace(/[-:T]/g,"").slice(0,14)===raw?t:null;
+}
+function quantDay(now){return new Date(now+8*3600000).toISOString().slice(0,10);}
+function quantSession(now){var d=new Date(now+8*3600000), m=d.getUTCHours()*60+d.getUTCMinutes();return d.getUTCDay()>0&&d.getUTCDay()<6&&quantDay(now)!=="2027-01-01"&&((m>=570&&m<=690)||(m>=780&&m<=900));}
+function quantFresh(d,now){return !!(d&&typeof d.quoteAt==="number"&&quantDay(d.quoteAt)===quantDay(now)&&now-d.quoteAt>=-3000&&now-d.quoteAt<=20000);}
 function isFresh(){ return !!lastOk && (Date.now()-lastOk) <= 15000; }
 function secOf(name,st){ if(!st) return null;
   for(var i=0;i<st.length;i++) if(st[i].name===name) return st[i]; return null; }
@@ -933,6 +950,7 @@ function evaluateBuy(x,st,rg){
   function NB(state,gate,detail){ return {state:state,cap:cap,d:d,price:price,link:link,ev:ev,c:"var(--green)",gate:gate,detail:detail,
     t:"🟢不买 "+x.name+x.code+" · 仓位0成 · 差"+gate+"关："+detail}; }
   if(!d) return NB("unknown","数据","行情未连通，现价无法判定");
+  if(!quantSession(Date.now())||!quantFresh(d,Date.now())) return NB("unknown","数据","休市或个股源时间过期，禁止用旧价触发");
   if(!isFresh()) return NB("unknown","数据","行情过期 "+Math.round((Date.now()-lastOk)/1000)+" 秒，现价 "+fmt(price)+" 不作数");
   if(rg && rg.id==="retreat")
     return NB("envblock","环境","当前"+rg.label+"，新买一律 0 成（"+rg.pos+"）");
@@ -968,12 +986,19 @@ function buyLedger(){
 function saveBuyLedger(led){
   try{ localStorage.setItem("strict-buy-ledger",JSON.stringify(led)); }catch(e){}
 }
+var quantShownBuy=[];
 function renderBuy(st,rg){
   /* 只上可以买的，双路径账本：主线核心+分歧辨识度独立路/同时最多2只/总仓封顶/
      间隔5分钟陆续推/每日最多4只；非分歧跨板块不推。 */
   var pool=(DYN.length?DYN:[MAIN].concat(BACKUPS)).map(function(x){ return {x:x,r:evaluateBuy(x,st,rg)}; })
     .filter(function(o){ return o.r.state==="buy"; });
   var led=buyLedger(), nowMs=Date.now();
+  if(quantSession(nowMs)) led.entries.forEach(function(e){
+    var d=q(e.code);
+    if(e.active&&typeof e.invalid==="number"&&e.invalid>0&&quantFresh(d,nowMs)&&d.price<e.invalid){
+      e.active=false;e.invalidAt=nowMs;e.invalidWhy="跌破锁定时的失效参考 "+fmt(e.invalid)+"，原计划作废";
+    }
+  });
   var totalCap=(rg&&(rg.id==="impact"||rg.id==="diverge"))?5:3;
   var _d=new Date(), _early=(_d.getHours()*60+_d.getMinutes()>=570&&_d.getHours()*60+_d.getMinutes()<575);
   var maxNames=((rg&&rg.id==="rotate")||_early||!MAINLINE.qualified)?1:2;
@@ -981,7 +1006,7 @@ function renderBuy(st,rg){
   if(rg&&rg.id==="rotate")totalCap=2;
   if(pool.length&&!led.sector&&!_early&&MAINLINE.qualified&&pool[0].x.sector===MAINLINE.name)
     led.sector=pool[0].x.sector; /* 只锁认定主线，轮动/开盘未稳不锁 */
-  pool=pool.filter(function(o){return o.x.divergeIndependent||!led.sector||o.x.sector===led.sector;});
+  pool=pool.filter(function(o){return (o.x.divergeIndependent||!led.sector||o.x.sector===led.sector)&&!led.entries.some(function(e){return e.code===o.x.code&&!e.active;});});
   var active=led.entries.filter(function(e){return e.active;});
   var totalCheng=active.reduce(function(a,e){return a+e.cheng;},0);
   var lastAt=led.entries.length?led.entries[led.entries.length-1].at:0;
@@ -994,7 +1019,7 @@ function renderBuy(st,rg){
     var cheng=Math.min(o.r.cap,totalCap-totalCheng);
     if(cheng<1)return;
     o.r.cap=cheng;
-    var entry={code:o.x.code,name:o.x.name,sector:o.x.sector,cheng:cheng,at:nowMs,active:true};
+    var entry={code:o.x.code,name:o.x.name,sector:o.x.sector,cheng:cheng,at:nowMs,active:true,invalid:o.x.invalid};
     led.entries.push(entry); active.push(entry); totalCheng+=cheng; lastAt=nowMs;
     shown.push(o);
   });
@@ -1002,7 +1027,7 @@ function renderBuy(st,rg){
   var ledgerNote=led.sector?("主线「"+led.sector+"」+分歧独立路 · 已推总仓"+totalCheng+"成/上限"+totalCap
     +"成 · 同时"+active.length+"只"
     +(DYN_QUEUE.length?" · 同主线排队"+DYN_QUEUE.slice(0,3).map(function(c){return c.name+c.code;}).join("、")+"，有空位空仓且间隔到再陆续推":"")):"";
-  pool=shown;
+  pool=shown; quantShownBuy=shown.slice();
   var box=document.getElementById("mainbuy"), bk=document.getElementById("backups");
   if(!pool.length){
     box.className="nobuyline";
@@ -1159,6 +1184,31 @@ function renderFresh(){
     if(pill){ pill.className="autopill"; atxt.textContent="自动更新中 · 上次 "+hh+" · 1秒/次"; } }
 }
 
+
+var quantPanel=null,quantAlertAt=0,quantSound=null,quantAudioOn=false;
+function quantBeep(){
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  if(!quantSound)quantSound=new AC();if(quantSound.state==="suspended")quantSound.resume();
+  [880,1320,880].forEach(function(f,i){var t=quantSound.currentTime+i*.15,o=quantSound.createOscillator(),g=quantSound.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g);g.connect(quantSound.destination);o.start(t);o.stop(t+.14);});return true;}catch(e){return false;}
+}
+function quantAlerts(st,rg){
+  if(!window.GWWatchAlerts)return;var now=Date.now(),day=quantDay(now);
+  if(!quantPanel)quantPanel=GWWatchAlerts.mount(document.getElementById("gwAlertPanel"),{scope:"quant",onTest:function(){quantAudioOn=true;var ok=quantBeep();var b=document.querySelector("#gwAlertPanel [data-a-test]");if(b)b.textContent=ok?"声音开启 · 再测试":"浏览器不支持声音";},onAlert:function(){if(quantAudioOn)quantBeep();}});
+  if(!quantPanel)return;
+  if(!quantSession(now)||document.hidden||!isFresh()){quantPanel.update({day:day,now:now,live:false,status:"休市/断线/暂停 · 不新增提示",funnel:"等待个股当日源时间",rows:[],red:[],invalid:[]});return;}
+  if(now-quantAlertAt<1000)return;quantAlertAt=now;
+  var src=DYN.length?DYN:[MAIN].concat(BACKUPS), seen=Object.create(null),shown=Object.create(null),rows=[],red=[],invalid=[],counts=Object.create(null);
+  function row(x,d,why){return {code:x.code,name:x.name,price:d&&d.price,stamp:d&&d.quoteAt,reason:why||""};}
+  quantShownBuy.forEach(function(o){var d=q(o.x.code);if(quantFresh(d,now)){shown[o.x.code]=1;red.push(row(o.x,d,"原策略实际已推送；价区、失效参考见原卡。"));}});
+  src.forEach(function(x){if(!x||seen[x.code])return;seen[x.code]=1;var d=q(x.code),r=evaluateBuy(x,st,rg),k=r.gate||r.state;counts[k]=(counts[k]||0)+1;
+    if(!quantFresh(d,now))return;
+    var a=row(x,d,r.detail||"原策略条件通过，等发布限制");a.selected=!shown[x.code]&&(r.state==="buy"||(x.dynamic&&r.state==="novol"&&d.avg>0&&d.price>=d.avg&&d.vol>=.7));if(a.selected)a.reason="观察，不是推荐："+a.reason;rows.push(a);
+  });
+  buyLedger().entries.forEach(function(e){var d=q(e.code);if(e.invalidAt&&quantFresh(d,now)){var a=row(e,d,e.invalidWhy);a.invalidAt=e.invalidAt;invalid.push(a);}});
+  quantPanel.update({day:day,now:now,live:rows.length>0||red.length>0||invalid.length>0,status:"本批无个股新鲜行情 · 不新增提示",rows:rows,red:red,invalid:invalid,funnel:"本批 "+Object.keys(seen).length+" 个候选（非全市场） · "+Object.keys(counts).map(function(k){return k+" "+counts[k];}).join(" · ")+" · 实际推送 "+red.length});
+}
+setInterval(function(){if(quantPanel&&(!quantSession(Date.now())||document.hidden||!isFresh()))quantPanel.pause("休市/行情过期 · 不新增提示");},2000);
+
 var lastBuild=0;
 function render(){
   if(Date.now()-lastBuild>10000){ lastBuild=Date.now(); buildDynamicCore();
@@ -1169,6 +1219,7 @@ function render(){
   var trig=renderBuy(st,rg)+renderHolds(st);
   var kt=document.getElementById("kpiTrig"); if(kt) kt.textContent=trig;
   renderHeat(st); renderRank(); renderFresh(); renderRegime(st,rg); checkTransitions(st,rg);
+  try{quantAlerts(st,rg);}catch(e){console.warn("主动提醒面板异常（不影响原策略）",e);}
 }
 
 
@@ -1298,7 +1349,15 @@ function checkTransitions(st,rg){
         "a", kind==="hold"?"hold":"buy", logKey);
     }
   }
-  [MAIN].concat(BACKUPS).forEach(function(x){ watch("buy",x,evaluateBuy(x,st,rg)); });
+  var shown=Object.create(null),seen=Object.create(null);
+  quantShownBuy.forEach(function(o){shown[o.x.code]=1;});
+  [MAIN].concat(BACKUPS,DYN).forEach(function(x){
+    if(!x||seen[x.code])return;seen[x.code]=1;
+    var r=evaluateBuy(x,st,rg),d=q(x.code);
+    if(!quantSession(Date.now())||!quantFresh(d,Date.now()))return;
+    if(r.state==="buy"&&!shown[x.code])r={state:"queued",price:r.price,t:"候选过关但未实际推送（名额/主线/间隔限制）",ev:r.ev};
+    watch("buy",x,r);
+  });
   HOLDS.forEach(function(h){ watch("hold",h,evaluateHold(h,st)); });
 }
 
